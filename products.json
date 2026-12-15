@@ -227,13 +227,6 @@
  "postersTitle": "Trending",
  "posters": [
   {
-   "kicker": "Season Sale",
-   "title": "Save on selected gear",
-   "button": "Shop",
-   "category": "Sale",
-   "photo": "https://images.unsplash.com/photo-1561282109-3a8f490997cc?w=900&h=1200&fit=crop&auto=format&q=80"
-  },
-  {
    "kicker": "Running",
    "title": "Run Your Best",
    "button": "Shop",
@@ -255,6 +248,14 @@
    "photo": "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=900&h=1200&fit=crop&auto=format&q=80"
   }
  ],
+ "promo": {
+  "badge": "Sale",
+  "title": "Season Sale",
+  "text": "Save on selected NIKE, Under Armour and On gear while stock lasts.",
+  "button": "Shop Now",
+  "category": "Sale",
+  "photo": "https://images.unsplash.com/photo-1480179087180-d9f0ec044897?w=1600&h=800&fit=crop&auto=format&q=80"
+ },
  "products": [
   {
    "id": "bb-ball",

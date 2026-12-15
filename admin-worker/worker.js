@@ -124,6 +124,7 @@ function cleanHome(b, d) {
     const out = {};
     for (const [k, n] of [["badge", 30], ["title", 80], ["text", 300], ["button", 30]]) { const v = clean(p[k], n); if (v) out[k] = v; }
     if (typeof p.photo === "string" && (okImagePath(p.photo, "banners") || /^https:\/\/[^\s"<>]+$/.test(p.photo))) out.photo = p.photo.slice(0, 400);
+    if (typeof p.video === "string" && (/^videos\/[a-z0-9]+\.(mp4|webm)$/.test(p.video) || /^https:\/\/[^\s"<>]+$/.test(p.video))) out.video = p.video.slice(0, 400);
     if (p.product && (d.products || []).some(x => x.id === p.product)) out.product = p.product;
     else if (p.category) out.category = clean(p.category, 60);
     if (/^\d{4}-\d{2}-\d{2}$/.test(p.until || "")) out.until = p.until;
@@ -140,7 +141,7 @@ function cleanHome(b, d) {
       if (/^\d{4}-\d{2}-\d{2}$/.test(p.until || "")) o.until = p.until;
       return o;
     }).filter(o => o.title || o.kicker);
-    d.posters = out; delete d.promo;
+    d.posters = out;
   }
   if (b.postersTitle !== undefined) { const t = clean(b.postersTitle, 40); if (t) d.postersTitle = t; else delete d.postersTitle; }
   if (Array.isArray(b.reviews)) {
@@ -250,7 +251,7 @@ export default {
           products: data.products.map(p => ({ id: p.id, name: p.name, brand: p.brand, category: p.category, subcategory: p.subcategory || "", images: p.images || [] })),
           categories: (data.categories || []).map(c => typeof c === "string" ? { name: c, subcategories: [] } : c),
           banners: data.banners || [],
-          home: { ticker: data.ticker || [], posters: data.posters || [], postersTitle: data.postersTitle || "", reviews: data.reviews || [] },
+          home: { ticker: data.ticker || [], promo: data.promo || null, posters: data.posters || [], postersTitle: data.postersTitle || "", reviews: data.reviews || [] },
           brands: (data.brands || []).map(b => typeof b === "string" ? { name: b } : b),
           extra: Object.fromEntries(data.products.map(p => [p.id, { price: p.price, discountPrice: p.discountPrice, inStock: p.inStock !== false, ...(typeof p.stock === "number" ? { stock: p.stock } : {}), description: p.description || "", sku: p.sku || "", condition: p.condition || "", gender: p.gender || "", sizes: ((p.options || {}).Size || []).join(", "), bestSeller: !!p.bestSeller, isNew: !!p.isNew }])),
         }, 200, origin);
@@ -267,6 +268,17 @@ export default {
         const ext = m[1] === "jpeg" ? "jpg" : m[1];
         const path = "images/" + folder + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + "." + ext;
         await gh(env, "/contents/" + path, { method: "PUT", body: JSON.stringify({ message: "Admin: " + folder.slice(0, -1) + " picture", branch: BRANCH, content: m[2] }) });
+        return json({ ok: true, path }, 200, origin);
+      }
+
+      // Upload a short video (Season Sale banner). Stored in the repo under videos/.
+      if (request.method === "POST" && url.pathname === "/upload-video") {
+        const body = await request.json();
+        const m = /^data:video\/(mp4|webm);base64,(.+)$/.exec(body.video || "");
+        if (!m) return json({ error: "Please choose an MP4 or WebM video" }, 400, origin);
+        if (m[2].length * 0.75 > 20 * 1024 * 1024) return json({ error: "Video is too large (max 20 MB). Make it shorter or smaller." }, 400, origin);
+        const path = "videos/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + "." + m[1];
+        await gh(env, "/contents/" + path, { method: "PUT", body: JSON.stringify({ message: "Admin: banner video", branch: BRANCH, content: m[2] }) });
         return json({ ok: true, path }, 200, origin);
       }
 
@@ -378,7 +390,7 @@ export default {
         const body = await request.json();
         const home = await updateProducts(env, "Admin: update home page", d => {
           cleanHome(body, d);
-          return { ticker: d.ticker || [], posters: d.posters || [], postersTitle: d.postersTitle || "", reviews: d.reviews || [] };
+          return { ticker: d.ticker || [], promo: d.promo || null, posters: d.posters || [], postersTitle: d.postersTitle || "", reviews: d.reviews || [] };
         });
         return json({ ok: true, home }, 200, origin);
       }

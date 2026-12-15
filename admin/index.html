@@ -184,6 +184,22 @@ textarea{resize:vertical;min-height:70px}
         <label class="field"><span>Messages</span><textarea id="hTicker" rows="4" maxlength="1300"></textarea></label>
       </div>
       <div class="card">
+        <h2 style="margin-top:0">Season Sale banner</h2>
+        <p class="muted">The big banner on the home page. Use a wide picture (<b>1600 × 800 px</b>) and/or a short video (MP4, up to 20 MB, about 5–15 seconds). The video plays silently on repeat; the picture shows while it loads. Leave the title and text empty to hide the banner.</p>
+        <div class="bprev" id="hPhoto" title="Choose picture"></div>
+        <div class="row" style="margin-bottom:8px"><button class="btn gray" id="hPhotoBtn" type="button">Choose picture</button><button class="btn gray" id="hPhotoDel" type="button">Remove picture</button></div>
+        <div class="row" style="margin-bottom:8px;align-items:center"><button class="btn gray" id="hVideoBtn" type="button">Upload video</button><button class="btn gray" id="hVideoDel" type="button">Remove video</button><span class="muted" id="hVideoName"></span></div>
+        <input type="file" id="hVideoFile" accept="video/mp4,video/webm" hidden>
+        <div class="grid2">
+          <label class="field"><span>Small label (e.g. Sale)</span><input type="text" id="hBadge" maxlength="30"></label>
+          <label class="field"><span>Title</span><input type="text" id="hTitle" maxlength="80"></label>
+          <label class="field"><span>Button text</span><input type="text" id="hButton" maxlength="30" placeholder="Shop Now"></label>
+          <label class="field"><span>Show until (empty = always)</span><input type="date" id="hUntil"></label>
+        </div>
+        <label class="field"><span>Text</span><textarea id="hText" rows="2" maxlength="300"></textarea></label>
+        <label class="field"><span>When a customer taps the button, open</span><select id="hTarget"></select></label>
+      </div>
+      <div class="card">
         <h2 style="margin-top:0">Posters</h2>
         <p class="muted">Tall picture posters in a sliding row on the home page (for sales and promotions). Best picture size: <b>900 × 1200 px</b> (portrait).</p>
         <label class="field"><span>Row title</span><input type="text" id="hPTitle" maxlength="40" placeholder="Trending"></label>
@@ -521,8 +537,37 @@ $("saveBans").onclick = async () => {
 function renderHome(){
   $("hTicker").value = (home.ticker || []).join("\n");
   $("hPTitle").value = home.postersTitle || "";
+  const pr = home.promo = home.promo || {};
+  $("hBadge").value = pr.badge || ""; $("hTitle").value = pr.title || ""; $("hButton").value = pr.button || "";
+  $("hText").value = pr.text || ""; $("hUntil").value = pr.until || "";
+  const t = $("hTarget"); t.innerHTML = "";
+  targetOptions().forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; t.appendChild(o); });
+  t.value = pr.product ? "prod:" + pr.product : pr.category ? "cat:" + pr.category : "";
+  showPromoPhoto(); showPromoVideo();
   renderPosters(); renderRevs();
 }
+function showPromoPhoto(){
+  const pv = $("hPhoto"); pv.innerHTML = ""; pv.style.background = ""; const ph = home.promo.photo;
+  if (ph) { const im = document.createElement("img"); im.src = srcOf(ph); im.alt = ""; pv.appendChild(im); }
+  else { const d = document.createElement("div"); d.className = "t"; d.textContent = "Tap here to choose a picture"; pv.style.background = "#1a1a1a"; pv.appendChild(d); }
+}
+function showPromoVideo(){ $("hVideoName").textContent = home.promo.video ? "Video: " + home.promo.video.split("/").pop() : "No video"; $("hVideoDel").disabled = !home.promo.video; }
+function pickPromoPhoto(){ choosePicture(async f => { try { home.promo.photo = await uploadPicture(f, "banners", $("homeMsg")); showPromoPhoto(); } catch (e) { msgFor($("homeMsg"), e.message); } }); }
+$("hPhoto").onclick = pickPromoPhoto; $("hPhotoBtn").onclick = pickPromoPhoto;
+$("hPhotoDel").onclick = () => { delete home.promo.photo; showPromoPhoto(); };
+$("hVideoBtn").onclick = () => { $("hVideoFile").value = ""; $("hVideoFile").click(); };
+$("hVideoDel").onclick = () => { delete home.promo.video; showPromoVideo(); };
+$("hVideoFile").onchange = async () => {
+  const f = $("hVideoFile").files[0]; if (!f) return;
+  if (f.size > 20 * 1024 * 1024) return msgFor($("homeMsg"), "Video is too large (max 20 MB). Make it shorter or smaller.");
+  msgFor($("homeMsg"), "Uploading video… this can take a minute.");
+  try {
+    const data = await new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => bad(new Error("Could not read the video")); r.readAsDataURL(f); });
+    const j = await api("/upload-video", { video: data });
+    home.promo.video = j.path; showPromoVideo();
+    msgFor($("homeMsg"), "Video ready. Press Save home page to put it in the shop.", true);
+  } catch (e) { msgFor($("homeMsg"), e.message); }
+};
 function targetOptions(){ return [["", "Nothing (no Shop button)"], ["cat:Sale", "Category: Sale"], ...savedCats().map(c => ["cat:" + c.orig, "Category: " + c.orig]), ...products.map(p => ["prod:" + p.id, "Product: " + p.name])]; }
 function renderPosters(){
   const box = $("posterList"); box.innerHTML = "";
@@ -571,7 +616,10 @@ $("addRev").onclick = () => { home.reviews = home.reviews || []; home.reviews.pu
 $("saveHome").onclick = async () => {
   msgFor($("homeMsg"), "Saving…"); $("saveHome").disabled = true;
   try {
-    const j = await api("/home", { ticker: $("hTicker").value.split("\n"), postersTitle: $("hPTitle").value, posters: home.posters || [], reviews: home.reviews || [] });
+    const tv = $("hTarget").value;
+    const promo = { badge: $("hBadge").value, title: $("hTitle").value, text: $("hText").value, button: $("hButton").value, until: $("hUntil").value,
+      photo: home.promo.photo || "", video: home.promo.video || "", product: tv.startsWith("prod:") ? tv.slice(5) : "", category: tv.startsWith("cat:") ? tv.slice(4) : "" };
+    const j = await api("/home", { ticker: $("hTicker").value.split("\n"), promo, postersTitle: $("hPTitle").value, posters: home.posters || [], reviews: home.reviews || [] });
     home = j.home; renderHome();
     msgFor($("homeMsg"), "Saved! The shop updates in about 1–2 minutes.", true);
   } catch (e) { msgFor($("homeMsg"), e.message); }

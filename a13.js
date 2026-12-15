@@ -137,6 +137,32 @@ sec.appendChild(row);
 return sec;
 }
 
+// ---------- Season Sale banner (picture or video) ----------
+function saleHero(){
+const p = shop.promo;
+if (!p || !(p.title || p.text)) return null;
+if (p.until && new Date(p.until + "T23:59:59") < new Date()) return null;
+const sec = el("section", "promo" + (p.photo || p.video ? " hasphoto" : ""));
+if (p.video){
+const v = el("video", "promophoto");
+v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.setAttribute("muted", "");
+v.preload = "metadata"; if (p.photo) v.poster = p.photo;
+v.src = p.video; v.setAttribute("aria-hidden", "true");
+v.onerror = () => { v.remove(); if (p.photo) addPic(); };
+sec.appendChild(v);
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) v.autoplay = false; else v.play().catch(() => {});
+} else if (p.photo) addPic();
+function addPic(){ const img = el("img", "promophoto"); img.src = p.photo; img.alt = ""; img.loading = "lazy"; img.onerror = () => img.remove(); sec.insertBefore(img, sec.firstChild); }
+const box = el("div", "promobox");
+if (p.badge) box.appendChild(el("div", "promobadge", p.badge));
+if (p.title) box.appendChild(el("h2", "promotitle", p.title));
+if (p.text) box.appendChild(el("p", "promotext", p.text));
+const go = posterTarget(p);
+if (go){ const b = el("button", "promobtn", p.button || "Shop Now"); b.type = "button"; b.appendChild(el("span", "promodot")); b.onclick = go; box.appendChild(b); }
+sec.appendChild(box);
+return sec;
+}
+
 // ---------- Reviews ----------
 function reviewsBlock(){
 const list = (shop.reviews || []).filter(r => r && r.text);
@@ -176,6 +202,7 @@ let at = deals ? deals.nextSibling : grid.firstChild;
 const put = node => { if (node) grid.insertBefore(node, at); };
 if (best.length) put(shelf("Best Sellers", best.slice(0, 10), best.length, null, "best"));
 if (fresh.length) put(shelf("New Arrivals", fresh.slice(0, 10), fresh.length, null, "newin"));
+put(saleHero());
 put(promoBlock());
 const rv = reviewsBlock();
 if (rv) grid.insertBefore(rv, grid.querySelector(".browseall"));
