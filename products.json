@@ -50,7 +50,12 @@
   "phone": "+855 17 303 337",
   "telegram": "Gtimecambodia",
   "tiktok": "",
-  "facebooks": [],
+  "facebooks": [
+   {
+    "label": "IDDI Mall",
+    "url": "https://www.facebook.com/nikecambodiaonrunning/"
+   }
+  ],
   "policies": [
    {
     "title": "Delivery",
