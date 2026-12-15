@@ -101,7 +101,7 @@ const grid = $("grid"); grid.textContent = ""; grid.classList.remove("home");
 const bsec = $("brandSec"); if (bsec) bsec.hidden = true;
 const words = query.toLowerCase().split(/\s+/).filter(Boolean);
 const list = savedMode ? saved.map(product).filter(Boolean)
-: shop.products.filter(p => { const t = [p.name, p.brand, p.category, p.subcategory, p.gender, p.description].join(" ").toLowerCase(); return words.every(w => t.includes(w)); });
+: shop.products.filter(p => { const t = [p.name, p.brand, p.category, p.subcategory, p.gender, p.description, p.sku, ...(p.variants || []).map(v => v.sku)].join(" ").toLowerCase(); return words.every(w => t.includes(w)); });
 const head = el("div", "rhead");
 head.appendChild(el("h2", "rtitle", savedMode ? "Saved items" : "Results for “" + query + "”"));
 head.appendChild(el("span", "rcount", list.length + (list.length === 1 ? " item" : " items")));

@@ -21,6 +21,8 @@ const KM = {
   "All Products": "ទំនិញទាំងអស់",
   "Sale": "បញ្ចុះតម្លៃ",
   "About Us": "អំពីយើង",
+  "Product code": "លេខកូដទំនិញ",
+  "Choose an option to see the product code": "ជ្រើសរើសជម្រើស ដើម្បីមើលលេខកូដទំនិញ",
   "Add to Bag": "ដាក់ក្នុងកាបូប",
   "♡  Save to Wishlist": "♡  រក្សាទុក",
   "♥  Saved": "♥  បានរក្សាទុក",
@@ -233,6 +235,7 @@ const RULES = [
   [/^Select (.+)$/, m => "ជ្រើសរើស " + (tr(m[1]) || m[1])],
   [/^Added to bag · View order ›$/, () => "បានដាក់ក្នុងកាបូប · មើលការកម្មង់ ›"],
   [/^(\d+)% off$/, m => "បញ្ចុះ " + m[1] + "%"],
+  [/^Product code: (.+)$/, m => "លេខកូដទំនិញ៖ " + m[1]],
   [/^All (.+)$/, m => "ទាំងអស់ · " + (tr(m[1]) || m[1])]
 ];
 function km(s){

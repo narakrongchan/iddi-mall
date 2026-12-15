@@ -102,8 +102,13 @@ function buildOrder(shop, raw, cardEnabled) {
   } };
 }
 
+function lineCode(shop, l) {
+  try { const p = (shop.products || []).find((x) => x.id === l.id); return p ? skuOf(p, l.opts) : ""; } catch { return ""; }
+}
+
 function orderText(shop, o, forSeller) {
   const rows = o.lines.map((l) => `• ${esc(lineName(l))} × ${l.qty} — ${money(shop, l.price * l.qty)}${l.was ? ` <s>${money(shop, l.was * l.qty)}</s>` : ""}` +
+    (forSeller && lineCode(shop, l) ? `\n   🏷 <i>Code: ${esc(lineCode(shop, l))}</i>` : "") +
     (forSeller && l.sn ? `\n   🔢 <i>S/N: ${esc(l.sn)}</i>` : "")).join("\n");
   const pending = o.delivery == null;
   const when = orderDate(shop, o.createdAt);

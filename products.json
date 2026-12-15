@@ -280,7 +280,8 @@
    "inStock": true,
    "stock": 5,
    "discountPrice": 19,
-   "bestSeller": true
+   "bestSeller": true,
+   "sku": "NK-1001"
   },
   {
    "id": "fs-ball",
@@ -303,7 +304,8 @@
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
    "stock": 5,
-   "bestSeller": true
+   "bestSeller": true,
+   "sku": "NK-1002"
   },
   {
    "id": "g-polo",
@@ -327,7 +329,8 @@
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
    "stock": 5,
-   "isNew": true
+   "isNew": true,
+   "sku": "UA-1003"
   },
   {
    "id": "g-balls",
@@ -345,7 +348,8 @@
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
    "stock": 5,
-   "discountPrice": 24
+   "discountPrice": 24,
+   "sku": "IDM-1004"
   },
   {
    "id": "wt-mat",
@@ -363,7 +367,8 @@
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
    "stock": 5,
-   "isNew": true
+   "isNew": true,
+   "sku": "IDM-1005"
   },
   {
    "id": "mt-dumbbells",
@@ -385,7 +390,8 @@
    "emoji": "🏋️",
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
-   "stock": 5
+   "stock": 5,
+   "sku": "IDM-1006"
   },
   {
    "id": "ya-football-kit",
@@ -409,7 +415,8 @@
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
    "stock": 5,
-   "isNew": true
+   "isNew": true,
+   "sku": "NK-1007"
   },
   {
    "id": "m-chino-shorts",
@@ -433,7 +440,8 @@
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
    "stock": 5,
-   "isNew": true
+   "isNew": true,
+   "sku": "ON-1008"
   },
   {
    "id": "w-silk-blouse",
@@ -456,7 +464,8 @@
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
    "stock": 5,
-   "gender": "Women"
+   "gender": "Women",
+   "sku": "IDM-1009"
   },
   {
    "id": "w-wide-pants",
@@ -480,7 +489,8 @@
    "inStock": true,
    "stock": 5,
    "gender": "Women",
-   "isNew": true
+   "isNew": true,
+   "sku": "UA-1010"
   },
   {
    "id": "m-basic-tee",
@@ -505,7 +515,8 @@
    "stock": 5,
    "discountPrice": 7,
    "gender": "Men",
-   "bestSeller": true
+   "bestSeller": true,
+   "sku": "UA-1011"
   },
   {
    "id": "m-oxford-shirt",
@@ -528,7 +539,8 @@
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
    "stock": 5,
-   "gender": "Men"
+   "gender": "Men",
+   "sku": "IDM-1012"
   },
   {
    "id": "m-slim-jeans",
@@ -551,7 +563,8 @@
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
    "stock": 5,
-   "gender": "Men"
+   "gender": "Men",
+   "sku": "IDM-1013"
   },
   {
    "id": "k-boys-set",
@@ -574,7 +587,8 @@
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
    "stock": 5,
-   "gender": "Kids"
+   "gender": "Kids",
+   "sku": "IDM-1014"
   },
   {
    "id": "s-white-sneakers",
@@ -599,7 +613,8 @@
    "stock": 5,
    "discountPrice": 24,
    "gender": "Unisex",
-   "bestSeller": true
+   "bestSeller": true,
+   "sku": "ON-1015"
   },
   {
    "id": "b-tote",
@@ -616,7 +631,8 @@
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
    "stock": 5,
-   "gender": "Women"
+   "gender": "Women",
+   "sku": "IDM-1016"
   },
   {
    "id": "b-backpack",
@@ -634,7 +650,8 @@
    "inStock": true,
    "stock": 5,
    "gender": "Unisex",
-   "bestSeller": true
+   "bestSeller": true,
+   "sku": "UA-1017"
   },
   {
    "id": "a-sunglasses",
@@ -651,7 +668,8 @@
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
    "stock": 5,
-   "gender": "Unisex"
+   "gender": "Unisex",
+   "sku": "IDM-1018"
   }
  ]
 }
