@@ -98,15 +98,15 @@
  "brands": [
   {
    "name": "NIKE",
-   "logo": ""
+   "logo": "images/brands/nike.svg"
   },
   {
    "name": "Under Armour",
-   "logo": ""
+   "logo": "images/brands/under-armour.svg"
   },
   {
    "name": "On",
-   "logo": ""
+   "logo": "images/brands/on.png"
   }
  ],
  "categories": [

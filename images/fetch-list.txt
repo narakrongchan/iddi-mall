@@ -1,3 +1,0 @@
-images/brands/nike.svg https://upload.wikimedia.org/wikipedia/commons/a/a6/Logo_NIKE.svg
-images/brands/under-armour.svg https://upload.wikimedia.org/wikipedia/commons/4/44/Under_armour_logo.svg
-images/brands/on.png https://upload.wikimedia.org/wikipedia/commons/c/c4/On_Holding_AG_Logo.png
