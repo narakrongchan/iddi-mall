@@ -643,3 +643,8 @@ header#top{overflow-x:clip}
 .hbar .hsearch input{color:#fff!important}
 .hbar .hsearch input::placeholder{color:#aaa}
 @media (max-width:900px){.hbar{padding-top:8px!important;padding-bottom:10px!important}.hbar .cname{font-size:24px}.hlink{padding:9px 16px!important;font-size:14px!important}.hnav{border-top:0!important;padding-top:8px!important}.hbar .ticker.tkstrip{margin-top:8px!important}.hbar .hsearch{margin-top:10px!important}}
+/* One heading style for home sections */
+.shelf.deals .shelftitle,.natitle,.postertitle,.storetitle,.revtitle{font:400 34px/1 var(--display)!important;text-transform:uppercase!important;letter-spacing:.01em!important;color:#111!important;text-align:left!important;margin-top:0}
+.revtitle{margin-left:2px;margin-bottom:6px}
+.reviews .revavg{text-align:left}
+@media (min-width:700px){.shelf.deals .shelftitle,.natitle,.postertitle,.storetitle,.revtitle{font-size:46px!important}}
