@@ -610,3 +610,16 @@ html,body{-webkit-font-smoothing:antialiased}
 }
 @media (min-width:900px){.plpfeat{display:flex;flex-direction:column}}
 body:has(#grid > .plp) #banners{display:none!important}
+/* Menu centered; running banner as a strip under the menu row */
+header#top{overflow-x:clip}
+@media (min-width:901px){.hnav{justify-content:center}.hbar h1{flex:1 1 0!important;margin-right:0}.hheart{margin-left:0}.hright{display:contents}.hbar .hheart{margin-left:auto}}
+@media (min-width:901px){.hbar{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}.hbar h1{grid-column:1;grid-row:1}.hbar .hnav{grid-column:2;grid-row:1}.hbar .hheart,.hbar .hcart{grid-row:1}.hbar .hheart{grid-column:3;justify-self:end;margin-right:52px}.hbar .hcart{grid-column:3;justify-self:end}.hbar .ticker{grid-column:1/-1;grid-row:2}.hbar .hsearch{grid-column:1/-1;grid-row:3}}
+.hbar .ticker.tkstrip{order:4;flex-basis:100%;width:100vw;max-width:none;margin:8px 0 0 calc(50% - 50vw)!important;height:38px;background:#f5f5f5;color:#111;border:0;font:500 13.5px/1 var(--sans);letter-spacing:.01em}
+.hbar .ticker.tkstrip .tksep{opacity:.3}
+#top.tkmoved .hutil{justify-content:flex-end}
+#top.tkmoved .hutil .ticker{display:none}
+@media (max-width:900px){.hbar .ticker.tkstrip{margin-top:4px!important;height:32px;font-size:12.5px}#top.tkmoved .hutil{flex-wrap:nowrap}}
+@media (min-width:901px){.hbar{grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr)!important}.hbar .hnav{overflow:visible}}
+.hbar .ticker.tkstrip{width:auto!important;margin-left:calc(-1 * max(14px,(100vw - 1400px)/2))!important;margin-right:calc(-1 * max(14px,(100vw - 1400px)/2))!important}
+@media (max-width:900px){.hbar .ticker.tkstrip{margin-left:-16px!important;margin-right:-10px!important}}
+@media (max-width:900px){.hbar .ticker.tkstrip{flex-basis:calc(100% + 26px)!important;max-width:none}}

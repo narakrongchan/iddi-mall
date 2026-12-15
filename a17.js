@@ -97,3 +97,16 @@ if (document.querySelector(".hlink")) go();
 const t = setInterval(() => { if (document.querySelector(".hlink[aria-haspopup]")){ go(); clearInterval(t); } }, 300);
 setTimeout(() => clearInterval(t), 15000);
 })();
+// Running banner: its own full-width strip right under the menu row (above the search row).
+(function moveTicker(){
+const go = () => {
+const bar = document.querySelector("#top .hbar"), tk = document.querySelector("#top .ticker:not(.empty)");
+if (!bar || !tk || !document.querySelector("#top .hutil")) return false;
+if (tk.parentElement !== bar){ tk.classList.add("tkstrip"); const s = bar.querySelector(".hsearch"); s ? s.before(tk) : bar.appendChild(tk); }
+document.querySelector("#top")?.classList.add("tkmoved");
+return true;
+};
+if (go()) return;
+const t = setInterval(() => { if (go()) clearInterval(t); }, 300);
+setTimeout(() => clearInterval(t), 15000);
+})();
