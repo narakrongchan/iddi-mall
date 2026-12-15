@@ -1,0 +1,127 @@
+/* Contact card (always shown) and "Shop by brand" tiles */
+#brandSel{display:none}
+.kcard{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:0 0 12px;border:1px solid #dcdcdc;border-radius:12px;overflow:hidden;background:#dcdcdc}
+.kitem{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;color:#111;text-decoration:none;min-width:0}
+.kitem.wide{grid-column:1/-1}
+a.kitem:active{background:#f3f3f3}
+.kicon{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#111;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.ktxt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.klabel{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#6b6b6b}
+.kval{font-size:13.5px;font-weight:600;overflow-wrap:anywhere}
+.brandsec{margin:4px 0 14px}
+.bhead{font-size:16px;font-weight:800;margin:0 2px 8px;color:#111}
+.brow{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.brow::-webkit-scrollbar{display:none}
+.btile{flex:none;width:84px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border:1px solid #dcdcdc;border-radius:12px;background:#fff;color:#111;font:inherit}
+.btile[aria-pressed="true"]{border-color:#111;box-shadow:0 0 0 1px #111}
+.blogo{width:48px;height:48px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#f2f2f2;color:#111;font-weight:800;font-size:16px}
+.btile[aria-pressed="true"] .blogo{background:#111;color:#fff}
+.blogo img{width:100%;height:100%;object-fit:contain;background:#fff}
+.bname{font-size:12px;font-weight:600;line-height:1.2;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:360px){.kcard{grid-template-columns:1fr}}
+
+.chip.sale{color:#d32f2f;border-color:#d32f2f;font-weight:700}
+.chip.sale[aria-pressed="true"]{background:#d32f2f;color:#fff;border-color:#d32f2f}
+.chip.used{color:#2e7d32;border-color:#2e7d32;font-weight:700}
+.chip.used[aria-pressed="true"]{background:#2e7d32;color:#fff;border-color:#2e7d32}
+.usedtag{position:absolute;top:8px;left:8px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:#2e7d32;color:#fff}
+.pcond{display:inline-block;margin:8px 0 2px;padding:4px 10px;border-radius:6px;background:#e8f5e9;color:#2e7d32;font-size:13px;font-weight:600}
+.ki-phone{background:linear-gradient(135deg,#34c759,#1f9d45)}
+.ki-tg{background:linear-gradient(135deg,#37aee2,#1e96c8)}
+.ki-fb{background:linear-gradient(135deg,#1877f2,#0b5fd6)}
+.ki-tiktok{background:#000}.ki-tiktok svg{filter:drop-shadow(-1.2px -1.2px 0 #25f4ee) drop-shadow(1.2px 1.2px 0 #fe2c55)}
+.ki-clock{background:linear-gradient(135deg,#ffb020,#f08a00)}
+.ki-pin{background:linear-gradient(135deg,#ea4335,#c5221f)}
+.ki-info{background:linear-gradient(135deg,#8e8e93,#636366)}
+.kval{overflow-wrap:normal;word-break:break-word}
+.kitem:not(.wide) .kval{font-size:12.5px}
+.kitem:not(.wide) .klabel{font-size:10px}
+.psku{margin:10px 0 2px;font-size:12.5px;color:#6b6b6b;font-variant-numeric:tabular-nums}
+/* Easy-to-tap categories and brands */
+#chips,#subchips{flex-wrap:wrap;overflow:visible;gap:8px}
+.chip{min-height:44px;padding:10px 16px;font-size:15px;font-weight:600;border-radius:10px;display:inline-flex;align-items:center;gap:4px;touch-action:manipulation;transition:transform .08s}
+.chips.sub .chip{min-height:40px;padding:8px 14px;font-size:14px}
+.chip:active,.btile:active{transform:scale(.96)}
+.brow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;overflow:visible;padding:0}
+.btile{width:auto;min-height:96px;padding:12px 4px;justify-content:center;touch-action:manipulation;transition:transform .08s}
+.btile[aria-pressed="true"]{border-color:#111;box-shadow:0 0 0 2px #111;background:#fafafa}
+.blogo{width:44px;height:44px;font-size:15px}
+.bname{font-size:12.5px}
+/* Subcategory picture tiles */
+.subtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.subtiles[hidden]{display:none}
+.stile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 10px;border:1px solid #dcdcdc;border-radius:12px;background:#fff;color:#111;font:inherit;min-height:112px;touch-action:manipulation;transition:transform .08s}
+.stile:active{transform:scale(.96)}
+.stile[aria-pressed="true"]{border-color:#111;box-shadow:0 0 0 2px #111;background:#fafafa}
+.spic{width:56px;height:56px;display:grid;place-items:center;font-size:26px;color:#111}
+.spic img{width:100%;height:100%;object-fit:contain}
+.sname{font-size:12.5px;font-weight:700;line-height:1.2;text-align:center}
+.scount{font-size:11px;color:#6b6b6b}
+/* Brand logos */
+.blogo.haslogo{width:100%;height:38px;border-radius:6px;background:#fff;padding:2px 4px}
+.btile[aria-pressed="true"] .blogo.haslogo{background:#fff}
+.blogo.haslogo img{object-fit:contain}
+.brandsec{margin:4px 0 14px}
+/* Colored payment and delivery templates */
+.paycard.tpl{position:relative;align-items:center;gap:12px;padding:14px;border:2px solid var(--pc);background:color-mix(in srgb,var(--pc) 7%,#fff);border-radius:14px;min-height:64px;transition:transform .08s}
+.paycard.tpl:active{transform:scale(.98)}
+.paycard.tpl input{position:absolute;opacity:0;pointer-events:none}
+.paycard.tpl .picon{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.paycard.tpl .ptxt{flex:1;min-width:0}
+.paycard.tpl .ptxt strong{display:block;font-size:15.5px;color:var(--pc)}
+.paycard.tpl .ptxt small{color:#555}
+.paycard.tpl .pcheck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--pc);display:grid;place-items:center;font-size:13px;font-weight:800;color:transparent}
+.paycard.tpl.on{background:linear-gradient(135deg,var(--pc),var(--pc2));border-color:var(--pc);box-shadow:0 4px 14px color-mix(in srgb,var(--pc) 35%,transparent)}
+.paycard.tpl.on .ptxt strong,.paycard.tpl.on .ptxt small{color:#fff}
+.paycard.tpl.on .pcheck{background:#fff;border-color:#fff;color:var(--pc)}
+.pay-transfer{--pc:#1565c0;--pc2:#1e88e5}
+.pay-cod{--pc:#2e7d32;--pc2:#43a047}
+.del-pp{--pc:#6a1b9a;--pc2:#8e24aa}
+.del-prov{--pc:#e65100;--pc2:#fb8c00}
+.paycard.tpl .bank{background:#fff;border-color:#fff;color:#111}
+.paycard.tpl .bank .banknum{color:#444}
+.provsel{flex-basis:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:0;font:inherit;font-size:15px;background:#fff;color:#111}
+.fmain.red{background:#d32f2f!important;color:#fff!important}
+.chip .cicon{width:24px;height:24px;object-fit:contain;border-radius:4px;margin:-4px 2px -4px -4px}
+/* Quantity in stock on the product page */
+.stockn{font-size:13px;font-weight:600;color:#2e7d32}
+.stockn.low{color:#e65100}
+/* Brand logos: always show the whole logo, never cut */
+.blogo.haslogo{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;height:44px;padding:4px 6px;overflow:hidden}
+.blogo.haslogo img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;background:transparent}
+@media (min-width:700px){.blogo.haslogo{height:64px;padding:6px 18px}.btile{min-height:120px}}
+/* Home page shop window */
+.grid.home{display:block}
+.shelf{margin:0 0 22px}
+.shelfhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px}
+.shelftitle{font-size:19px;font-weight:800;margin:0}
+.seeall{border:0;background:none;color:#1f6feb;font:inherit;font-size:15px;font-weight:700;padding:8px 4px;cursor:pointer}
+.shelfrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,44%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;scrollbar-width:thin}
+.shelfrow>.card{scroll-snap-align:start}
+.shelf.deals{background:linear-gradient(135deg,#fff3ec,#ffe3e3);border-radius:16px;padding:14px 12px 8px;margin-left:-2px;margin-right:-2px}
+.shelf.deals .shelftitle{color:#c62828}
+.browseall{display:block;width:100%;min-height:52px;margin:6px 0 10px;border:2px solid #111;border-radius:12px;background:#fff;color:#111;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.browseall:active{transform:scale(.98)}
+@media (min-width:700px){.shelfrow{grid-auto-columns:minmax(190px,calc((100% - 60px)/6))}}
+.shelfarrow{display:none}
+@media (min-width:700px) and (hover:hover){.shelftitle{flex:1}.shelfarrow{display:grid;place-items:center;width:34px;height:34px;border:1px solid #dcdcdc;border-radius:50%;background:#fff;color:#111;font-size:20px;line-height:1;cursor:pointer}}
+/* Brands only after a category is picked; hidden tiles stay hidden */
+.btile[hidden],.brandsec[hidden]{display:none!important}
+/* Hot deals: bold sale strip */
+.shelfhead{align-items:center}
+.shelftb{flex:1;min-width:0}
+.shelfnav{display:flex;align-items:center;gap:8px;flex:none}
+.shelfsub{font-size:13px;margin-top:2px;opacity:.9}
+.shelf.deals{position:relative;overflow:hidden;background:linear-gradient(120deg,#b3121b 0%,#e53935 55%,#ff7043 100%);color:#fff;border-radius:18px;padding:16px 14px 10px;margin:0 0 24px;box-shadow:0 8px 24px rgba(198,40,40,.25)}
+.shelf.deals::before{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
+.shelf.deals .shelftitle{color:#fff;font-size:21px;letter-spacing:.2px}
+.shelf.deals .seeall{background:#fff;color:#c62828;border-radius:999px;padding:8px 14px;font-size:14px}
+.shelf.deals .shelfarrow{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.5);color:#fff}
+.shelf.deals .shelfrow{scrollbar-width:none;padding-bottom:6px}
+.shelf.deals .shelfrow::-webkit-scrollbar{display:none}
+.shelf.deals .card{border:0;box-shadow:0 4px 14px rgba(0,0,0,.18);color:#111;transition:transform .12s}
+.shelf.deals .card:hover{transform:translateY(-3px)}
+.shelf.deals .off{display:inline-flex;align-items:center;width:auto;height:auto;min-width:44px;padding:5px 9px;border-radius:999px;font-size:13px;font-weight:800;background:#ffd60a;color:#b3121b;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.shelf.deals .off::before{content:"-"}
+.shelf.deals .price .now{font-size:17px;font-weight:800}
+.savetag{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:6px;background:#fdecea;color:#c62828;font-size:12.5px;font-weight:800}

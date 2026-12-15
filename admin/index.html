@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>IDDI Mall Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f5f7;color:#1c1e21}
+header{background:#c62828;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:18px}
+header button{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:8px;padding:6px 12px;font:inherit}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:14px}
+input[type=password],input[type=search],select{width:100%;padding:11px 12px;border:1px solid #ccd;border-radius:10px;font:inherit;background:#fff}
+.btn{display:inline-block;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer;background:#c62828;color:#fff}
+.btn.gray{background:#e9eaee;color:#1c1e21}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.err{color:#c62828;margin-top:8px}
+.ok{color:#2e7d32;margin-top:8px}
+.list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.item{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;background:#fff;border:1px solid #e3e5ea;cursor:pointer;text-align:left;font:inherit;width:100%}
+.item:hover{border-color:#c62828}
+.thumb{width:52px;height:52px;border-radius:8px;object-fit:contain;background:#f0f1f4;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;color:#888}
+.item .meta{font-size:12px;color:#667}
+.nophoto{color:#c62828;font-weight:600}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0}
+.ph{border:1px solid #e3e5ea;border-radius:10px;padding:6px;background:#fafbfc}
+.ph img{width:100%;height:120px;object-fit:contain;background:#fff;border-radius:6px}
+.ph .row{justify-content:space-between;margin-top:4px}
+.ph button{border:0;background:none;color:#c62828;font:inherit;font-size:12px;cursor:pointer;padding:4px}
+.ph .main{font-size:11px;color:#2e7d32;font-weight:600}
+.drop{border:2px dashed #ccd;border-radius:12px;padding:18px;text-align:center;color:#667}
+label.radio{display:flex;gap:6px;align-items:center}
+.muted{color:#667;font-size:13px}
+.tabs{display:flex;gap:6px;padding:10px 0;position:sticky;top:50px;z-index:4;background:#f4f5f7;margin-bottom:4px}
+.tabs button{flex:1;border:0;border-radius:10px;padding:11px 4px;font-size:14px;font:inherit;font-weight:600;background:#e9eaee;color:#1c1e21;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#c62828;color:#fff}
+input[type=text],input[type=date],input[type=number],textarea{width:100%;padding:10px 12px;border:1px solid #ccd;border-radius:10px;font:inherit;background:#fff}
+.cat{border:1px solid #e3e5ea;border-radius:12px;padding:12px;margin-bottom:12px;background:#fafbfc}
+.line{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.line>.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.line .ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.line .ctl .count{text-align:left;min-width:0;margin-right:auto}
+.pic{width:56px;height:56px;border-radius:8px;object-fit:contain;background:#fff;border:1px solid #e3e5ea;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;color:#889;text-align:center;cursor:pointer;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:contain}
+.subs{margin-left:22px;border-left:3px solid #e3e5ea;padding-left:10px}
+.subs .pic{width:44px;height:44px}
+.mini{border:0;background:#e9eaee;border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;flex:none}
+.mini.red{background:#fdecea;color:#c62828}
+.count{font-size:12px;color:#667;flex:none;min-width:52px;text-align:right}
+.bprev{width:100%;aspect-ratio:3/1;border-radius:10px;overflow:hidden;background:#e9eaee;display:flex;align-items:center;justify-content:center;color:#fff;margin-bottom:8px;cursor:pointer}
+.bprev img{width:100%;height:100%;object-fit:cover}
+.bprev .t{padding:16px;font-weight:700;font-size:18px;text-align:left;width:100%}
+.bprev .t small{display:block;font-weight:400;font-size:14px;opacity:.9}
+.field{margin-bottom:8px}
+.field>span{display:block;font-size:13px;color:#445;margin-bottom:3px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.check{display:flex;gap:8px;align-items:center;margin:6px 0 10px}
+.check input{width:20px;height:20px}
+textarea{resize:vertical;min-height:70px}
+.danger{background:#fdecea;color:#c62828}
+.savebar{position:sticky;bottom:0;background:#f4f5f7;padding:10px 0}
+</style>
+</head>
+<body>
+<header><h1>IDDI Mall Admin</h1><button id="logout" hidden>Log out</button></header>
+<main>
+  <section class="card" id="login">
+    <h2 style="margin-top:0">Sign in</h2>
+    <p class="muted">For IDDI Mall staff only.</p>
+    <form id="loginForm"><input type="password" id="pw" placeholder="Admin password" autocomplete="current-password" required>
+    <div style="margin-top:10px"><button class="btn" type="submit">Sign in</button></div></form>
+    <div class="err" id="loginErr"></div>
+  </section>
+
+  <section id="app" hidden>
+    <div class="tabs" id="tabs">
+      <button type="button" data-tab="photos" aria-pressed="true">Products</button>
+      <button type="button" data-tab="cats" aria-pressed="false">Categories</button>
+      <button type="button" data-tab="bans" aria-pressed="false">Banners</button>
+      <button type="button" data-tab="brands" aria-pressed="false">Brands</button>
+    </div>
+    <div id="tab-photos">
+    <div class="card" id="pick">
+      <div class="row"><input type="search" id="q" placeholder="Search product name…" style="flex:1">
+      <select id="filter" style="width:auto"><option value="all">All products</option><option value="none">No photo yet</option></select></div>
+      <div style="margin-top:10px"><button class="btn" id="newBtn" type="button">+ Add new product</button></div>
+      <div class="cat" id="newForm" hidden style="margin-top:10px">
+        <h3 style="margin:0 0 8px">New product</h3>
+        <label class="field"><span>Name</span><input type="text" id="nName" maxlength="120"></label>
+        <div class="grid2">
+          <label class="field"><span>Brand</span><select id="nBrand"></select></label>
+          <label class="field"><span>Price (USD)</span><input type="number" id="nPrice" min="0" step="0.01"></label>
+          <label class="field"><span>Category</span><select id="nCat"></select></label>
+          <label class="field"><span>Subcategory</span><select id="nSub"></select></label>
+        </div>
+        <div class="row"><button class="btn" id="nSave" type="button">Create product</button><button class="btn gray" id="nCancel" type="button">Cancel</button></div>
+        <div id="nMsg"></div>
+      </div>
+      <div class="list" id="list"></div>
+    </div>
+
+    <div class="card" id="edit" hidden>
+      <button class="btn gray" id="back" type="button">‹ Back to products</button>
+      <h2 id="pName" style="margin:12px 0 2px"></h2>
+      <div class="muted" id="pMeta"></div>
+      <div class="cat" style="margin-top:12px">
+        <h3 style="margin:0 0 8px">Details</h3>
+        <label class="field"><span>Name</span><input type="text" id="dName" maxlength="120"></label>
+        <div class="grid2">
+          <label class="field"><span>Brand</span><select id="dBrand"></select></label>
+          <label class="field"><span>Part number / SKU</span><input type="text" id="dSku" maxlength="40"></label>
+          <label class="field"><span>Price (USD)</span><input type="number" id="dPrice" min="0" step="0.01"></label>
+          <label class="field"><span>Sale price (empty = no sale)</span><input type="number" id="dSale" min="0" step="0.01"></label>
+        </div>
+        <label class="field"><span>Condition (empty = new, or e.g. "Used – like new")</span><input type="text" id="dCond" maxlength="40"></label>
+        <label class="field"><span>Description</span><textarea id="dDesc" maxlength="2000"></textarea></label>
+        <label class="field"><span>Qty in stock (empty = don't count; 0 = shows "Sold out")</span><input type="number" id="dQty" min="0" max="99999" step="1" inputmode="numeric"></label>
+        <label class="check"><input type="checkbox" id="dStock"> In stock (untick = shows "Sold out")</label>
+        <div class="row"><button class="btn" id="dSave" type="button">Save details</button><button class="btn danger" id="dDelete" type="button">Delete product</button></div>
+        <div id="dMsg"></div>
+      </div>
+      <div class="muted" style="margin-top:10px">Category</div>
+      <div class="row" style="margin-top:4px">
+        <select id="pCat" style="flex:1;width:auto" aria-label="Category"></select>
+        <select id="pSub" style="flex:1;width:auto" aria-label="Subcategory"></select>
+        <button class="btn gray" id="pCatSave" type="button">Move</button>
+      </div>
+      <div class="photos" id="photos"></div>
+      <div class="drop">
+        <p style="margin:0 0 10px">Add photos from your phone or computer</p>
+        <input type="file" id="file" accept="image/*" multiple>
+        <div class="row" style="justify-content:center;margin-top:10px">
+          <label class="radio"><input type="radio" name="mode" value="add" checked> Add to existing photos</label>
+          <label class="radio"><input type="radio" name="mode" value="replace"> Replace all photos</label>
+        </div>
+        <div style="margin-top:10px"><button class="btn" id="upload" type="button" disabled>Upload</button></div>
+      </div>
+      <div id="msg"></div>
+      <p class="muted">New photos appear in the shop about 1–2 minutes after uploading.</p>
+    </div>
+    </div>
+
+    <div id="tab-cats" hidden>
+      <div class="card">
+        <h2 style="margin-top:0">Categories</h2>
+        <p class="muted">Tap a picture box to choose a picture. Change a name by typing in its box. Press <b>Save categories</b> when you are done.</p>
+        <div id="catList"></div>
+        <button class="btn gray" id="addCat" type="button">+ Add category</button>
+        <div class="savebar"><button class="btn" id="saveCats" type="button">Save categories</button><div id="catMsg"></div></div>
+      </div>
+    </div>
+
+    <div id="tab-bans" hidden>
+      <div class="card">
+        <h2 style="margin-top:0">Promotion banners</h2>
+        <p class="muted">Banners slide at the top of the shop. Picture size: <b>1200 × 400 px</b> (3 times wider than tall). The same picture shows whole on computer, phone and Telegram. Press <b>Save banners</b> when you are done.</p>
+        <div id="banList"></div>
+        <button class="btn gray" id="addBan" type="button">+ Add banner</button>
+        <div class="savebar"><button class="btn" id="saveBans" type="button">Save banners</button><div id="banMsg"></div></div>
+      </div>
+    </div>
+    <div id="tab-brands" hidden>
+      <div class="card">
+        <h2 style="margin-top:0">Brands</h2>
+        <p class="muted">Tap a logo box to choose a logo picture. Press <b>Save brands</b> when you are done.</p>
+        <div id="brandList"></div>
+        <button class="btn gray" id="addBrand" type="button">+ Add brand</button>
+        <div class="savebar"><button class="btn" id="saveBrands" type="button">Save brands</button><div id="brandMsg"></div></div>
+      </div>
+    </div>
+  </section>
+  <input type="file" id="pickOne" accept="image/*" hidden>
+</main>
+<script>
+const API = "https://iddi-mall-admin.narakrongchan1717.workers.dev";
+const $ = id => document.getElementById(id);
+let pw = sessionStorage.getItem("npAdminPw") || "", products = [], current = null, categories = [], banners = [], brands = [];
+const localPreview = {};
+
+const srcOf = s => localPreview[s] || (/^https?:/.test(s) ? s : "/" + s.replace(/^\//, ""));
+async function api(path, body){
+  const r = await fetch(API + path, { method: body ? "POST" : "GET", headers: { "Authorization": "Bearer " + pw, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({ error: "Server error " + r.status }));
+  if (r.status === 401) { logout(); throw new Error("Wrong password"); }
+  if (!r.ok) throw new Error(j.error || ("Error " + r.status));
+  return j;
+}
+function logout(){ pw = ""; sessionStorage.removeItem("npAdminPw"); $("app").hidden = true; $("logout").hidden = true; $("login").hidden = false; }
+$("logout").onclick = logout;
+
+$("loginForm").onsubmit = async e => {
+  e.preventDefault(); $("loginErr").textContent = "";
+  pw = $("pw").value;
+  try { await load(); sessionStorage.setItem("npAdminPw", pw); }
+  catch (err) { $("loginErr").textContent = err.message; }
+};
+
+async function load(){
+  const j = await api("/products");
+  products = j.products;
+  categories = (j.categories || []).map(c => ({ ...c, orig: c.name, subcategories: (c.subcategories || []).map(n => ({ name: n, orig: n, image: (c.subImages || {})[n] || "" })) }));
+  banners = (j.banners || []).map(b => ({ ...b }));
+  products.forEach(p => Object.assign(p, (j.extra || {})[p.id] || {}));
+  brands = (j.brands || []).map(b => ({ ...b, orig: b.name }));
+  renderCats(); renderBans(); renderBrands();
+  $("login").hidden = true; $("app").hidden = false; $("logout").hidden = false;
+  renderList();
+}
+
+function thumb(p){
+  const t = document.createElement(p.images.length ? "img" : "div");
+  t.className = "thumb";
+  if (p.images.length) { t.src = srcOf(p.images[0]); t.alt = ""; t.onerror = () => { t.removeAttribute("src"); }; }
+  else t.textContent = "No photo";
+  return t;
+}
+
+function renderList(){
+  const q = $("q").value.trim().toLowerCase(), f = $("filter").value;
+  const list = $("list"); list.innerHTML = "";
+  products.filter(p => (!q || (p.name + " " + p.brand).toLowerCase().includes(q)) && (f === "all" || !p.images.length))
+    .forEach(p => {
+      const b = document.createElement("button"); b.className = "item"; b.type = "button";
+      b.appendChild(thumb(p));
+      const d = document.createElement("div");
+      const n = document.createElement("div"); n.textContent = p.name; n.style.fontWeight = "600";
+      const m = document.createElement("div"); m.className = "meta";
+      m.textContent = p.brand + " · " + p.category + " · ";
+      const c = document.createElement("span"); c.textContent = p.images.length ? p.images.length + " photo(s)" : "no photo"; if (!p.images.length) c.className = "nophoto";
+      m.appendChild(c); d.append(n, m); b.appendChild(d);
+      b.onclick = () => openProduct(p.id);
+      list.appendChild(b);
+    });
+  if (!list.children.length) list.innerHTML = '<p class="muted">No products found.</p>';
+}
+$("q").oninput = renderList; $("filter").onchange = renderList;
+
+function openProduct(id){
+  current = products.find(p => p.id === id);
+  $("pick").hidden = true; $("edit").hidden = false;
+  $("pName").textContent = current.name;
+  $("pMeta").textContent = current.brand + " · " + current.category + (current.subcategory ? " › " + current.subcategory : "");
+  fillCatSelect(); fillDetails();
+  $("file").value = ""; $("upload").disabled = true; $("msg").textContent = "";
+  renderPhotos(); window.scrollTo(0, 0);
+}
+$("back").onclick = () => { $("edit").hidden = true; $("pick").hidden = false; renderList(); };
+
+function renderPhotos(){
+  const box = $("photos"); box.innerHTML = "";
+  if (!current.images.length) { box.innerHTML = '<p class="muted">This product has no photos yet.</p>'; return; }
+  current.images.forEach((s, i) => {
+    const d = document.createElement("div"); d.className = "ph";
+    const img = document.createElement("img"); img.src = srcOf(s); img.alt = "";
+    const r = document.createElement("div"); r.className = "row";
+    if (i === 0) { const m = document.createElement("span"); m.className = "main"; m.textContent = "★ Main photo"; r.appendChild(m); }
+    else { const mk = document.createElement("button"); mk.textContent = "Make main"; mk.onclick = () => change("/photo/first", s, "Main photo changed."); r.appendChild(mk); }
+    const rm = document.createElement("button"); rm.textContent = "Remove";
+    rm.onclick = () => { if (confirm("Remove this photo from the shop?")) change("/photo/remove", s, "Photo removed."); };
+    r.appendChild(rm); d.append(img, r); box.appendChild(d);
+  });
+}
+
+async function change(path, src, okText){
+  setMsg("Saving…");
+  try { const j = await api(path, { id: current.id, src }); current.images = j.images; renderPhotos(); setMsg(okText, true); }
+  catch (e) { setMsg(e.message); }
+}
+function setMsg(t, ok){ $("msg").className = ok ? "ok" : (t === "Saving…" || t.startsWith("Uploading") ? "muted" : "err"); $("msg").textContent = t; }
+
+$("file").onchange = () => { $("upload").disabled = !$("file").files.length; };
+
+function shrink(file){
+  return new Promise((resolve, reject) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const max = 1200, k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); resolve(c.toDataURL("image/jpeg", 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Could not read " + file.name)); };
+    img.src = url;
+  });
+}
+
+$("upload").onclick = async () => {
+  const files = [...$("file").files]; if (!files.length) return;
+  let mode = document.querySelector('input[name=mode]:checked').value;
+  $("upload").disabled = true;
+  try {
+    for (let i = 0; i < files.length; i++) {
+      setMsg("Uploading " + (i + 1) + " of " + files.length + "…");
+      const data = await shrink(files[i]);
+      const j = await api("/photo", { id: current.id, image: data, mode });
+      localPreview[j.path] = data; current.images = j.images; renderPhotos();
+      mode = "add"; // after a replace, the next files are added
+    }
+    $("file").value = ""; setMsg("Uploaded! It will show in the shop in about 1–2 minutes.", true);
+  } catch (e) { setMsg(e.message); $("upload").disabled = false; }
+};
+
+// ---------- Tabs ----------
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  ["photos", "cats", "bans", "brands"].forEach(t => $("tab-" + t).hidden = t !== b.dataset.tab);
+  window.scrollTo(0, 0);
+});
+const savedCats = () => categories.filter(c => c.orig);
+
+// ---------- Move a product to another category ----------
+function fillCatSelect(){
+  const cs = $("pCat"); cs.innerHTML = "";
+  savedCats().forEach(c => { const o = document.createElement("option"); o.value = o.textContent = c.orig; cs.appendChild(o); });
+  cs.value = current.category; fillSubSelect(current.subcategory);
+}
+function fillSubSelect(val){
+  const ss = $("pSub"); ss.innerHTML = '<option value="">(no subcategory)</option>';
+  const c = savedCats().find(c => c.orig === $("pCat").value);
+  (c ? c.subcategories.filter(x => x.orig) : []).forEach(x => { const o = document.createElement("option"); o.value = o.textContent = x.orig; ss.appendChild(o); });
+  ss.value = val || "";
+}
+$("pCat").onchange = () => fillSubSelect("");
+$("pCatSave").onclick = async () => {
+  setMsg("Saving…");
+  try {
+    const j = await api("/product/category", { id: current.id, category: $("pCat").value, subcategory: $("pSub").value });
+    current.category = j.category; current.subcategory = j.subcategory;
+    $("pMeta").textContent = current.brand + " · " + current.category + (current.subcategory ? " › " + current.subcategory : "");
+    renderCats(); setMsg("Moved! The shop updates in about 1–2 minutes.", true);
+  } catch (e) { setMsg(e.message); }
+};
+
+// ---------- Picture picker shared by categories and banners ----------
+let onPicked = null;
+function choosePicture(cb){ onPicked = cb; $("pickOne").value = ""; $("pickOne").click(); }
+$("pickOne").onchange = () => { const f = $("pickOne").files[0]; if (f && onPicked) onPicked(f); };
+function shrinkTo(file, max, ratio){
+  return new Promise((resolve, reject) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      if (ratio) { if (sw / sh > ratio) { sw = sh * ratio; sx = (img.width - sw) / 2; } else { sh = sw / ratio; sy = (img.height - sh) / 2; } }
+      const k = Math.min(1, max / Math.max(sw, sh));
+      const c = document.createElement("canvas"); c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); resolve(c.toDataURL("image/jpeg", 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Could not read " + file.name)); };
+    img.src = url;
+  });
+}
+async function uploadPicture(file, folder, msgEl){
+  msgEl.className = "muted"; msgEl.textContent = "Uploading picture…";
+  const data = folder === "banners" ? await shrinkTo(file, 1320, 2.2) : await shrinkTo(file, 400);
+  const j = await api("/upload", { folder, image: data });
+  localPreview[j.path] = data;
+  msgEl.className = "muted"; msgEl.textContent = "Picture ready. Press Save to put it in the shop.";
+  return j.path;
+}
+function picBox(src, label, onFile){
+  const b = document.createElement("button"); b.type = "button"; b.className = "pic"; b.title = "Choose picture";
+  if (src) { const i = document.createElement("img"); i.src = srcOf(src); i.alt = ""; b.appendChild(i); } else b.textContent = label;
+  b.onclick = () => choosePicture(onFile);
+  return b;
+}
+function mini(text, fn, red){ const b = document.createElement("button"); b.type = "button"; b.className = "mini" + (red ? " red" : ""); b.textContent = text; b.onclick = fn; return b; }
+function textBox(val, ph, onInput){ const i = document.createElement("input"); i.type = "text"; i.value = val || ""; i.placeholder = ph; i.maxLength = 80; i.oninput = () => onInput(i.value); return i; }
+function itemRow(pic, input, controls){
+  const l = document.createElement("div"); l.className = "line";
+  const col = document.createElement("div"); col.className = "col";
+  const ctl = document.createElement("div"); ctl.className = "ctl"; ctl.append(...controls);
+  col.append(input, ctl); l.append(pic, col); return l;
+}
+function move(arr, i, d, render){ const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; render(); }
+function msgFor(el, t, ok){ el.className = ok ? "ok" : (/…$/.test(t) ? "muted" : "err"); el.textContent = t; }
+
+// ---------- Categories ----------
+const countCat = name => products.filter(p => p.category === name).length;
+const countSub = (cat, sub) => products.filter(p => p.category === cat && p.subcategory === sub).length;
+function renderCats(){
+  const box = $("catList"); box.innerHTML = "";
+  categories.forEach((c, i) => {
+    const d = document.createElement("div"); d.className = "cat";
+    const n = c.orig ? countCat(c.orig) : 0;
+    const cnt = document.createElement("span"); cnt.className = "count"; cnt.textContent = n + " item" + (n === 1 ? "" : "s");
+    d.appendChild(itemRow(
+      picBox(c.image, "Picture", async f => { try { c.image = await uploadPicture(f, "categories", $("catMsg")); renderCats(); } catch (e) { msgFor($("catMsg"), e.message); } }),
+      textBox(c.name, "Category name", v => c.name = v),
+      [cnt, ...(c.image ? [mini("Remove picture", () => { c.image = ""; renderCats(); })] : []),
+       mini("↑", () => move(categories, i, -1, renderCats)), mini("↓", () => move(categories, i, 1, renderCats)),
+       mini("Delete", () => {
+         if (n) return alert(n + " product(s) are in this category. Move them to another category first (Products tab → open the product → Move).");
+         if (confirm("Delete the category \u201c" + c.name + "\u201d?")) { categories.splice(i, 1); renderCats(); }
+       }, true)]));
+    const subs = document.createElement("div"); subs.className = "subs";
+    c.subcategories.forEach((s, k) => {
+      const m = s.orig && c.orig ? countSub(c.orig, s.orig) : 0;
+      const sc = document.createElement("span"); sc.className = "count"; sc.textContent = m + " item" + (m === 1 ? "" : "s");
+      const l = itemRow(
+        picBox(s.image, "Picture", async f => { try { s.image = await uploadPicture(f, "categories", $("catMsg")); renderCats(); } catch (e) { msgFor($("catMsg"), e.message); } }),
+        textBox(s.name, "Subcategory name", v => s.name = v),
+        [sc, ...(s.image ? [mini("Remove picture", () => { s.image = ""; renderCats(); })] : []),
+         mini("↑", () => move(c.subcategories, k, -1, renderCats)), mini("↓", () => move(c.subcategories, k, 1, renderCats)),
+         mini("Delete", () => {
+           if (m) return alert(m + " product(s) are in this subcategory. Move them first (Products tab → open the product → Move).");
+           if (confirm("Delete the subcategory \u201c" + s.name + "\u201d?")) { c.subcategories.splice(k, 1); renderCats(); }
+         }, true)]);
+      subs.appendChild(l);
+    });
+    subs.appendChild(mini("+ Add subcategory", () => { c.subcategories.push({ name: "", orig: "", image: "" }); renderCats(); focusLast(subs); }));
+    d.appendChild(subs); box.appendChild(d);
+  });
+}
+function focusLast(scope){ const all = $("catList").querySelectorAll("input[type=text]"); setTimeout(() => { const ins = (scope && scope.isConnected ? scope : $("catList")).querySelectorAll("input[type=text]"); (ins[ins.length - 1] || all[all.length - 1]).focus(); }, 0); }
+$("addCat").onclick = () => { categories.push({ name: "", orig: "", image: "", subcategories: [] }); renderCats(); focusLast(); };
+$("saveCats").onclick = async () => {
+  const renames = [];
+  categories.forEach(c => {
+    if (c.orig && c.orig !== c.name.trim()) renames.push({ type: "category", from: c.orig, to: c.name.trim() });
+    c.subcategories.forEach(s => { if (s.orig && c.orig && s.orig !== s.name.trim()) renames.push({ type: "subcategory", category: c.name.trim(), from: s.orig, to: s.name.trim() }); });
+  });
+  const payload = categories.map(c => {
+    const subImages = {}; c.subcategories.forEach(s => { if (s.image) subImages[s.name.trim()] = s.image; });
+    return { name: c.name.trim(), image: c.image || "", subcategories: c.subcategories.map(s => s.name.trim()), subImages };
+  });
+  msgFor($("catMsg"), "Saving…"); $("saveCats").disabled = true;
+  try {
+    const j = await api("/categories", { categories: payload, renames });
+    j.products.forEach(x => { const p = products.find(p => p.id === x.id); if (p) { p.category = x.category; p.subcategory = x.subcategory; } });
+    categories = j.categories.map(c => ({ ...c, orig: c.name, subcategories: c.subcategories.map(n => ({ name: n, orig: n, image: (c.subImages || {})[n] || "" })) }));
+    renderCats(); renderBans(); renderList();
+    msgFor($("catMsg"), "Saved! The shop updates in about 1–2 minutes.", true);
+  } catch (e) { msgFor($("catMsg"), e.message); }
+  $("saveCats").disabled = false;
+};
+
+// ---------- Banners ----------
+function field(label, input){ const l = document.createElement("label"); l.className = "field"; const s = document.createElement("span"); s.textContent = label; l.append(s, input); return l; }
+function select(options, val, onChange){
+  const s = document.createElement("select");
+  options.forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; s.appendChild(o); });
+  s.value = val; s.onchange = () => onChange(s.value); return s;
+}
+function renderBans(){
+  const box = $("banList"); box.innerHTML = "";
+  if (!banners.length) box.innerHTML = '<p class="muted">No banners yet.</p>';
+  banners.forEach((b, i) => {
+    const d = document.createElement("div"); d.className = "cat";
+    const pv = document.createElement("div"); pv.className = "bprev"; pv.title = "Choose picture";
+    if (b.image) { const im = document.createElement("img"); im.src = srcOf(b.image); im.alt = ""; pv.appendChild(im); }
+    else { pv.style.background = b.color || "#c62828"; const t = document.createElement("div"); t.className = "t"; t.textContent = (b.emoji ? b.emoji + " " : "") + (b.title || "Tap here to choose a picture"); const sm = document.createElement("small"); sm.textContent = b.text || ""; t.appendChild(sm); pv.appendChild(t); }
+    pv.onclick = () => choosePicture(async f => { try { b.image = await uploadPicture(f, "banners", $("banMsg")); renderBans(); } catch (e) { msgFor($("banMsg"), e.message); } });
+    d.appendChild(pv);
+    const btns = document.createElement("div"); btns.className = "row"; btns.style.marginBottom = "8px";
+    btns.append(mini(b.image ? "Change picture" : "Choose picture", () => pv.onclick()));
+    if (b.image) btns.append(mini("Remove picture", () => { delete b.image; renderBans(); }));
+    btns.append(mini("↑ Move up", () => move(banners, i, -1, renderBans)), mini("↓ Move down", () => move(banners, i, 1, renderBans)),
+      mini("Delete banner", () => { if (confirm("Delete this banner?")) { banners.splice(i, 1); renderBans(); } }, true));
+    d.appendChild(btns);
+    d.appendChild(field("Title" + (b.image ? " (not shown on picture banners)" : ""), textBox(b.title, "e.g. Fenix 8 promotion", v => b.title = v)));
+    if (!b.image) d.appendChild(field("Small text", textBox(b.text, "e.g. Now only $399", v => b.text = v)));
+    const kind = b.product ? "product" : b.category ? "category" : b.link ? "link" : "none";
+    d.appendChild(field("When a customer taps it, open", select([["none", "Nothing"], ["product", "A product"], ["category", "A category"], ...(b.link ? [["link", "Web link: " + b.link]] : [])], kind, v => {
+      delete b.product; delete b.category; if (v !== "link") delete b.link;
+      if (v === "product") b.product = products[0] && products[0].id;
+      if (v === "category") b.category = savedCats()[0] && savedCats()[0].orig;
+      renderBans();
+    })));
+    if (kind === "product") d.appendChild(field("Product", select(products.map(p => [p.id, p.name]), b.product, v => b.product = v)));
+    if (kind === "category") d.appendChild(field("Category", select(savedCats().map(c => [c.orig, c.orig]), b.category, v => b.category = v)));
+    const until = document.createElement("input"); until.type = "date"; until.value = b.until || ""; until.oninput = () => { if (until.value) b.until = until.value; else delete b.until; };
+    d.appendChild(field("Show until (leave empty = always show)", until));
+    box.appendChild(d);
+  });
+}
+$("addBan").onclick = () => { banners.push({ title: "" }); renderBans(); $("banList").lastElementChild.querySelector(".bprev").scrollIntoView({ behavior: "smooth", block: "center" }); };
+$("saveBans").onclick = async () => {
+  msgFor($("banMsg"), "Saving…"); $("saveBans").disabled = true;
+  try {
+    const j = await api("/banners", { banners });
+    banners = j.banners.map(b => ({ ...b })); renderBans();
+    msgFor($("banMsg"), "Saved! The shop updates in about 1–2 minutes.", true);
+  } catch (e) { msgFor($("banMsg"), e.message); }
+  $("saveBans").disabled = false;
+};
+
+// ---------- Product details ----------
+const savedBrands = () => brands.filter(b => b.orig).map(b => b.orig);
+function fillBrandSelect(sel, val){
+  sel.innerHTML = '<option value="">(no brand)</option>';
+  savedBrands().forEach(n => { const o = document.createElement("option"); o.value = o.textContent = n; sel.appendChild(o); });
+  if (val && !savedBrands().includes(val)) { const o = document.createElement("option"); o.value = o.textContent = val; sel.appendChild(o); }
+  sel.value = val || "";
+}
+function fillDetails(){
+  $("dName").value = current.name; fillBrandSelect($("dBrand"), current.brand);
+  $("dSku").value = current.sku || ""; $("dPrice").value = current.price ?? "";
+  $("dSale").value = current.discountPrice ?? ""; $("dCond").value = current.condition || "";
+  $("dDesc").value = current.description || ""; $("dStock").checked = current.inStock !== false;
+  $("dQty").value = typeof current.stock === "number" ? current.stock : ""; syncStock();
+  $("dMsg").textContent = "";
+}
+function syncStock(){
+  const q = $("dQty").value.trim();
+  $("dStock").disabled = q !== "";
+  if (q !== "") $("dStock").checked = Number(q) > 0;
+}
+$("dQty").oninput = syncStock;
+$("dSave").onclick = async () => {
+  msgFor($("dMsg"), "Saving…"); $("dSave").disabled = true;
+  try {
+    const j = await api("/product/save", { id: current.id, name: $("dName").value, brand: $("dBrand").value, sku: $("dSku").value,
+      price: $("dPrice").value, discountPrice: $("dSale").value, condition: $("dCond").value, description: $("dDesc").value, inStock: $("dStock").checked, stock: $("dQty").value.trim() });
+    const p = j.product;
+    Object.assign(current, { name: p.name, brand: p.brand, sku: p.sku || "", price: p.price, discountPrice: p.discountPrice, condition: p.condition || "", description: p.description, inStock: p.inStock });
+    if (typeof p.stock === "number") current.stock = p.stock; else delete current.stock;
+    if (p.discountPrice === undefined) delete current.discountPrice;
+    $("pName").textContent = current.name;
+    $("pMeta").textContent = current.brand + " · " + current.category + (current.subcategory ? " › " + current.subcategory : "");
+    fillDetails(); msgFor($("dMsg"), "Saved! The shop updates in about 1–2 minutes.", true);
+  } catch (e) { msgFor($("dMsg"), e.message); }
+  $("dSave").disabled = false;
+};
+$("dDelete").onclick = async () => {
+  if (!confirm("Delete “" + current.name + "” from the shop? This cannot be undone here.")) return;
+  msgFor($("dMsg"), "Deleting…");
+  try {
+    await api("/product/delete", { id: current.id });
+    products = products.filter(p => p !== current); current = null;
+    $("edit").hidden = true; $("pick").hidden = false; renderList(); renderCats(); renderBrands();
+  } catch (e) { msgFor($("dMsg"), e.message); }
+};
+
+// ---------- New product ----------
+function fillNewSub(){
+  const ss = $("nSub"); ss.innerHTML = '<option value="">(no subcategory)</option>';
+  const c = savedCats().find(c => c.orig === $("nCat").value);
+  (c ? c.subcategories.filter(x => x.orig) : []).forEach(x => { const o = document.createElement("option"); o.value = o.textContent = x.orig; ss.appendChild(o); });
+}
+$("nCat").onchange = fillNewSub;
+$("newBtn").onclick = () => {
+  $("newForm").hidden = false; $("newBtn").hidden = true; $("nMsg").textContent = "";
+  $("nName").value = ""; $("nPrice").value = ""; fillBrandSelect($("nBrand"), "");
+  const cs = $("nCat"); cs.innerHTML = ""; savedCats().forEach(c => { const o = document.createElement("option"); o.value = o.textContent = c.orig; cs.appendChild(o); });
+  fillNewSub(); $("nName").focus();
+};
+$("nCancel").onclick = () => { $("newForm").hidden = true; $("newBtn").hidden = false; };
+$("nSave").onclick = async () => {
+  msgFor($("nMsg"), "Saving…"); $("nSave").disabled = true;
+  try {
+    const j = await api("/product/new", { name: $("nName").value, brand: $("nBrand").value, price: $("nPrice").value || 0, category: $("nCat").value, subcategory: $("nSub").value });
+    const p = j.product; products.unshift(p);
+    $("newForm").hidden = true; $("newBtn").hidden = false;
+    renderCats(); renderBrands(); openProduct(p.id);
+    setMsg("Product created! Now add photos below. It shows in the shop in about 1–2 minutes.", true);
+  } catch (e) { msgFor($("nMsg"), e.message); }
+  $("nSave").disabled = false;
+};
+
+// ---------- Brands ----------
+function renderBrands(){
+  const box = $("brandList"); box.innerHTML = "";
+  brands.forEach((b, i) => {
+    const n = b.orig ? products.filter(p => p.brand === b.orig).length : 0;
+    const cnt = document.createElement("span"); cnt.className = "count"; cnt.textContent = n + " item" + (n === 1 ? "" : "s");
+    const d = document.createElement("div"); d.className = "cat";
+    d.appendChild(itemRow(
+      picBox(b.logo, "Logo", async f => { try { b.logo = await uploadPicture(f, "brands", $("brandMsg")); renderBrands(); } catch (e) { msgFor($("brandMsg"), e.message); } }),
+      textBox(b.name, "Brand name", v => b.name = v),
+      [cnt, ...(b.logo ? [mini("Remove logo", () => { b.logo = ""; renderBrands(); })] : []),
+       mini("↑", () => move(brands, i, -1, renderBrands)), mini("↓", () => move(brands, i, 1, renderBrands)),
+       mini("Delete", () => {
+         if (n) return alert(n + " product(s) use this brand. Change their brand first (Products tab → open the product → Details).");
+         if (confirm("Delete the brand “" + b.name + "”?")) { brands.splice(i, 1); renderBrands(); }
+       }, true)]));
+    box.appendChild(d);
+  });
+}
+$("addBrand").onclick = () => { brands.push({ name: "", orig: "", logo: "" }); renderBrands(); const ins = $("brandList").querySelectorAll("input[type=text]"); ins[ins.length - 1].focus(); };
+$("saveBrands").onclick = async () => {
+  const renames = brands.filter(b => b.orig && b.orig !== b.name.trim()).map(b => ({ from: b.orig, to: b.name.trim() }));
+  msgFor($("brandMsg"), "Saving…"); $("saveBrands").disabled = true;
+  try {
+    const j = await api("/brands", { brands: brands.map(b => ({ name: b.name.trim(), logo: b.logo || "" })), renames });
+    j.products.forEach(x => { const p = products.find(p => p.id === x.id); if (p) p.brand = x.brand; });
+    brands = j.brands.map(b => ({ ...b, orig: b.name })); renderBrands(); renderList();
+    msgFor($("brandMsg"), "Saved! The shop updates in about 1–2 minutes.", true);
+  } catch (e) { msgFor($("brandMsg"), e.message); }
+  $("saveBrands").disabled = false;
+};
+
+if (pw) load().catch(() => logout());
+</script>
+</body>
+</html>
