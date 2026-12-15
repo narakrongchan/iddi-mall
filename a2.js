@@ -1,4 +1,7 @@
 const SALE = "🔥 Sale", USED = "♻️ Second hand";
+const GENDERS = ["Women", "Men", "Kids", "Unisex"];
+// Unisex items show for Women and Men too; Kids only shows kids' items.
+const genderOk = p => gender === "All" || p.gender === gender || (p.gender === "Unisex" && gender !== "Kids");
 const isUsed = p => !!p.condition && !/^new$/i.test(p.condition);
 const catName = c => typeof c === "string" ? c : c.name;
 const subsOf = name => {
@@ -28,8 +31,12 @@ if (b.textContent === SALE) b.classList.add("sale"); if (b.textContent === USED)
 const ci = catObj(b.textContent).image;
 if (ci){ const im = el("img", "cicon"); im.src = ci; im.alt = ""; im.onerror = () => im.remove(); b.prepend(im); }
 });
+let gr = $("genderchips");
+const gs = GENDERS.filter(g => shop.products.some(p => p.gender === g));
+if (!gr && gs.length){ gr = el("div", "chips gender"); gr.id = "genderchips"; $("chips").after(gr); }
+if (gr) chipRow(gr, gs, gender, "Everyone", v => { gender = v; renderChips(); renderGrid(); });
 let sb = $("subchips");
-if (!sb){ sb = el("div", "chips sub"); sb.id = "subchips"; $("chips").after(sb); }
+if (!sb){ sb = el("div", "chips sub"); sb.id = "subchips"; ($("genderchips") || $("chips")).after(sb); }
 const subs = cat === "All" ? [] : subsOf(cat);
 sb.hidden = !subs.length;
 if (subs.length) subTiles(sb, subs);
@@ -83,14 +90,14 @@ const grid = $("grid"); grid.textContent = "";
 const list = shop.products.filter(p =>
 (cat === "All" || (cat === SALE ? onSale(p) : cat === USED ? isUsed(p) : p.category === cat)) &&
 (sub === "All" || p.subcategory === sub) &&
-(brand === "All" || p.brand === brand));
+(brand === "All" || p.brand === brand) && genderOk(p));
 if (!list.length){ grid.appendChild(el("div", "empty", "No products here yet.")); return; }
 list.forEach(p => grid.appendChild(cardFor(p)));
 }
 
 function subTiles(box, subs){
 box.textContent = ""; box.className = "subtiles";
-const inCat = shop.products.filter(p => p.category === cat);
+const inCat = shop.products.filter(p => p.category === cat && genderOk(p));
 const pick = v => { sub = v; renderChips(); renderGrid(); };
 for (const v of ["All", ...subs]){
 const list = v === "All" ? inCat : inCat.filter(p => p.subcategory === v);

@@ -11,7 +11,7 @@ const fbsOf = c => Array.isArray(c.facebooks) && c.facebooks.length ? c.facebook
 const variantFor = (p, o) => (p.variants || []).find(v => Object.entries(v.opts || {}).every(([k, x]) => (o || {})[k] === x));
 const skuFor = (p, o) => { const v = variantFor(p, o); return v ? v.sku : (p.variants && p.variants.length > 1 ? "" : (p.sku || (p.variants && p.variants[0] && p.variants[0].sku) || "")); };
 const telHref = n => "tel:" + n.replace(/[^\d+]/g, "");
-let shop = null, cat = "All", sub = "All", brand = "All", view = "catalog", current = null, chosen = {};
+let shop = null, cat = "All", sub = "All", brand = "All", gender = "All", view = "catalog", current = null, chosen = {};
 const cart = {}; // key -> { id, qty, opts }
 
 const money = n => (shop.currencySymbol || "") + n.toFixed(2);

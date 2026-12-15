@@ -130,6 +130,8 @@ function cleanBrands(list) {
 const money = v => { const n = Math.round(Number(v) * 100) / 100; return isFinite(n) && n >= 0 ? n : null; };
 
 // Copy the editable product fields from the admin page onto a product.
+const GENDERS = ["Women", "Men", "Kids", "Unisex"];
+
 function applyDetails(p, b, d) {
   if (b.name !== undefined) { const n = clean(b.name, 120); if (!n) throw new Error("The product needs a name"); p.name = n; }
   if (b.brand !== undefined) {
@@ -146,6 +148,16 @@ function applyDetails(p, b, d) {
   if (b.stock !== undefined) { if (b.stock === "" || b.stock === null) delete p.stock; else { const q = Number(b.stock); if (!Number.isInteger(q) || q < 0 || q > 99999) throw new Error("Qty in stock must be a whole number from 0"); p.stock = q; p.inStock = q > 0; } }
   if (b.description !== undefined) p.description = String(b.description == null ? "" : b.description).replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").trim().slice(0, 2000);
   if (b.sku !== undefined) { const v = clean(b.sku, 40); if (v) p.sku = v; else delete p.sku; }
+  if (b.gender !== undefined) {
+    const g = clean(b.gender, 20);
+    if (g && !GENDERS.includes(g)) throw new Error("Gender must be Women, Men, Kids or Unisex");
+    if (g) p.gender = g; else delete p.gender;
+  }
+  if (b.sizes !== undefined) {
+    const list = [...new Set(String(b.sizes || "").split(",").map(s => clean(s, 20)).filter(Boolean))].slice(0, 30);
+    p.options = p.options && typeof p.options === "object" ? p.options : {};
+    if (list.length) p.options.Size = list; else delete p.options.Size;
+  }
   if (b.condition !== undefined) { const v = clean(b.condition, 40); if (v) p.condition = v; else delete p.condition; }
 }
 

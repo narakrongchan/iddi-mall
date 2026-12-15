@@ -26,7 +26,8 @@ gal.append(prev, next, counter);
 box.appendChild(gal);
 
 const info = el("div", "pinfo");
-if (p.brand) info.appendChild(el("div", "brand", p.brand));
+const tags = [p.brand, p.gender].filter(Boolean);
+if (tags.length) info.appendChild(el("div", "brand", tags.join(" · ")));
 info.appendChild(el("h2", "pname", p.name));
 const pr = priceTag(p); pr.classList.add("pbox"); info.appendChild(pr);
 if (isUsed(p)) info.appendChild(el("div", "pcond", "♻️ Second hand · " + p.condition));

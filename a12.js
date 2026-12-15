@@ -51,7 +51,7 @@ grid.classList.toggle("home", home);
 syncBrands();
 if (!home) return baseGrid12();
 grid.textContent = "";
-const live = shop.products.filter(p => p.inStock !== false && p.price > 0);
+const live = shop.products.filter(p => p.inStock !== false && p.price > 0 && genderOk(p));
 const deals = live.filter(onSale).sort((a, b) => pctOff(b) - pctOff(a));
 if (deals.length) grid.appendChild(shelf("🔥 Hot deals", deals.slice(0, 10), deals.length, () => pickCat(SALE), "deals"));
 for (const c of (shop.categories || []).map(catName)){

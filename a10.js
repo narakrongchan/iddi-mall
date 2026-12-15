@@ -73,7 +73,7 @@ $("banners").after(wrap);
 }
 function moveCategories(){
 const bar = el("div", "catbar"); bar.style.margin = "2px 0 14px";
-bar.append($("chips"), $("subchips"));
+bar.append(...[$("chips"), $("genderchips"), $("subchips")].filter(Boolean));
 $("banners").after(bar);
 }
 function markBrand(){

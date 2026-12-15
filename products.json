@@ -59,7 +59,7 @@
    "badge": "New",
    "emoji": "👗",
    "color": "#c2185b",
-   "category": "Women"
+   "category": "Clothing"
   },
   {
    "title": "Sneaker Sale",
@@ -82,29 +82,14 @@
  "brands": [],
  "categories": [
   {
-   "name": "Women",
+   "name": "Clothing",
    "subcategories": [
     "Dresses",
     "Tops & Blouses",
-    "Pants & Skirts",
-    "Outerwear"
-   ]
-  },
-  {
-   "name": "Men",
-   "subcategories": [
-    "T-Shirts",
-    "Shirts",
+    "T-Shirts & Shirts",
     "Pants & Jeans",
+    "Skirts & Shorts",
     "Outerwear"
-   ]
-  },
-  {
-   "name": "Kids",
-   "subcategories": [
-    "Girls",
-    "Boys",
-    "Baby"
    ]
   },
   {
@@ -112,7 +97,8 @@
    "subcategories": [
     "Sneakers",
     "Heels & Flats",
-    "Sandals"
+    "Sandals",
+    "Boots"
    ]
   },
   {
@@ -135,10 +121,31 @@
  ],
  "products": [
   {
+   "id": "m-chino-shorts",
+   "name": "Chino Shorts",
+   "brand": "",
+   "category": "Clothing",
+   "subcategory": "Skirts & Shorts",
+   "gender": "Men",
+   "price": 14,
+   "images": [],
+   "options": {
+    "Size": [
+     "30",
+     "32",
+     "34"
+    ]
+   },
+   "emoji": "🩳",
+   "description": "Sample product — replace it with your real item in the admin page.",
+   "inStock": true,
+   "stock": 5
+  },
+  {
    "id": "w-floral-dress",
    "name": "Floral Summer Dress",
    "brand": "",
-   "category": "Women",
+   "category": "Clothing",
    "subcategory": "Dresses",
    "price": 24,
    "images": [],
@@ -153,13 +160,14 @@
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
    "stock": 5,
-   "discountPrice": 19
+   "discountPrice": 19,
+   "gender": "Women"
   },
   {
    "id": "w-silk-blouse",
    "name": "Silk Blouse",
    "brand": "",
-   "category": "Women",
+   "category": "Clothing",
    "subcategory": "Tops & Blouses",
    "price": 18,
    "images": [],
@@ -173,14 +181,15 @@
    "emoji": "👚",
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
-   "stock": 5
+   "stock": 5,
+   "gender": "Women"
   },
   {
    "id": "w-wide-pants",
    "name": "Wide-Leg Pants",
    "brand": "",
-   "category": "Women",
-   "subcategory": "Pants & Skirts",
+   "category": "Clothing",
+   "subcategory": "Pants & Jeans",
    "price": 22,
    "images": [],
    "options": {
@@ -193,14 +202,15 @@
    "emoji": "👖",
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
-   "stock": 5
+   "stock": 5,
+   "gender": "Women"
   },
   {
    "id": "m-basic-tee",
    "name": "Basic Cotton T-Shirt",
    "brand": "",
-   "category": "Men",
-   "subcategory": "T-Shirts",
+   "category": "Clothing",
+   "subcategory": "T-Shirts & Shirts",
    "price": 9,
    "images": [],
    "options": {
@@ -214,14 +224,15 @@
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
    "stock": 5,
-   "discountPrice": 7
+   "discountPrice": 7,
+   "gender": "Men"
   },
   {
    "id": "m-oxford-shirt",
    "name": "Oxford Shirt",
    "brand": "",
-   "category": "Men",
-   "subcategory": "Shirts",
+   "category": "Clothing",
+   "subcategory": "T-Shirts & Shirts",
    "price": 19,
    "images": [],
    "options": {
@@ -234,13 +245,14 @@
    "emoji": "👔",
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
-   "stock": 5
+   "stock": 5,
+   "gender": "Men"
   },
   {
    "id": "m-slim-jeans",
    "name": "Slim Fit Jeans",
    "brand": "",
-   "category": "Men",
+   "category": "Clothing",
    "subcategory": "Pants & Jeans",
    "price": 25,
    "images": [],
@@ -254,14 +266,15 @@
    "emoji": "👖",
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
-   "stock": 5
+   "stock": 5,
+   "gender": "Men"
   },
   {
    "id": "k-girls-dress",
    "name": "Girls Party Dress",
    "brand": "",
-   "category": "Kids",
-   "subcategory": "Girls",
+   "category": "Clothing",
+   "subcategory": "Dresses",
    "price": 15,
    "images": [],
    "options": {
@@ -274,14 +287,15 @@
    "emoji": "👗",
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
-   "stock": 5
+   "stock": 5,
+   "gender": "Kids"
   },
   {
    "id": "k-boys-set",
    "name": "Boys T-Shirt & Shorts Set",
    "brand": "",
-   "category": "Kids",
-   "subcategory": "Boys",
+   "category": "Clothing",
+   "subcategory": "Skirts & Shorts",
    "price": 12,
    "images": [],
    "options": {
@@ -294,7 +308,8 @@
    "emoji": "🩳",
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
-   "stock": 5
+   "stock": 5,
+   "gender": "Kids"
   },
   {
    "id": "s-white-sneakers",
@@ -315,7 +330,8 @@
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
    "stock": 5,
-   "discountPrice": 24
+   "discountPrice": 24,
+   "gender": "Unisex"
   },
   {
    "id": "s-block-heels",
@@ -335,7 +351,8 @@
    "emoji": "👠",
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
-   "stock": 5
+   "stock": 5,
+   "gender": "Women"
   },
   {
    "id": "b-tote",
@@ -349,7 +366,8 @@
    "emoji": "👜",
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
-   "stock": 5
+   "stock": 5,
+   "gender": "Women"
   },
   {
    "id": "b-backpack",
@@ -363,7 +381,8 @@
    "emoji": "🎒",
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
-   "stock": 5
+   "stock": 5,
+   "gender": "Unisex"
   },
   {
    "id": "a-sunglasses",
@@ -377,7 +396,8 @@
    "emoji": "🕶️",
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
-   "stock": 5
+   "stock": 5,
+   "gender": "Unisex"
   },
   {
    "id": "a-necklace",
@@ -391,7 +411,8 @@
    "emoji": "📿",
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
-   "stock": 5
+   "stock": 5,
+   "gender": "Women"
   }
  ]
 }

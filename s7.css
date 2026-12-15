@@ -125,3 +125,6 @@ a.kitem:active{background:#f3f3f3}
 .shelf.deals .off::before{content:"-"}
 .shelf.deals .price .now{font-size:17px;font-weight:800}
 .savetag{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:6px;background:#fdecea;color:#c62828;font-size:12.5px;font-weight:800}
+/* Gender row (Women / Men / Kids / Unisex) under the category chips */
+#genderchips{margin-top:8px}
+#genderchips .chip{padding:6px 14px;font-size:13px}
