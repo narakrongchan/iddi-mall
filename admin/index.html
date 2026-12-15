@@ -82,6 +82,7 @@ textarea{resize:vertical;min-height:70px}
       <button type="button" data-tab="cats" aria-pressed="false">Categories</button>
       <button type="button" data-tab="bans" aria-pressed="false">Banners</button>
       <button type="button" data-tab="brands" aria-pressed="false">Brands</button>
+      <button type="button" data-tab="home" aria-pressed="false">Home page</button>
     </div>
     <div id="tab-photos">
     <div class="card" id="pick">
@@ -122,6 +123,8 @@ textarea{resize:vertical;min-height:70px}
         <label class="field"><span>Description</span><textarea id="dDesc" maxlength="2000"></textarea></label>
         <label class="field"><span>Qty in stock (empty = don't count; 0 = shows "Sold out")</span><input type="number" id="dQty" min="0" max="99999" step="1" inputmode="numeric"></label>
         <label class="check"><input type="checkbox" id="dStock"> In stock (untick = shows "Sold out")</label>
+        <label class="check"><input type="checkbox" id="dBest"> Best seller (shows in "Best Sellers" on the home page)</label>
+        <label class="check"><input type="checkbox" id="dNew"> New arrival (shows in "New Arrivals" on the home page)</label>
         <div class="row"><button class="btn" id="dSave" type="button">Save details</button><button class="btn danger" id="dDelete" type="button">Delete product</button></div>
         <div id="dMsg"></div>
       </div>
@@ -174,16 +177,45 @@ textarea{resize:vertical;min-height:70px}
         <div class="savebar"><button class="btn" id="saveBrands" type="button">Save brands</button><div id="brandMsg"></div></div>
       </div>
     </div>
+    <div id="tab-home" hidden>
+      <div class="card">
+        <h2 style="margin-top:0">Running banner</h2>
+        <p class="muted">Short messages that scroll across the top of the shop. One message per line.</p>
+        <label class="field"><span>Messages</span><textarea id="hTicker" rows="4" maxlength="1300"></textarea></label>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">Promotion</h2>
+        <p class="muted">A big picture block on the home page, under New Arrivals. Leave the title and text empty to hide it.</p>
+        <div class="bprev" id="hPhoto" title="Choose picture"></div>
+        <div class="row" style="margin-bottom:8px"><button class="btn gray" id="hPhotoBtn" type="button">Choose picture</button><button class="btn gray" id="hPhotoDel" type="button">Remove picture</button></div>
+        <div class="grid2">
+          <label class="field"><span>Small label (e.g. Sale, New)</span><input type="text" id="hBadge" maxlength="30"></label>
+          <label class="field"><span>Title</span><input type="text" id="hTitle" maxlength="80"></label>
+          <label class="field"><span>Button text</span><input type="text" id="hButton" maxlength="30" placeholder="Shop Now"></label>
+          <label class="field"><span>Show until (empty = always)</span><input type="date" id="hUntil"></label>
+        </div>
+        <label class="field"><span>Text</span><textarea id="hText" rows="2" maxlength="300"></textarea></label>
+        <label class="field"><span>When a customer taps the button, open</span><select id="hTarget"></select></label>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">Customer reviews</h2>
+        <p class="muted">Only add real reviews from your customers (for example from Facebook or Telegram messages), with their permission.</p>
+        <div id="revList"></div>
+        <button class="btn gray" id="addRev" type="button">+ Add review</button>
+      </div>
+      <div class="savebar"><button class="btn" id="saveHome" type="button">Save home page</button><div id="homeMsg"></div></div>
+    </div>
   </section>
   <input type="file" id="pickOne" accept="image/*" hidden>
 </main>
 <script>
 const API = "https://iddi-mall-admin.narakrongchan1717.workers.dev";
 const $ = id => document.getElementById(id);
+let home = {};
 let pw = sessionStorage.getItem("npAdminPw") || "", products = [], current = null, categories = [], banners = [], brands = [];
 const localPreview = {};
 
-const srcOf = s => localPreview[s] || (/^https?:/.test(s) ? s : "/" + s.replace(/^\//, ""));
+const srcOf = s => localPreview[s] || (/^https?:/.test(s) ? s : "../" + s.replace(/^\//, ""));
 async function api(path, body){
   const r = await fetch(API + path, { method: body ? "POST" : "GET", headers: { "Authorization": "Bearer " + pw, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({ error: "Server error " + r.status }));
@@ -208,7 +240,8 @@ async function load(){
   banners = (j.banners || []).map(b => ({ ...b }));
   products.forEach(p => Object.assign(p, (j.extra || {})[p.id] || {}));
   brands = (j.brands || []).map(b => ({ ...b, orig: b.name }));
-  renderCats(); renderBans(); renderBrands();
+  home = JSON.parse(JSON.stringify(j.home || {}));
+  renderCats(); renderBans(); renderBrands(); renderHome();
   $("login").hidden = true; $("app").hidden = false; $("logout").hidden = false;
   renderList();
 }
@@ -309,7 +342,7 @@ $("upload").onclick = async () => {
 // ---------- Tabs ----------
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-  ["photos", "cats", "bans", "brands"].forEach(t => $("tab-" + t).hidden = t !== b.dataset.tab);
+  ["photos", "cats", "bans", "brands", "home"].forEach(t => $("tab-" + t).hidden = t !== b.dataset.tab);
   window.scrollTo(0, 0);
 });
 const savedCats = () => categories.filter(c => c.orig);
@@ -491,6 +524,59 @@ $("saveBans").onclick = async () => {
   $("saveBans").disabled = false;
 };
 
+// ---------- Home page ----------
+function renderHome(){
+  const pr = home.promo || {};
+  $("hTicker").value = (home.ticker || []).join("\n");
+  $("hBadge").value = pr.badge || ""; $("hTitle").value = pr.title || ""; $("hButton").value = pr.button || "";
+  $("hText").value = pr.text || ""; $("hUntil").value = pr.until || "";
+  const t = $("hTarget"); t.innerHTML = "";
+  const opts = [["", "Nothing (no button)"], ["cat:Sale", "Category: Sale"], ...savedCats().map(c => ["cat:" + c.orig, "Category: " + c.orig]), ...products.map(p => ["prod:" + p.id, "Product: " + p.name])];
+  opts.forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; t.appendChild(o); });
+  t.value = pr.product ? "prod:" + pr.product : pr.category ? "cat:" + pr.category : "";
+  if (t.value === "" && pr.category) { const o = document.createElement("option"); o.value = "cat:" + pr.category; o.textContent = "Category: " + pr.category; t.appendChild(o); t.value = o.value; }
+  showPromoPhoto(); renderRevs();
+}
+function showPromoPhoto(){
+  const pv = $("hPhoto"); pv.innerHTML = ""; const ph = (home.promo || {}).photo;
+  if (ph) { const im = document.createElement("img"); im.src = srcOf(ph); im.alt = ""; pv.appendChild(im); }
+  else { const d = document.createElement("div"); d.className = "t"; d.textContent = "Tap here to choose a picture"; pv.style.background = "#0a0a0a"; pv.appendChild(d); }
+}
+function pickPromoPhoto(){ choosePicture(async f => { try { home.promo = home.promo || {}; home.promo.photo = await uploadPicture(f, "banners", $("homeMsg")); showPromoPhoto(); } catch (e) { msgFor($("homeMsg"), e.message); } }); }
+$("hPhoto").onclick = pickPromoPhoto; $("hPhotoBtn").onclick = pickPromoPhoto;
+$("hPhotoDel").onclick = () => { if (home.promo) delete home.promo.photo; showPromoPhoto(); };
+function renderRevs(){
+  const box = $("revList"); box.innerHTML = "";
+  home.reviews = home.reviews || [];
+  if (!home.reviews.length) box.innerHTML = '<p class="muted">No reviews yet. The reviews section is hidden in the shop until you add one.</p>';
+  home.reviews.forEach((r, i) => {
+    const d = document.createElement("div"); d.className = "cat";
+    d.appendChild(field("Customer name", textBox(r.name, "e.g. Dara S.", v => r.name = v)));
+    const rate = document.createElement("input"); rate.type = "number"; rate.min = "1"; rate.max = "5"; rate.step = "0.1"; rate.value = r.rating ?? "";
+    rate.oninput = () => r.rating = rate.value;
+    d.appendChild(field("Rating (1 to 5, empty = no rating)", rate));
+    const ta = document.createElement("textarea"); ta.rows = 3; ta.maxLength = 600; ta.value = r.text || ""; ta.oninput = () => r.text = ta.value;
+    d.appendChild(field("Review", ta));
+    const btns = document.createElement("div"); btns.className = "row";
+    btns.append(mini("↑ Move up", () => move(home.reviews, i, -1, renderRevs)), mini("↓ Move down", () => move(home.reviews, i, 1, renderRevs)),
+      mini("Delete review", () => { if (confirm("Delete this review?")) { home.reviews.splice(i, 1); renderRevs(); } }, true));
+    d.appendChild(btns); box.appendChild(d);
+  });
+}
+$("addRev").onclick = () => { home.reviews = home.reviews || []; home.reviews.push({ name: "", rating: 5, text: "" }); renderRevs(); $("revList").lastElementChild.scrollIntoView({ behavior: "smooth", block: "center" }); };
+$("saveHome").onclick = async () => {
+  msgFor($("homeMsg"), "Saving…"); $("saveHome").disabled = true;
+  const tv = $("hTarget").value;
+  const promo = { badge: $("hBadge").value, title: $("hTitle").value, text: $("hText").value, button: $("hButton").value, until: $("hUntil").value, photo: (home.promo || {}).photo || "",
+    product: tv.startsWith("prod:") ? tv.slice(5) : "", category: tv.startsWith("cat:") ? tv.slice(4) : "" };
+  try {
+    const j = await api("/home", { ticker: $("hTicker").value.split("\n"), promo, reviews: home.reviews || [] });
+    home = j.home; renderHome();
+    msgFor($("homeMsg"), "Saved! The shop updates in about 1–2 minutes.", true);
+  } catch (e) { msgFor($("homeMsg"), e.message); }
+  $("saveHome").disabled = false;
+};
+
 // ---------- Product details ----------
 const savedBrands = () => brands.filter(b => b.orig).map(b => b.orig);
 function fillBrandSelect(sel, val){
@@ -502,7 +588,8 @@ function fillBrandSelect(sel, val){
 function fillDetails(){
   $("dName").value = current.name; fillBrandSelect($("dBrand"), current.brand);
   $("dSku").value = current.sku || ""; $("dPrice").value = current.price ?? "";
-  $("dGender").value = current.gender || ""; $("dSizes").value = ((current.options || {}).Size || []).join(", ");
+  $("dGender").value = current.gender || ""; $("dSizes").value = current.options ? (current.options.Size || []).join(", ") : (current.sizes || "");
+  $("dBest").checked = !!current.bestSeller; $("dNew").checked = !!current.isNew;
   $("dSale").value = current.discountPrice ?? ""; $("dCond").value = current.condition || "";
   $("dDesc").value = current.description || ""; $("dStock").checked = current.inStock !== false;
   $("dQty").value = typeof current.stock === "number" ? current.stock : ""; syncStock();
@@ -519,9 +606,9 @@ $("dSave").onclick = async () => {
   try {
     const j = await api("/product/save", { id: current.id, name: $("dName").value, brand: $("dBrand").value, sku: $("dSku").value,
       price: $("dPrice").value, discountPrice: $("dSale").value, condition: $("dCond").value, description: $("dDesc").value, inStock: $("dStock").checked, stock: $("dQty").value.trim(),
-      gender: $("dGender").value, sizes: $("dSizes").value });
+      gender: $("dGender").value, sizes: $("dSizes").value, bestSeller: $("dBest").checked, isNew: $("dNew").checked });
     const p = j.product;
-    current.options = p.options || {}; if (p.gender) current.gender = p.gender; else delete current.gender;
+    current.options = p.options || {}; current.bestSeller = !!p.bestSeller; current.isNew = !!p.isNew; if (p.gender) current.gender = p.gender; else delete current.gender;
     Object.assign(current, { name: p.name, brand: p.brand, sku: p.sku || "", price: p.price, discountPrice: p.discountPrice, condition: p.condition || "", description: p.description, inStock: p.inStock });
     if (typeof p.stock === "number") current.stock = p.stock; else delete current.stock;
     if (p.discountPrice === undefined) delete current.discountPrice;

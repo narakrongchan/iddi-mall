@@ -17,6 +17,16 @@ const KM = {
   "All": "ទាំងអស់",
   "🔥 Hot deals": "🔥 ប្រូម៉ូសិនពិសេស",
   "See all ›": "មើលទាំងអស់ ›",
+  "Best Sellers": "លក់ដាច់ជាងគេ",
+  "New Arrivals": "ទំនិញមកដល់ថ្មី",
+  "What our customers say": "មតិរបស់អតិថិជន",
+  "Log In": "ចូលគណនី",
+  "My account": "គណនីរបស់ខ្ញុំ",
+  "Log in as member": "ចូលជាសមាជិក",
+  "Log in with Telegram": "ចូលតាម Telegram",
+  "Shop Now": "ទិញឥឡូវនេះ",
+  "You're logged in with your Telegram account. Your name fills in at checkout, and order updates come to you in this chat.": "អ្នកបានចូលដោយប្រើគណនី Telegram របស់អ្នក។ ឈ្មោះរបស់អ្នកនឹងបំពេញដោយស្វ័យប្រវត្តិពេលកម្មង់ ហើយព័ត៌មានការកម្មង់នឹងផ្ញើមកអ្នកក្នុង chat នេះ។",
+  "Members log in with Telegram. Open the shop in our Telegram bot and you're logged in automatically: no password needed.": "សមាជិកចូលដោយប្រើ Telegram។ បើកហាងក្នុង Telegram bot របស់យើង ហើយអ្នកនឹងចូលដោយស្វ័យប្រវត្តិ ដោយមិនចាំបាច់មានពាក្យសម្ងាត់។",
   "Limited-time prices · while stock lasts": "តម្លៃពិសេសមានរយៈពេលកំណត់ · ក្នុងពេលស្តុកនៅមាន",
   "Browse all products": "មើលផលិតផលទាំងអស់",
   "Filter by brand": "ច្រោះតាមម៉ាក",
@@ -172,6 +182,8 @@ const RULES = [
   [/^Only (\d+) left in stock$/, m => "នៅសល់តែ " + m[1] + " ក្នុងស្តុកប៉ុណ្ណោះ"],
   [/^Only (\d+) left$/, m => "នៅសល់តែ " + m[1] + " ប៉ុណ្ណោះ"],
   [/^(\d+) in stock$/, m => "មានក្នុងស្តុក " + m[1]],
+  [/^★ (.+) member$/, m => "★ សមាជិក " + m[1]],
+  [/^Member: (.+)$/, m => "សមាជិក៖ " + m[1]],
   [/^All (.+)$/, m => "ទាំងអស់ · " + (tr(m[1]) || m[1])]
 ];
 function km(s){

@@ -138,3 +138,67 @@ a.sfline{text-decoration:underline;text-underline-offset:3px}
 .btile:has(.haslogo){justify-content:center}
 .btile .blogo.haslogo{height:52px}
 .btile .blogo.haslogo img{object-fit:contain}
+
+/* ---------- Running banner (top of header) ---------- */
+.ticker{margin:-12px -16px 10px;overflow:hidden;background:#0a0a0a;color:#fff;font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.02em;white-space:nowrap;height:32px;display:flex;align-items:center}
+.tktrack{display:flex;width:max-content;animation:tkmove 40s linear infinite}
+.tkhalf{display:flex;align-items:center}
+.tkmsg{padding:0 22px}
+.tksep{opacity:.45}
+.ticker:hover .tktrack{animation-play-state:paused}
+@keyframes tkmove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.tktrack{animation:none}}
+body.hasticker .langsw,body.hasticker .memberbtn{top:42px}
+
+/* ---------- Member / log-in button ---------- */
+.memberbtn{position:fixed;top:10px;z-index:9;display:flex;align-items:center;gap:6px;min-height:44px;padding:3px 12px 3px 3px;border:1px solid rgba(0,0,0,.15);background:#fff;color:#0a0a0a;font:700 14px/1 var(--sans);cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.memberbtn:not(:has(.mlabel2)){padding:3px}
+.mavatar{position:relative;display:grid;place-items:center;width:36px;height:36px;overflow:hidden;background:#0a0a0a;color:#fff;font:800 16px/1 var(--sans);flex:none}
+.mavatar svg{width:22px;height:22px}
+.mavatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mavatar.big{width:64px;height:64px;font-size:26px}
+.mavatar,.revrate,.promodot{border-radius:50%!important}
+.revrate{border-radius:999px!important}
+@media (max-width:420px){.mlabel2{display:none}.memberbtn{padding:3px}}
+.msheet .mtop{display:flex;align-items:center;gap:14px}
+.mname{font:800 20px/1.2 var(--sans)}
+.muser{color:var(--muted);font-size:14px;margin-top:2px}
+.mbadge{display:inline-block;margin-top:8px;padding:4px 10px;background:#0a0a0a;color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.03em}
+.mnote{margin:4px 0;color:#333;line-height:1.5}
+.msheet .fmain{flex:none;width:100%}
+
+/* ---------- Best Sellers / New Arrivals ---------- */
+.shelf.best,.shelf.newin{text-align:center}
+.shelf.best{background:#ededed;padding:22px 12px 12px;margin:0 -2px 24px}
+.shelf.best .shelfhead,.shelf.newin .shelfhead{justify-content:center}
+.shelf.best .shelftitle,.shelf.newin .shelftitle{font-family:var(--sans);font-weight:800;font-size:28px;letter-spacing:-.02em}
+.shelf.best .card,.shelf.newin .card{text-align:center;background:#fff}
+.shelf.best .pic,.shelf.newin .pic{background:linear-gradient(180deg,#e4e4e4,#f7f7f7)}
+.shelf.best .info .name::after,.shelf.newin .info .name::after{content:"";display:block;width:22px;height:1px;background:#0a0a0a;margin:8px auto 2px}
+.shelf.best .price,.shelf.newin .price{justify-content:center}
+
+/* ---------- Promotion ---------- */
+.promo{position:relative;overflow:hidden;margin:0 -2px 26px;min-height:300px;background:#0a0a0a;color:#fff;display:flex;align-items:flex-end}
+.promophoto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}
+.promo.hasphoto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 20%,rgba(0,0,0,.78) 100%)}
+.promobox{position:relative;z-index:1;padding:26px 20px 24px;text-align:center;width:100%}
+.promobadge{display:inline-block;padding:5px 12px;background:var(--sale);color:#fff;font:800 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+.promotitle{margin:0 0 8px;font:800 30px/1.1 var(--sans);letter-spacing:-.02em;color:#fff}
+.promotext{margin:0 auto 18px;max-width:460px;font-size:15.5px;line-height:1.5;color:rgba(255,255,255,.9)}
+.promobtn{display:inline-flex;align-items:center;gap:12px;min-height:50px;padding:0 26px;border:0;background:#fff;color:#0a0a0a;font:800 17px/1 var(--sans);cursor:pointer}
+.promodot{width:9px;height:9px;background:currentColor}
+@media (min-width:700px){.promo{min-height:380px;align-items:center}.promobox{padding:40px}.promotitle{font-size:44px}}
+
+/* ---------- Reviews ---------- */
+.reviews{margin:0 0 26px;text-align:center}
+.revtitle{margin:0 0 4px;font:800 28px/1.15 var(--sans);letter-spacing:-.02em}
+.revavg{font-weight:700;color:var(--muted);margin-bottom:14px}
+.revrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,78%);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;align-items:start;scrollbar-width:none}
+.revrow::-webkit-scrollbar{display:none}
+.revcard{scroll-snap-align:center;margin:0;background:#ededed;padding:16px 18px 20px;display:flex;flex-direction:column;align-items:center;gap:18px;min-height:280px}
+.revcard.s1{margin-top:36px}
+.revcard.s2{margin-top:80px}
+.revrate{background:#fff;padding:7px 16px;font-weight:600;font-size:14px}
+.revtext{margin:0;flex:1;display:flex;align-items:center;font-size:16px;line-height:1.5}
+.revname{font-weight:600;font-size:16px}
+@media (min-width:700px){.revrow{grid-auto-columns:minmax(230px,calc((100% - 56px)/5))}}

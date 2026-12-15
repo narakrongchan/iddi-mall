@@ -190,6 +190,47 @@
    ]
   }
  ],
+ "bot": "IDDI_Mall_bot",
+ "ticker": [
+  "Official NIKE · Under Armour · On distributor in Cambodia",
+  "Order right here in Telegram",
+  "Call or Telegram us: 017 670 789"
+ ],
+ "promo": {
+  "badge": "Sale",
+  "title": "Season Sale",
+  "text": "Save on selected NIKE, Under Armour and On gear while stock lasts.",
+  "button": "Shop Now",
+  "category": "Sale",
+  "photo": "https://images.unsplash.com/photo-1480179087180-d9f0ec044897?w=1200&h=800&fit=crop&auto=format&q=80"
+ },
+ "reviews": [
+  {
+   "name": "Customer name",
+   "rating": 4.8,
+   "text": "Use this space to share a real customer's words about ID Mall. Edit or delete it in the admin page, Home page tab."
+  },
+  {
+   "name": "Customer name",
+   "rating": 4.7,
+   "text": "Use this space to share a real customer's words about ID Mall. Edit or delete it in the admin page, Home page tab."
+  },
+  {
+   "name": "Customer name",
+   "rating": 5,
+   "text": "Use this space to share a real customer's words about ID Mall. Edit or delete it in the admin page, Home page tab."
+  },
+  {
+   "name": "Customer name",
+   "rating": 4.8,
+   "text": "Use this space to share a real customer's words about ID Mall. Edit or delete it in the admin page, Home page tab."
+  },
+  {
+   "name": "Customer name",
+   "rating": 4.3,
+   "text": "Use this space to share a real customer's words about ID Mall. Edit or delete it in the admin page, Home page tab."
+  }
+ ],
  "products": [
   {
    "id": "bb-ball",
@@ -213,7 +254,8 @@
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
    "stock": 5,
-   "discountPrice": 19
+   "discountPrice": 19,
+   "bestSeller": true
   },
   {
    "id": "fs-ball",
@@ -235,7 +277,8 @@
    "emoji": "⚽",
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
-   "stock": 5
+   "stock": 5,
+   "bestSeller": true
   },
   {
    "id": "g-polo",
@@ -258,7 +301,8 @@
    "emoji": "⛳",
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
-   "stock": 5
+   "stock": 5,
+   "isNew": true
   },
   {
    "id": "g-balls",
@@ -293,7 +337,8 @@
    "emoji": "🧘",
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
-   "stock": 5
+   "stock": 5,
+   "isNew": true
   },
   {
    "id": "mt-dumbbells",
@@ -338,7 +383,8 @@
    "emoji": "⚽",
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
-   "stock": 5
+   "stock": 5,
+   "isNew": true
   },
   {
    "id": "m-chino-shorts",
@@ -361,7 +407,8 @@
    "emoji": "🩳",
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
-   "stock": 5
+   "stock": 5,
+   "isNew": true
   },
   {
    "id": "w-silk-blouse",
@@ -407,7 +454,8 @@
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
    "stock": 5,
-   "gender": "Women"
+   "gender": "Women",
+   "isNew": true
   },
   {
    "id": "m-basic-tee",
@@ -431,7 +479,8 @@
    "inStock": true,
    "stock": 5,
    "discountPrice": 7,
-   "gender": "Men"
+   "gender": "Men",
+   "bestSeller": true
   },
   {
    "id": "m-oxford-shirt",
@@ -524,7 +573,8 @@
    "inStock": true,
    "stock": 5,
    "discountPrice": 24,
-   "gender": "Unisex"
+   "gender": "Unisex",
+   "bestSeller": true
   },
   {
    "id": "b-tote",
@@ -558,7 +608,8 @@
    "description": "Sample product — replace it with your real item in the admin page.",
    "inStock": true,
    "stock": 5,
-   "gender": "Unisex"
+   "gender": "Unisex",
+   "bestSeller": true
   },
   {
    "id": "a-sunglasses",

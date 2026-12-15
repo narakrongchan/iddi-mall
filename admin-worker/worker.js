@@ -114,6 +114,32 @@ function cleanBanners(list, products) {
   });
 }
 
+function cleanHome(b, d) {
+  if (Array.isArray(b.ticker)) {
+    const t = b.ticker.map(x => clean(x, 120)).filter(Boolean).slice(0, 10);
+    if (t.length) d.ticker = t; else delete d.ticker;
+  }
+  if (b.promo !== undefined) {
+    const p = b.promo && typeof b.promo === "object" ? b.promo : {};
+    const out = {};
+    for (const [k, n] of [["badge", 30], ["title", 80], ["text", 300], ["button", 30]]) { const v = clean(p[k], n); if (v) out[k] = v; }
+    if (typeof p.photo === "string" && (okImagePath(p.photo, "banners") || /^https:\/\/[^\s"<>]+$/.test(p.photo))) out.photo = p.photo.slice(0, 400);
+    if (p.product && (d.products || []).some(x => x.id === p.product)) out.product = p.product;
+    else if (p.category) out.category = clean(p.category, 60);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(p.until || "")) out.until = p.until;
+    if (out.title || out.text) d.promo = out; else delete d.promo;
+  }
+  if (Array.isArray(b.reviews)) {
+    const r = b.reviews.map(x => {
+      const o = { name: clean(x && x.name, 60), text: clean(x && x.text, 600) };
+      const n = Math.round(Number(x && x.rating) * 10) / 10;
+      if (n >= 1 && n <= 5) o.rating = n;
+      return o;
+    }).filter(x => x.text).slice(0, 30);
+    if (r.length) d.reviews = r; else delete d.reviews;
+  }
+}
+
 function cleanBrands(list) {
   if (!Array.isArray(list)) throw new Error("Bad brand list");
   const seen = new Set();
@@ -160,6 +186,8 @@ function applyDetails(p, b, d) {
     p.options = p.options && typeof p.options === "object" ? p.options : {};
     if (list.length) p.options.Size = list; else delete p.options.Size;
   }
+  if (b.bestSeller !== undefined) { if (b.bestSeller) p.bestSeller = true; else delete p.bestSeller; }
+  if (b.isNew !== undefined) { if (b.isNew) p.isNew = true; else delete p.isNew; }
   if (b.condition !== undefined) { const v = clean(b.condition, 40); if (v) p.condition = v; else delete p.condition; }
 }
 
@@ -208,8 +236,9 @@ export default {
           products: data.products.map(p => ({ id: p.id, name: p.name, brand: p.brand, category: p.category, subcategory: p.subcategory || "", images: p.images || [] })),
           categories: (data.categories || []).map(c => typeof c === "string" ? { name: c, subcategories: [] } : c),
           banners: data.banners || [],
+          home: { ticker: data.ticker || [], promo: data.promo || null, reviews: data.reviews || [] },
           brands: (data.brands || []).map(b => typeof b === "string" ? { name: b } : b),
-          extra: Object.fromEntries(data.products.map(p => [p.id, { price: p.price, discountPrice: p.discountPrice, inStock: p.inStock !== false, ...(typeof p.stock === "number" ? { stock: p.stock } : {}), description: p.description || "", sku: p.sku || "", condition: p.condition || "" }])),
+          extra: Object.fromEntries(data.products.map(p => [p.id, { price: p.price, discountPrice: p.discountPrice, inStock: p.inStock !== false, ...(typeof p.stock === "number" ? { stock: p.stock } : {}), description: p.description || "", sku: p.sku || "", condition: p.condition || "", gender: p.gender || "", sizes: ((p.options || {}).Size || []).join(", "), bestSeller: !!p.bestSeller, isNew: !!p.isNew }])),
         }, 200, origin);
       }
 
@@ -328,6 +357,16 @@ export default {
           return { brands, products: d.products.map(p => ({ id: p.id, brand: p.brand })) };
         });
         return json({ ok: true, ...result }, 200, origin);
+      }
+
+      // Home page: running banner messages, promotion block and customer reviews.
+      if (request.method === "POST" && url.pathname === "/home") {
+        const body = await request.json();
+        const home = await updateProducts(env, "Admin: update home page", d => {
+          cleanHome(body, d);
+          return { ticker: d.ticker || [], promo: d.promo || null, reviews: d.reviews || [] };
+        });
+        return json({ ok: true, home }, 200, origin);
       }
 
       // Save the whole banner list (order = order in the shop).
