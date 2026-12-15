@@ -84,7 +84,7 @@
    "color": "#3b82f6",
    "product": "s-white-sneakers",
    "until": "2026-12-31",
-   "photo": "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=700&h=900&fit=crop&auto=format&q=80"
+   "photo": "https://images.unsplash.com/photo-1561282109-3a8f490997cc?w=700&h=900&fit=crop&crop=entropy&auto=format&q=80"
   },
   {
    "title": "Bags & Accessories",
@@ -354,7 +354,7 @@
    "subcategory": "Sneakers",
    "price": 29,
    "images": [
-    "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=800&h=1000&fit=crop&auto=format&q=80"
+    "https://images.unsplash.com/photo-1561282109-3a8f490997cc?w=800&h=1000&fit=crop&crop=entropy&auto=format&q=80"
    ],
    "options": {
     "Size": [
