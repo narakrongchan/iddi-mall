@@ -1,0 +1,99 @@
+// Category page in the Under Armour layout: breadcrumb, big title, item count + sort,
+// left side menu (type / sport / brand), feature tile, product grid.
+// Clicking a top menu item (New Arrival, Men, Women, Unisex, Brands) opens this page;
+// on wide screens hovering still shows the drop-down panel.
+let plpSort = "trending";
+const SORTS = [["trending", "Now Trending"], ["new", "Newest"], ["low", "Price: Low to High"], ["high", "Price: High to Low"], ["off", "Biggest Discount"]];
+function sortList(list){
+const pr = p => unitPrice(p), offOf = p => onSale(p) ? (p.price - p.discountPrice) / p.price : 0;
+const a = [...list];
+if (plpSort === "new") a.sort((x, y) => (!!y.isNew - !!x.isNew) || (shop.products.indexOf(y) - shop.products.indexOf(x)));
+else if (plpSort === "low") a.sort((x, y) => pr(x) - pr(y));
+else if (plpSort === "high") a.sort((x, y) => pr(y) - pr(x));
+else if (plpSort === "off") a.sort((x, y) => offOf(y) - offOf(x));
+else a.sort((x, y) => (!!y.bestSeller - !!x.bestSeller) || ((x.inStock === false) - (y.inStock === false)));
+return a;
+}
+function featureFor(v, list){
+const posters = (shop.posters || []).filter(x => x && x.photo);
+if (!posters.length || list.length < 3) return null;
+const cats = new Set(list.map(p => p.category));
+const f = posters.find(x => cats.has(x.category)) || posters[0];
+const tile = el("div", "plpfeat");
+const pic = el("div", "plpfeatpic"); const im = el("img"); im.src = f.photo.replace(/w=\d+&h=\d+/, "w=1400&h=780"); im.alt = ""; im.loading = "lazy"; im.onerror = () => im.remove(); pic.appendChild(im);
+tile.appendChild(pic);
+tile.appendChild(el("h3", "plpfeath", f.title || v.title));
+if (f.kicker) tile.appendChild(el("p", "plpfeatp", f.kicker + " — " + (f.text || "discover the latest gear from NIKE, Under Armour and On.")));
+const go = typeof posterTarget === "function" ? posterTarget(f) : null;
+if (go){ const b = el("button", "plpfeatbtn", f.button || "Shop Now"); b.type = "button"; b.onclick = go; tile.appendChild(b); }
+return tile;
+}
+function renderMenuView(){
+const grid = $("grid"); grid.textContent = ""; grid.classList.remove("home");
+const bsec = $("brandSec"); if (bsec) bsec.hidden = true;
+const v = menuView;
+const top = menuData().find(m => m.key === v.top);
+const list = sortList(shop.products.filter(p => v.test(p)));
+const page = el("div", "plp");
+// Breadcrumb
+const bc = el("nav", "plpcrumb"); bc.setAttribute("aria-label", "Breadcrumb");
+const home = el("button", "plpcrumbl", "Home"); home.type = "button"; home.onclick = goHome; bc.appendChild(home);
+if (top){
+bc.appendChild(el("span", "plpsep", "/"));
+if (top.all.title !== v.title){ const t = el("button", "plpcrumbl", top.label); t.type = "button"; t.onclick = () => openMenuView(top.all); bc.appendChild(t); bc.appendChild(el("span", "plpsep", "/")); }
+bc.appendChild(el("span", "plpcrumbon", v.title));
+}
+page.appendChild(bc);
+const h = el("div", "plphead");
+if (v.logo){ const lg = el("span", "rlogo"); const im = el("img"); im.src = v.logo; im.alt = ""; im.onerror = () => lg.remove(); lg.appendChild(im); h.appendChild(lg); }
+h.appendChild(el("h1", "plptitle", v.title));
+page.appendChild(h);
+// Toolbar: count + sort
+const bar = el("div", "plpbar");
+bar.appendChild(el("span", "plpcount", list.length + (list.length === 1 ? " Item" : " Items")));
+const sw = el("label", "plpsort"); sw.appendChild(el("span", "plpsortl", "Sort"));
+const sel = el("select"); sel.setAttribute("aria-label", "Sort products");
+for (const [k, t] of SORTS){ const o = el("option", "", t); o.value = k; if (k === plpSort) o.selected = true; sel.appendChild(o); }
+sel.onchange = () => { plpSort = sel.value; renderMenuView(); };
+sw.appendChild(sel); bar.appendChild(sw);
+page.appendChild(bar);
+// Body: side menu + products
+const body = el("div", "plpbody");
+const side = el("aside", "plpside");
+if (top && top.cols){
+for (const c of top.cols){
+const links = c.links.filter(l => shop.products.some(l.test));
+if (!links.length) continue;
+const sec = el("div", "plpsec");
+sec.appendChild(el("div", "plpsech", c.title));
+for (const l of links){
+const b = el("button", "plplink" + (l.title === v.title ? " on" : ""), l.label); b.type = "button";
+b.onclick = () => openMenuView(l);
+sec.appendChild(b);
+}
+side.appendChild(sec);
+}
+}
+if (side.childElementCount) body.appendChild(side); else body.classList.add("noside");
+const g = el("div", "plpgrid");
+const feat = featureFor(v, list); if (feat) g.appendChild(feat);
+if (!list.length) g.appendChild(el("div", "empty", "No products here yet."));
+list.forEach(p => g.appendChild(cardFor(p)));
+body.appendChild(g);
+page.appendChild(body);
+grid.appendChild(page);
+}
+// Top menu buttons open the page on click (hover still shows the drop-down on wide screens).
+(function wireTopLinks(){
+const go = () => {
+const data = menuData();
+document.querySelectorAll(".hlink[aria-haspopup]").forEach(a => {
+const m = data.find(x => x.key === a.dataset.key); if (!m || a.dataset.plp) return;
+a.dataset.plp = "1";
+a.onclick = () => { closeMega(); openMenuView(m.all); };
+});
+};
+if (document.querySelector(".hlink")) go();
+const t = setInterval(() => { if (document.querySelector(".hlink[aria-haspopup]")){ go(); clearInterval(t); } }, 300);
+setTimeout(() => clearInterval(t), 15000);
+})();
