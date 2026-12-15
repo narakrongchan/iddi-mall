@@ -36,13 +36,17 @@
   ],
   "telegrams": [
    {
+    "label": "Shop",
+    "username": "idlifestylenikeon"
+   },
+   {
     "label": "Sales",
     "username": "ID_lifestyle_Nike"
    }
   ],
   "phone": "+855 17 670 789",
   "telegram": "ID_lifestyle_Nike",
-  "tiktok": "",
+  "tiktok": "nikestorekh",
   "facebooks": [
    {
     "label": "ID Mall",
@@ -64,7 +68,8 @@
    }
   ],
   "email": "iddistribution17@gmail.com",
-  "about": "ID Mall is the online shop of ID Lifestyle, the official distributor of NIKE, Under Armour and On in Cambodia. Order here in Telegram and our team confirms every order with you."
+  "about": "ID Mall is the online shop of ID Lifestyle, the official distributor of NIKE, Under Armour and On in Cambodia. Order here in Telegram and our team confirms every order with you.",
+  "instagram": "underarmourkh"
  },
  "banners": [
   {
@@ -259,32 +264,44 @@
  "storesTitle": "Our Shop Locations",
  "stores": [
   {
-   "name": "ID Mall Store 1",
-   "city": "Cambodia",
-   "address": "",
-   "hours": "",
+   "name": "Nike Store AEON 1",
+   "city": "Nike",
+   "address": "AEON Mall Phnom Penh, 132 Samdach Sothearos Blvd (3), Phnom Penh",
+   "phone": "078 772 725",
+   "map": "https://www.google.com/maps/search/?api=1&query=AEON%20Mall%20Phnom%20Penh%2C%20132%20Samdach%20Sothearos%20Blvd%2C%20Phnom%20Penh",
    "photo": "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=700&h=1240&fit=crop&auto=format&q=80"
   },
   {
-   "name": "ID Mall Store 2",
-   "city": "Cambodia",
-   "address": "",
-   "hours": "",
+   "name": "Nike Store AEON 2",
+   "city": "Nike",
+   "address": "AEON Mall Sen Sok City, St No. 1003, Phnom Penh",
+   "phone": "078 772 723",
+   "map": "https://www.google.com/maps/search/?api=1&query=AEON%20Mall%20Sen%20Sok%20City%2C%20Street%201003%2C%20Phnom%20Penh",
+   "photo": "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=700&h=1240&fit=crop&auto=format&q=80"
+  },
+  {
+   "name": "Nike Store AEON 3",
+   "city": "Nike",
+   "address": "1st Floor, AEON Mall Mean Chey, Phnom Penh 120001",
+   "phone": "095 200 512",
+   "map": "https://www.google.com/maps/search/?api=1&query=AEON%20Mall%20Mean%20Chey%2C%20Phnom%20Penh",
    "photo": "https://images.unsplash.com/photo-1608245449230-4ac19066d2d0?w=700&h=1240&fit=crop&auto=format&q=80"
   },
   {
-   "name": "ID Mall Store 3",
-   "city": "Cambodia",
-   "address": "",
-   "hours": "",
+   "name": "Under Armour AEON 2",
+   "city": "Under Armour",
+   "address": "AEON Mall Sen Sok City, St No. 1003, Phnom Penh",
+   "phone": "012 860 288",
+   "map": "https://www.google.com/maps/search/?api=1&query=AEON%20Mall%20Sen%20Sok%20City%2C%20Street%201003%2C%20Phnom%20Penh",
    "photo": "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=700&h=1240&fit=crop&auto=format&q=80"
   },
   {
-   "name": "ID Mall Store 4",
-   "city": "Cambodia",
-   "address": "",
-   "hours": "",
-   "photo": "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=700&h=1240&fit=crop&auto=format&q=80"
+   "name": "Under Armour AEON 3",
+   "city": "Under Armour",
+   "address": "G. Floor, AEON Mall Mean Chey, Phnom Penh 120001",
+   "phone": "017 860 288",
+   "map": "https://www.google.com/maps/search/?api=1&query=AEON%20Mall%20Mean%20Chey%2C%20Phnom%20Penh",
+   "photo": "https://images.unsplash.com/photo-1480179087180-d9f0ec044897?w=700&h=1240&fit=crop&auto=format&q=80"
   }
  ],
  "products": [

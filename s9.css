@@ -543,3 +543,4 @@ html,body{-webkit-font-smoothing:antialiased}
 .storetitle{font-size:24px}
 @media (min-width:700px){.storerow{grid-auto-columns:calc((100% - 48px)/5)}.storetitle{font-size:28px}}
 @media (min-width:700px){.storerow{grid-auto-columns:calc((100% - 36px)/4)}}
+@media (min-width:700px){.storerow{grid-auto-columns:calc((100% - 48px)/5)}}
