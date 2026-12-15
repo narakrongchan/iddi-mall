@@ -21,7 +21,7 @@ head.appendChild(tb);
 const nav = el("div", "shelfnav");
 head.appendChild(nav);
 if (go){
-const more = el("button", "seeall", "See all ›"); more.type = "button";
+const more = el("button", "seeall", cls === "deals" ? "Shop All Deals" : "See all ›"); more.type = "button";
 more.onclick = () => { go(); window.scrollTo({ top: 0, behavior: "smooth" }); };
 nav.appendChild(more);
 }
@@ -35,7 +35,7 @@ nav.insertBefore(a, nav.querySelector(".seeall"));
 list.forEach(p => {
 const c = cardFor(p);
 if (cls === "deals" && onSale(p)){
-const save = el("div", "savetag", "Save " + money(p.price - p.discountPrice));
+const save = el("div", "savetag", "Save " + money(p.price - p.discountPrice) + " · " + Math.round(pctOff(p) * 100) + "% off");
 const info = c.querySelector(".info"); if (info) info.appendChild(save);
 }
 row.appendChild(c);
@@ -53,7 +53,7 @@ if (!home) return baseGrid12();
 grid.textContent = "";
 const live = shop.products.filter(p => p.inStock !== false && p.price > 0 && genderOk(p));
 const deals = live.filter(onSale).sort((a, b) => pctOff(b) - pctOff(a));
-if (deals.length) grid.appendChild(shelf("🔥 Hot deals", deals.slice(0, 10), deals.length, () => pickCat(SALE), "deals"));
+if (deals.length) grid.appendChild(shelf("Hot Deals", deals.slice(0, 10), deals.length, () => pickCat(SALE), "deals"));
 for (const c of (shop.categories || []).map(catName)){
 const inCat = live.filter(p => p.category === c && !isUsed(p));
 if (!inCat.length) continue;

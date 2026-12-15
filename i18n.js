@@ -16,6 +16,8 @@ const KM = {
   "All brands": "ម៉ាកទាំងអស់",
   "All": "ទាំងអស់",
   "🔥 Hot deals": "🔥 ប្រូម៉ូសិនពិសេស",
+  "Hot Deals": "ប្រូម៉ូសិនពិសេស",
+  "Shop All Deals": "មើលប្រូម៉ូសិនទាំងអស់",
   "See all ›": "មើលទាំងអស់ ›",
   "Best Sellers": "លក់ដាច់ជាងគេ",
   "All Products": "ទំនិញទាំងអស់",

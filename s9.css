@@ -460,3 +460,29 @@ html,body{-webkit-font-smoothing:antialiased}
 .pdpcare{margin-top:12px}
 .pdpask{margin-top:6px;height:44px;padding:0 20px;border:1px solid #111;border-radius:999px!important;background:#fff;color:#111;font:600 15px/1 var(--sans);cursor:pointer}
 .pdpask:hover{background:#111;color:#fff}
+
+/* Hot Deals: clean white Nike-style row */
+.shelf.deals{background:#fff!important;color:#111!important;border:0;box-shadow:none;padding:0!important;margin:6px 0 34px!important;border-radius:0!important}
+.shelf.deals .shelfhead{align-items:flex-end;margin:0 2px 16px}
+.shelf.deals .shelftitle{color:#111!important;font:500 28px/1.15 var(--sans)!important;letter-spacing:-.02em}
+.shelf.deals .shelfsub{color:#707070;font:400 15px/1.3 var(--sans);opacity:1;margin-top:4px}
+.shelf.deals .seeall{background:none!important;color:#111!important;padding:0!important;font:500 16px/1 var(--sans)!important;text-decoration:underline!important;text-underline-offset:5px;border:0!important;margin-left:6px}
+.shelf.deals .shelfarrow{width:48px!important;height:48px!important;border:0!important;border-radius:50%!important;background:#f5f5f5!important;color:#111!important;font-size:24px!important}
+.shelf.deals .shelfarrow:hover{background:#e5e5e5!important}
+.shelf.deals .shelfrow{gap:4px!important;padding:0!important;grid-auto-columns:72%!important}
+@media (min-width:700px){.shelf.deals .shelfrow{grid-auto-columns:calc((100% - 12px)/4)!important}.shelf.deals .shelftitle{font-size:32px!important}}
+.shelf.deals .card{background:#fff!important;color:#111!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible}
+.shelf.deals .pic{aspect-ratio:4/5;background:#f5f5f5!important;border-radius:0!important}
+.shelf.deals .pic img{transition:transform .35s}
+.shelf.deals .card:hover .pic img{transform:scale(1.03)}
+.shelf.deals .off{top:12px!important;left:12px!important;right:auto!important;width:auto!important;height:auto!important;min-width:0!important;padding:7px 10px!important;border-radius:0!important;background:#111!important;color:#fff!important;font:700 12px/1 var(--sans)!important;letter-spacing:.04em;box-shadow:none!important}
+.shelf.deals .plus{width:40px!important;height:40px!important;right:12px!important;bottom:12px!important;background:rgba(255,255,255,.92)!important;color:#111!important;box-shadow:0 1px 6px rgba(0,0,0,.12)!important;font-size:22px!important}
+.shelf.deals .plus:hover{background:#111!important;color:#fff!important}
+.shelf.deals .info{padding:14px 4px 6px!important;text-align:left;background:none}
+.shelf.deals .brand{font:600 12px/1.2 var(--sans)!important;letter-spacing:.08em;color:#707070!important;text-transform:uppercase;margin-bottom:6px}
+.shelf.deals .name{font:500 17px/1.3 var(--sans)!important;color:#111!important;margin-bottom:6px}
+.shelf.deals .price{justify-content:flex-start;font:500 17px/1.2 var(--sans)!important;gap:8px}
+.shelf.deals .price .now{color:#111!important;font-weight:500!important}
+.shelf.deals .price .was{color:#707070!important;font-size:15px!important;font-weight:400}
+.shelf.deals .savetag{display:block;margin-top:6px!important;color:#d43f21!important;font:500 14px/1.2 var(--sans)!important;background:none!important;padding:0!important}
+.shelf.deals .price{display:flex;align-items:baseline;flex-wrap:wrap}.shelf.deals .price .now{order:-1}
