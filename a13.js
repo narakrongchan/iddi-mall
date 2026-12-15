@@ -257,7 +257,6 @@ if (!fresh.length) fresh = live.slice(-8).reverse();
 const deals = grid.querySelector(".shelf.deals");
 let at = deals ? deals.nextSibling : grid.firstChild;
 const put = node => { if (node) grid.insertBefore(node, at); };
-if (best.length) put(shelf("Best Sellers", best.slice(0, 10), best.length, null, "best"));
 if (fresh.length) put(newArrivals(fresh.slice(0, 12)));
 put(saleHero());
 put(promoBlock());
