@@ -1,3 +1,0 @@
-OK images/brands/nike.svg 966
-OK images/brands/under-armour.svg 6007
-OK images/brands/on.png 3988
