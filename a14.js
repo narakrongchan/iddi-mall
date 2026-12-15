@@ -98,6 +98,7 @@ if (menuView && (cat !== "All" || sub !== "All" || brand !== "All" || gender !==
 if (menuView && !query && !savedMode) return renderMenuView();
 if (!query && !savedMode){ baseGrid14(); return; }
 const grid = $("grid"); grid.textContent = ""; grid.classList.remove("home");
+const bsec = $("brandSec"); if (bsec) bsec.hidden = true;
 const words = query.toLowerCase().split(/\s+/).filter(Boolean);
 const list = savedMode ? saved.map(product).filter(Boolean)
 : shop.products.filter(p => { const t = [p.name, p.brand, p.category, p.subcategory, p.gender, p.description].join(" ").toLowerCase(); return words.every(w => t.includes(w)); });
@@ -238,6 +239,7 @@ $("top").classList.remove("megaopen");
 function openMenuView(v){ toCatalog(); resetFilters(); menuView = v; renderChips(); renderGrid(); scrollTop(); markNav(); }
 function renderMenuView(){
 const grid = $("grid"); grid.textContent = ""; grid.classList.remove("home");
+const bsec = $("brandSec"); if (bsec) bsec.hidden = true;
 const list = shop.products.filter(p => menuView.test(p));
 const head = el("div", "rhead");
 if (menuView.logo){ const lg = el("span", "rlogo"); const im = el("img"); im.src = menuView.logo; im.alt = ""; im.onerror = () => lg.remove(); lg.appendChild(im); head.appendChild(lg); }
