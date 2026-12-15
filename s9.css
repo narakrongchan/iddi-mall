@@ -500,3 +500,15 @@ html,body{-webkit-font-smoothing:antialiased}
 .shelf.deals .price .now{color:#d43f21!important;font-weight:700!important;font-size:28px}
 .shelf.deals .price .was{font-size:17px!important}
 .shelf.deals .savetag{display:inline-block!important;margin-top:10px!important;padding:8px 12px!important;background:#111!important;color:#fff!important;font:700 15px/1.2 var(--sans)!important;letter-spacing:.02em}
+/* Hot Deals v3: back to 4 per row, keep savings look */
+@media (min-width:700px){.shelf.deals .shelfrow{grid-auto-columns:calc((100% - 24px)/4)!important}}
+.shelf.deals .shelfrow{grid-auto-columns:72%!important}
+.shelf.deals .pic{aspect-ratio:4/5}
+.dealbadge{min-width:76px;padding:10px 12px 8px}
+.dbsmall{font-size:12px}
+.dbbig{font-size:36px}
+.shelf.deals .name{font-size:18px!important}
+.shelf.deals .price{font-size:20px!important}
+.shelf.deals .price .now{font-size:24px}
+.shelf.deals .price .was{font-size:15px!important}
+.shelf.deals .savetag{font-size:14px!important;padding:7px 10px!important}
