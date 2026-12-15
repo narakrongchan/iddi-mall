@@ -512,3 +512,4 @@ html,body{-webkit-font-smoothing:antialiased}
 .shelf.deals .price .now{font-size:24px}
 .shelf.deals .price .was{font-size:15px!important}
 .shelf.deals .savetag{font-size:14px!important;padding:7px 10px!important}
+@media (min-width:700px){.shelf.deals .shelfrow{grid-auto-columns:calc((100% - 24px)/4)!important}}
