@@ -181,15 +181,15 @@ const sports = list => list.filter(c => cats.includes(c));
 const typeLinks = (top, prefix, base) => TYPES.map(([label, subName]) => ({ label, top, title: (prefix ? prefix + " " : "") + label, test: p => base(p) && p.subcategory === subName }));
 const sportLinks = (top, prefix, base, list) => sports(list).map(c => ({ label: c, top, title: prefix + " · " + c, test: p => base(p) && p.category === c }));
 const brandNames = (shop.brands || []).map(b => b.name || b).filter(Boolean);
-const brandCol = (top, prefix, base) => ({ title: "Shop by brand", links: brandNames.map(b => ({ label: b, top, title: (prefix ? prefix + " " : "") + b, test: p => base(p) && p.brand === b })) });
+const brandCol = (top, prefix, base) => ({ title: "Shop By Brand", links: brandNames.map(b => ({ label: b, top, title: (prefix ? prefix + " " : "") + b, test: p => base(p) && p.brand === b })) });
 const out = [];
 const nw = { label: "New Arrival", key: "new", all: { top: "new", title: "New Arrivals", test: isNewP } };
 nw.cols = [{ title: "New Arrivals", links: [{ label: "All New Arrivals", ...nw.all }, ...typeLinks("new", "New", isNewP)] }, brandCol("new", "New", isNewP)];
 out.push(nw);
 const gm = (g, title, list) => {
 const base = g === "Unisex" ? p => p.gender === "Unisex" : forGender(g), m = { label: g, key: g.toLowerCase(), all: { top: g.toLowerCase(), title, test: base } };
-m.cols = [{ title: "Shop by type", links: [{ label: "All " + g, ...m.all }, ...typeLinks(m.key, title, base)] },
-{ title: "Shop by sport", links: sportLinks(m.key, title, base, list) }, brandCol(m.key, title, base)];
+m.cols = [{ title: "Shop By Type", links: [{ label: "All " + g, ...m.all }, ...typeLinks(m.key, title, base)] },
+{ title: "Shop By Sport", links: sportLinks(m.key, title, base, list) }, brandCol(m.key, title, base)];
 return m;
 };
 out.push(gm("Men", "Men's", ["Football/Soccer", "Golf", "Jordan", "Men's Training", "Training", "Running", "Sportswear"]));

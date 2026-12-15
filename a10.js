@@ -89,7 +89,7 @@ const list = (shop.brands && shop.brands.length ? shop.brands
 : [...new Set(shop.products.map(p => p.brand).filter(Boolean))].sort());
 if (!list.length) return;
 const wrap = el("section", "brandsec"); wrap.id = "brandSec";
-wrap.appendChild(el("h2", "bhead", "Shop by brand"));
+wrap.appendChild(el("h2", "bhead", "Shop By Brand"));
 const row = el("div", "brow");
 const all = [{ name: "All", label: "All brands" }, ...list.map(b => ({ name: brandName(b), label: brandName(b), logo: typeof b === "object" ? b.logo : "" }))];
 for (const b of all){

@@ -12,7 +12,7 @@ document.documentElement.lang = lang;
 const KM = {
   // Header, contact panel, catalog
   "Loading products…": "កំពុងផ្ទុកទំនិញ…",
-  "Shop by brand": "ទិញតាមម៉ាក",
+  "Shop By Brand": "ទិញតាមម៉ាក",
   "All brands": "ម៉ាកទាំងអស់",
   "All": "ទាំងអស់",
   "🔥 Hot deals": "🔥 ប្រូម៉ូសិនពិសេស",
@@ -63,8 +63,8 @@ const KM = {
   "All Unisex": "យូនីសិចទាំងអស់",
   "New Arrival": "ទំនិញថ្មី",
   "Accessories & Equipment": "គ្រឿងបន្លាស់ និងឧបករណ៍",
-  "Shop by type": "ទិញតាមប្រភេទ",
-  "Shop by sport": "ទិញតាមកីឡា",
+  "Shop By Type": "ទិញតាមប្រភេទ",
+  "Shop By Sport": "ទិញតាមកីឡា",
   "All New Arrivals": "ទំនិញថ្មីទាំងអស់",
   "All Men": "បុរសទាំងអស់",
   "All Women": "នារីទាំងអស់",
