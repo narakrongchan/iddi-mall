@@ -21,6 +21,18 @@ const KM = {
   "All Products": "ទំនិញទាំងអស់",
   "Sale": "បញ្ចុះតម្លៃ",
   "About Us": "អំពីយើង",
+  "Product Details": "ព័ត៌មានលម្អិតទំនិញ",
+  "Size & Fit": "ទំហំ និងការពាក់",
+  "Specs & Care": "លក្ខណៈ និងការថែទាំ",
+  "Reviews": "មតិអតិថិជន",
+  "Q&A": "សំណួរ និងចម្លើយ",
+  "Ask about sizing": "សួរអំពីទំហំ",
+  "Send us your review": "ផ្ញើមតិរបស់អ្នក",
+  "Ask a question": "សួរសំណួរ",
+  "No questions yet.": "មិនទាន់មានសំណួរនៅឡើយ។",
+  "Details coming soon.": "ព័ត៌មានលម្អិតនឹងមានឆាប់ៗ។",
+  "Not sure about your size? Message us on Telegram and we'll help you choose.": "មិនប្រាកដអំពីទំហំ? ផ្ញើសារមកយើងតាម Telegram យើងនឹងជួយអ្នកជ្រើសរើស។",
+  "No reviews yet. Bought this item? We'd love to hear what you think.": "មិនទាន់មានមតិនៅឡើយ។ បានទិញទំនិញនេះ? យើងចង់ដឹងពីមតិរបស់អ្នក។",
   "Product code": "លេខកូដទំនិញ",
   "Choose an option to see the product code": "ជ្រើសរើសជម្រើស ដើម្បីមើលលេខកូដទំនិញ",
   "Add to Bag": "ដាក់ក្នុងកាបូប",
@@ -236,6 +248,8 @@ const RULES = [
   [/^Added to bag · View order ›$/, () => "បានដាក់ក្នុងកាបូប · មើលការកម្មង់ ›"],
   [/^(\d+)% off$/, m => "បញ្ចុះ " + m[1] + "%"],
   [/^Product code: (.+)$/, m => "លេខកូដទំនិញ៖ " + m[1]],
+  [/^Available sizes: (.+)$/, m => "ទំហំដែលមាន៖ " + m[1]],
+  [/^(\d+) reviews?$/, m => m[1] + " មតិ"],
   [/^All (.+)$/, m => "ទាំងអស់ · " + (tr(m[1]) || m[1])]
 ];
 function km(s){

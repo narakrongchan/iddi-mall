@@ -99,21 +99,68 @@ const perks = el("ul", "pdpperks");
 for (const t of ["Official NIKE · Under Armour · On distributor", pol("Payment") ? "Cash on delivery or bank transfer" : "", "Order confirmed with you on Telegram"].filter(Boolean)) perks.appendChild(el("li", "", t));
 info.appendChild(perks);
 
-const fold = (title, body, open) => {
+const fold = (title, body, open, extra) => {
 const d = el("details", "pdpfold"); if (open) d.open = true;
-d.appendChild(el("summary", "", title));
+const sm = el("summary", "");
+const t = el("span", "pdpfoldt"); t.appendChild(el("span", "", title));
+if (extra && extra.count != null) t.appendChild(el("span", "pdpfoldn", "(" + extra.count + ")"));
+sm.appendChild(t);
+if (extra && extra.rating) sm.appendChild(stars(extra.rating));
+d.appendChild(sm);
 const b = el("div", "pdpfoldbody");
-if (typeof body === "string") b.appendChild(el("p", "", body)); else b.appendChild(body);
+if (typeof body === "string") body.split(/\n+/).filter(Boolean).forEach(line => b.appendChild(el("p", "", line))); else b.appendChild(body);
 d.appendChild(b); return d;
 };
-if (p.description) info.appendChild(fold("Description", p.description, true));
+const tgUrl = (() => { const t = tgsOf(c)[0]; return t ? "https://t.me/" + tgUser(t) : ""; })();
+const askBtn = label => { const a = el("button", "pdpask", label); a.type = "button"; a.onclick = () => tgUrl && openUrl(tgUrl); return a; };
+const folds = el("div", "pdpfolds");
+// Product Details
+folds.appendChild(fold("Product Details", p.description || "Details coming soon.", true));
+// Size & Fit
+const sizes = (p.options || {}).Size || [];
+const fit = el("div", "");
+if (p.sizeFit) p.sizeFit.split(/\n+/).filter(Boolean).forEach(line => fit.appendChild(el("p", "", line)));
+if (sizes.length) fit.appendChild(el("p", "", "Available sizes: " + sizes.join(", ")));
+fit.appendChild(el("p", "pdpmuted", "Not sure about your size? Message us on Telegram and we'll help you choose."));
+if (tgUrl) fit.appendChild(askBtn("Ask about sizing"));
+folds.appendChild(fold("Size & Fit", fit));
+// Specs & Care
+const sc = el("div", "");
 const specs = el("dl", "pdpspecs");
 for (const [k, v] of [["Brand", p.brand], ["Sport", p.category], ["Type", (typeof TYPE_LABEL === "object" && TYPE_LABEL[p.subcategory]) || p.subcategory], ["For", p.gender], ["Product code", skuFor(p, chosen)]]){
 if (!v) continue; specs.append(el("dt", "", k), el("dd", "", v));
 }
-if (specs.childElementCount) info.appendChild(fold("Details", specs));
-const del = [shop.deliveryNote || pol("Delivery"), pol("Payment"), pol("How to order")].filter(Boolean).join(" ");
-if (del) info.appendChild(fold("Delivery & Payment", del));
+sc.appendChild(specs);
+if (p.care){ const cw = el("div", "pdpcare"); p.care.split(/\n+/).filter(Boolean).forEach(line => cw.appendChild(el("p", "", line))); sc.appendChild(cw); }
+folds.appendChild(fold("Specs & Care", sc));
+// Reviews
+const revs = (p.reviews || []).filter(r => r && r.text);
+const rated = revs.filter(r => r.rating > 0);
+const avg = rated.length ? rated.reduce((a, r) => a + Number(r.rating), 0) / rated.length : 0;
+const rv = el("div", "");
+if (revs.length){
+if (avg){ const top = el("div", "pdprevtop"); top.append(el("strong", "", avg.toFixed(1)), stars(avg), el("span", "pdpmuted", revs.length + (revs.length === 1 ? " review" : " reviews"))); rv.appendChild(top); }
+for (const r of revs){
+const it = el("div", "pdprev");
+if (r.rating) it.appendChild(stars(r.rating));
+it.appendChild(el("p", "", r.text));
+if (r.name) it.appendChild(el("div", "pdpmuted", "— " + r.name));
+rv.appendChild(it);
+}
+} else rv.appendChild(el("p", "pdpmuted", "No reviews yet. Bought this item? We'd love to hear what you think."));
+if (tgUrl) rv.appendChild(askBtn("Send us your review"));
+folds.appendChild(fold("Reviews", rv, false, { count: revs.length, rating: avg }));
+// Q&A
+const qa = (p.qa || []).filter(x => x && x.q);
+const qv = el("div", "");
+if (qa.length) for (const x of qa){ const it = el("div", "pdpqa"); it.append(el("p", "pdpq", "Q: " + x.q)); if (x.a) it.append(el("p", "", "A: " + x.a)); qv.appendChild(it); }
+else qv.appendChild(el("p", "pdpmuted", "No questions yet."));
+if (tgUrl) qv.appendChild(askBtn("Ask a question"));
+folds.appendChild(fold("Q&A", qv, false, { count: qa.length }));
+// Delivery & Payment
+const del = [shop.deliveryNote || pol("Delivery"), pol("Payment"), pol("How to order")].filter(Boolean).join("\n");
+if (del) folds.appendChild(fold("Delivery & Payment", del));
+info.appendChild(folds);
 
 wrap.appendChild(info);
 box.appendChild(wrap);
@@ -126,6 +173,12 @@ if (rel.length < 4) rel = rel.concat(shop.products.filter(x => x.id !== p.id && 
 if (rel.length < 4) rel = rel.concat(shop.products.filter(x => x.id !== p.id && !rel.includes(x)));
 if (rel.length && typeof newArrivals === "function") box.appendChild(newArrivals(rel.slice(0, 12), "You May Also Like"));
 };
+
+function stars(n){
+const w = el("span", "pdpstars"); w.setAttribute("aria-label", Number(n).toFixed(1) + " out of 5");
+for (let i = 1; i <= 5; i++) w.appendChild(el("span", n >= i - 0.25 ? "on" : n >= i - 0.75 ? "half" : "", "★"));
+return w;
+}
 
 // Keep the shop header (menu, search, bag) on the product page.
 const baseRefresh15 = refresh;

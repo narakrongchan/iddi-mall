@@ -203,6 +203,22 @@ function applyDetails(p, b, d) {
   }
   if (b.bestSeller !== undefined) { if (b.bestSeller) p.bestSeller = true; else delete p.bestSeller; }
   if (b.isNew !== undefined) { if (b.isNew) p.isNew = true; else delete p.isNew; }
+  const longText = v => String(v == null ? "" : v).replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").trim().slice(0, 2000);
+  if (b.sizeFit !== undefined) { const v = longText(b.sizeFit); if (v) p.sizeFit = v; else delete p.sizeFit; }
+  if (b.care !== undefined) { const v = longText(b.care); if (v) p.care = v; else delete p.care; }
+  if (b.reviewsText !== undefined) {
+    const list = String(b.reviewsText || "").split("\n").map(l => l.split("|").map(x => x.trim())).filter(x => x.some(Boolean)).slice(0, 50).map(x => {
+      const r = x.length >= 3 ? { name: clean(x[0], 60), rating: Number(x[1]), text: clean(x.slice(2).join(" | "), 600) } : x.length === 2 && !isNaN(Number(x[0])) ? { rating: Number(x[0]), text: clean(x[1], 600) } : { text: clean(x.join(" | "), 600) };
+      if (!(r.rating >= 1 && r.rating <= 5)) delete r.rating; else r.rating = Math.round(r.rating * 10) / 10;
+      if (!r.name) delete r.name;
+      return r;
+    }).filter(r => r.text);
+    if (list.length) p.reviews = list; else delete p.reviews;
+  }
+  if (b.qaText !== undefined) {
+    const list = String(b.qaText || "").split("\n").map(l => l.split("|")).filter(x => x[0] && x[0].trim()).slice(0, 50).map(x => ({ q: clean(x[0], 300), a: clean(x.slice(1).join("|"), 600) })).map(o => o.a ? o : { q: o.q });
+    if (list.length) p.qa = list; else delete p.qa;
+  }
   if (b.condition !== undefined) { const v = clean(b.condition, 40); if (v) p.condition = v; else delete p.condition; }
 }
 
@@ -253,7 +269,8 @@ export default {
           banners: data.banners || [],
           home: { ticker: data.ticker || [], promo: data.promo || null, posters: data.posters || [], postersTitle: data.postersTitle || "", reviews: data.reviews || [] },
           brands: (data.brands || []).map(b => typeof b === "string" ? { name: b } : b),
-          extra: Object.fromEntries(data.products.map(p => [p.id, { price: p.price, discountPrice: p.discountPrice, inStock: p.inStock !== false, ...(typeof p.stock === "number" ? { stock: p.stock } : {}), description: p.description || "", sku: p.sku || "", condition: p.condition || "", gender: p.gender || "", sizes: ((p.options || {}).Size || []).join(", "), bestSeller: !!p.bestSeller, isNew: !!p.isNew }])),
+          extra: Object.fromEntries(data.products.map(p => [p.id, { price: p.price, discountPrice: p.discountPrice, inStock: p.inStock !== false, ...(typeof p.stock === "number" ? { stock: p.stock } : {}), description: p.description || "", sku: p.sku || "", condition: p.condition || "", gender: p.gender || "", sizes: ((p.options || {}).Size || []).join(", "), bestSeller: !!p.bestSeller, isNew: !!p.isNew, sizeFit: p.sizeFit || "", care: p.care || "",
+            reviewsText: (p.reviews || []).map(r => [r.name || "", r.rating || "", r.text].join(" | ")).join("\n"), qaText: (p.qa || []).map(x => x.q + (x.a ? " | " + x.a : "")).join("\n") }])),
         }, 200, origin);
       }
 

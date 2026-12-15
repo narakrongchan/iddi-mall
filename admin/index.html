@@ -120,7 +120,11 @@ textarea{resize:vertical;min-height:70px}
           <label class="field"><span>Sale price (empty = no sale)</span><input type="number" id="dSale" min="0" step="0.01"></label>
         </div>
         <label class="field"><span>Condition (empty = new, or e.g. "Used – like new")</span><input type="text" id="dCond" maxlength="40"></label>
-        <label class="field"><span>Description</span><textarea id="dDesc" maxlength="2000"></textarea></label>
+        <label class="field"><span>Product Details (description)</span><textarea id="dDesc" maxlength="2000"></textarea></label>
+        <label class="field"><span>Size &amp; Fit (e.g. "Runs small, order half a size up")</span><textarea id="dFit" maxlength="2000" rows="2"></textarea></label>
+        <label class="field"><span>Specs &amp; Care (materials, care instructions)</span><textarea id="dCare" maxlength="2000" rows="3"></textarea></label>
+        <label class="field"><span>Reviews — one per line: Name | Rating 1-5 | Review (only real customer reviews)</span><textarea id="dRevs" rows="3" placeholder="Dara | 5 | Very comfortable, true to size"></textarea></label>
+        <label class="field"><span>Q&amp;A — one per line: Question | Answer</span><textarea id="dQa" rows="3" placeholder="Is this waterproof? | No, it is water-resistant."></textarea></label>
         <label class="field"><span>Qty in stock (empty = don't count; 0 = shows "Sold out")</span><input type="number" id="dQty" min="0" max="99999" step="1" inputmode="numeric"></label>
         <label class="check"><input type="checkbox" id="dStock"> In stock (untick = shows "Sold out")</label>
         <label class="check"><input type="checkbox" id="dBest"> Best seller (shows in "Best Sellers" on the home page)</label>
@@ -638,6 +642,7 @@ function fillDetails(){
   $("dName").value = current.name; fillBrandSelect($("dBrand"), current.brand);
   $("dSku").value = current.sku || ""; $("dPrice").value = current.price ?? "";
   $("dGender").value = current.gender || ""; $("dSizes").value = current.options ? (current.options.Size || []).join(", ") : (current.sizes || "");
+  $("dFit").value = current.sizeFit || ""; $("dCare").value = current.care || ""; $("dRevs").value = current.reviewsText || ""; $("dQa").value = current.qaText || "";
   $("dBest").checked = !!current.bestSeller; $("dNew").checked = !!current.isNew;
   $("dSale").value = current.discountPrice ?? ""; $("dCond").value = current.condition || "";
   $("dDesc").value = current.description || ""; $("dStock").checked = current.inStock !== false;
@@ -655,8 +660,10 @@ $("dSave").onclick = async () => {
   try {
     const j = await api("/product/save", { id: current.id, name: $("dName").value, brand: $("dBrand").value, sku: $("dSku").value,
       price: $("dPrice").value, discountPrice: $("dSale").value, condition: $("dCond").value, description: $("dDesc").value, inStock: $("dStock").checked, stock: $("dQty").value.trim(),
-      gender: $("dGender").value, sizes: $("dSizes").value, bestSeller: $("dBest").checked, isNew: $("dNew").checked });
+      gender: $("dGender").value, sizes: $("dSizes").value, bestSeller: $("dBest").checked, isNew: $("dNew").checked,
+      sizeFit: $("dFit").value, care: $("dCare").value, reviewsText: $("dRevs").value, qaText: $("dQa").value });
     const p = j.product;
+    Object.assign(current, { sizeFit: p.sizeFit || "", care: p.care || "", reviewsText: (p.reviews || []).map(r => [r.name || "", r.rating || "", r.text].join(" | ")).join("\n"), qaText: (p.qa || []).map(x => x.q + (x.a ? " | " + x.a : "")).join("\n") });
     current.options = p.options || {}; current.bestSeller = !!p.bestSeller; current.isNew = !!p.isNew; if (p.gender) current.gender = p.gender; else delete current.gender;
     Object.assign(current, { name: p.name, brand: p.brand, sku: p.sku || "", price: p.price, discountPrice: p.discountPrice, condition: p.condition || "", description: p.description, inStock: p.inStock });
     if (typeof p.stock === "number") current.stock = p.stock; else delete current.stock;
