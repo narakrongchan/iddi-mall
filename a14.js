@@ -195,7 +195,9 @@ out.push(gm("Men", "Men's", ["Football/Soccer", "Golf", "Jordan", "Men's Trainin
 out.push(gm("Women", "Women's", ["Golf", "Jordan", "Women's Training", "Training", "Running", "Sportswear"]));
 out.push(gm("Unisex", "Unisex", cats.filter(c => !/^(Men's|Women's) /.test(c))));
 const br = { label: "Brands", key: "brands", all: { top: "brands", title: "All brands", test: p => !!p.brand } };
-br.cols = brandNames.map(b => { const base = p => p.brand === b; return { title: b, links: [{ label: "All " + b, top: "brands", title: b, test: base }, ...typeLinks("brands", b, base)] }; });
+const logoOf = b => { const x = (shop.brands || []).find(y => (y.name || y) === b); return x && x.logo || ""; };
+br.cols = brandNames.map(b => { const base = p => p.brand === b, logo = logoOf(b);
+return { title: b, logo, links: [{ label: "All " + b, top: "brands", title: b, logo, test: base }, ...typeLinks("brands", b, base).map(l => ({ ...l, logo }))] }; });
 if (br.cols.length) out.push(br);
 out.push({ label: "Sale", key: "sale", all: { top: "sale", title: "Sale", test: onSale } });
 return out;
@@ -207,7 +209,12 @@ megaFor = m.key; mega.textContent = "";
 const inner = el("div", "megain");
 for (const c of m.cols){
 const col = el("div", "megacol");
-col.appendChild(el("div", "megatitle", c.title));
+if (c.logo){
+const lb = el("button", "megalogo"); lb.type = "button"; lb.setAttribute("aria-label", "All " + c.title);
+const im = el("img"); im.src = c.logo; im.alt = c.title; im.onerror = () => { im.remove(); lb.textContent = c.title; };
+lb.appendChild(im); lb.onclick = () => { closeMega(); openMenuView(c.links[0]); };
+col.appendChild(lb);
+} else col.appendChild(el("div", "megatitle", c.title));
 for (const l of c.links){
 const n = shop.products.filter(l.test).length;
 const b = el("button", "megalink", l.label); b.type = "button";
@@ -233,6 +240,7 @@ function renderMenuView(){
 const grid = $("grid"); grid.textContent = ""; grid.classList.remove("home");
 const list = shop.products.filter(p => menuView.test(p));
 const head = el("div", "rhead");
+if (menuView.logo){ const lg = el("span", "rlogo"); const im = el("img"); im.src = menuView.logo; im.alt = ""; im.onerror = () => lg.remove(); lg.appendChild(im); head.appendChild(lg); }
 head.appendChild(el("h2", "rtitle", menuView.title));
 head.appendChild(el("span", "rcount", list.length + (list.length === 1 ? " item" : " items")));
 const clr = el("button", "seeall", "Clear"); clr.type = "button"; clr.onclick = goHome; head.appendChild(clr);
