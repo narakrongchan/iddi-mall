@@ -25,7 +25,7 @@
  "mapCountry": "kh",
  "company": {
   "name": "IDDI Mall",
-  "tagline": "Fashion for women, men & kids",
+  "tagline": "Sports apparel, footwear & equipment",
   "logo": "",
   "facebook": "",
   "address": "#14A, Russian Federation Blvd (110), Phnom Penh",
@@ -68,81 +68,272 @@
  },
  "banners": [
   {
-   "title": "New Season Arrivals",
-   "text": "Fresh styles for women & men",
+   "title": "Game Day Ready",
+   "text": "Basketballs, jerseys and more",
    "badge": "New",
-   "emoji": "👗",
+   "emoji": "🏀",
    "color": "#7c3aed",
-   "category": "Clothing",
-   "photo": "https://images.unsplash.com/photo-1603189343302-e603f7add05a?w=700&h=900&fit=crop&auto=format&q=80"
+   "category": "Basketball",
+   "photo": "https://images.unsplash.com/photo-1608245449230-4ac19066d2d0?w=700&h=900&fit=crop&auto=format&q=80"
   },
   {
-   "title": "Sneaker Sale",
-   "text": "White Sneakers now only $24",
-   "badge": "Sale",
-   "emoji": "👟",
+   "title": "Run Your Best",
+   "text": "Running gear for every pace",
+   "badge": "Running",
+   "emoji": "🏃",
    "color": "#3b82f6",
-   "product": "s-white-sneakers",
-   "until": "2026-12-31",
-   "photo": "https://images.unsplash.com/photo-1561282109-3a8f490997cc?w=700&h=900&fit=crop&crop=entropy&auto=format&q=80"
+   "category": "Running",
+   "photo": "https://images.unsplash.com/photo-1480179087180-d9f0ec044897?w=700&h=900&fit=crop&auto=format&q=80"
   },
   {
-   "title": "Bags & Accessories",
-   "text": "Finish your look",
-   "badge": "Promotion",
-   "emoji": "👜",
+   "title": "Train Harder",
+   "text": "Dumbbells now from $45",
+   "badge": "Training",
+   "emoji": "🏋️",
    "color": "#c026d3",
-   "category": "Bags",
-   "photo": "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=700&h=900&fit=crop&auto=format&q=80"
+   "product": "mt-dumbbells",
+   "photo": "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=700&h=900&fit=crop&auto=format&q=80"
   }
  ],
  "brands": [],
  "categories": [
   {
-   "name": "Clothing",
+   "name": "Basketball",
    "subcategories": [
-    "Dresses",
-    "Tops & Blouses",
-    "T-Shirts & Shirts",
-    "Pants & Jeans",
-    "Skirts & Shorts",
-    "Outerwear"
+    "Apparel",
+    "Footwear",
+    "Equipment"
    ]
   },
   {
-   "name": "Shoes",
+   "name": "Football/Soccer",
    "subcategories": [
-    "Sneakers",
-    "Heels & Flats",
-    "Sandals",
-    "Boots"
+    "Apparel",
+    "Footwear",
+    "Equipment"
    ]
   },
   {
-   "name": "Bags",
+   "name": "Golf",
    "subcategories": [
-    "Handbags",
-    "Backpacks",
-    "Wallets"
+    "Apparel",
+    "Footwear",
+    "Equipment"
    ]
   },
   {
-   "name": "Accessories",
+   "name": "Jordan",
    "subcategories": [
-    "Jewelry",
-    "Watches",
-    "Sunglasses",
-    "Hats & Belts"
+    "Apparel",
+    "Footwear",
+    "Equipment"
+   ]
+  },
+  {
+   "name": "Men's Training",
+   "subcategories": [
+    "Apparel",
+    "Footwear",
+    "Equipment"
+   ]
+  },
+  {
+   "name": "Women's Training",
+   "subcategories": [
+    "Apparel",
+    "Footwear",
+    "Equipment"
+   ]
+  },
+  {
+   "name": "Training",
+   "subcategories": [
+    "Apparel",
+    "Footwear",
+    "Equipment"
+   ]
+  },
+  {
+   "name": "Running",
+   "subcategories": [
+    "Apparel",
+    "Footwear",
+    "Equipment"
+   ]
+  },
+  {
+   "name": "Sportswear",
+   "subcategories": [
+    "Apparel",
+    "Footwear",
+    "Equipment"
+   ]
+  },
+  {
+   "name": "Young Athletes",
+   "subcategories": [
+    "Apparel",
+    "Footwear",
+    "Equipment"
    ]
   }
  ],
  "products": [
   {
-   "id": "m-chino-shorts",
-   "name": "Chino Shorts",
+   "id": "bb-ball",
+   "name": "Indoor/Outdoor Basketball",
    "brand": "",
-   "category": "Clothing",
-   "subcategory": "Skirts & Shorts",
+   "category": "Basketball",
+   "subcategory": "Equipment",
+   "gender": "Unisex",
+   "price": 25,
+   "images": [
+    "https://images.unsplash.com/photo-1595795279832-13f0df36fbb9?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
+   "options": {
+    "Size": [
+     "5",
+     "6",
+     "7"
+    ]
+   },
+   "emoji": "🏀",
+   "description": "Sample product — replace it with your real item in the admin page.",
+   "inStock": true,
+   "stock": 5,
+   "discountPrice": 19
+  },
+  {
+   "id": "fs-ball",
+   "name": "Match Soccer Ball",
+   "brand": "",
+   "category": "Football/Soccer",
+   "subcategory": "Equipment",
+   "gender": "Unisex",
+   "price": 22,
+   "images": [
+    "https://images.unsplash.com/photo-1575361204480-aadea25e6e68?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
+   "options": {
+    "Size": [
+     "4",
+     "5"
+    ]
+   },
+   "emoji": "⚽",
+   "description": "Sample product — replace it with your real item in the admin page.",
+   "inStock": true,
+   "stock": 5
+  },
+  {
+   "id": "g-polo",
+   "name": "Golf Polo Shirt",
+   "brand": "",
+   "category": "Golf",
+   "subcategory": "Apparel",
+   "gender": "Men",
+   "price": 28,
+   "images": [
+    "https://images.unsplash.com/photo-1611374243147-44a702c2d44c?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
+   "options": {
+    "Size": [
+     "M",
+     "L",
+     "XL"
+    ]
+   },
+   "emoji": "⛳",
+   "description": "Sample product — replace it with your real item in the admin page.",
+   "inStock": true,
+   "stock": 5
+  },
+  {
+   "id": "g-balls",
+   "name": "Golf Balls (12 pack)",
+   "brand": "",
+   "category": "Golf",
+   "subcategory": "Equipment",
+   "gender": "Unisex",
+   "price": 30,
+   "images": [
+    "https://images.unsplash.com/photo-1562204320-31975a5e09ce?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
+   "options": {},
+   "emoji": "⛳",
+   "description": "Sample product — replace it with your real item in the admin page.",
+   "inStock": true,
+   "stock": 5,
+   "discountPrice": 24
+  },
+  {
+   "id": "wt-mat",
+   "name": "Yoga Mat",
+   "brand": "",
+   "category": "Women's Training",
+   "subcategory": "Equipment",
+   "gender": "Women",
+   "price": 18,
+   "images": [
+    "https://images.unsplash.com/photo-1763004871583-4183d64096b1?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
+   "options": {},
+   "emoji": "🧘",
+   "description": "Sample product — replace it with your real item in the admin page.",
+   "inStock": true,
+   "stock": 5
+  },
+  {
+   "id": "mt-dumbbells",
+   "name": "Hex Dumbbells (pair)",
+   "brand": "",
+   "category": "Men's Training",
+   "subcategory": "Equipment",
+   "gender": "Men",
+   "price": 45,
+   "images": [
+    "https://images.unsplash.com/photo-1638536532686-d610adfc8e5c?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
+   "options": {
+    "Weight": [
+     "5 kg",
+     "10 kg"
+    ]
+   },
+   "emoji": "🏋️",
+   "description": "Sample product — replace it with your real item in the admin page.",
+   "inStock": true,
+   "stock": 5
+  },
+  {
+   "id": "ya-football-kit",
+   "name": "Kids Football Kit",
+   "brand": "",
+   "category": "Young Athletes",
+   "subcategory": "Apparel",
+   "gender": "Kids",
+   "price": 16,
+   "images": [
+    "https://images.unsplash.com/photo-1629901925121-8a141c2a42f4?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
+   "options": {
+    "Size": [
+     "6Y",
+     "8Y",
+     "10Y"
+    ]
+   },
+   "emoji": "⚽",
+   "description": "Sample product — replace it with your real item in the admin page.",
+   "inStock": true,
+   "stock": 5
+  },
+  {
+   "id": "m-chino-shorts",
+   "name": "Running Shorts",
+   "brand": "",
+   "category": "Running",
+   "subcategory": "Apparel",
    "gender": "Men",
    "price": 14,
    "images": [
@@ -161,35 +352,11 @@
    "stock": 5
   },
   {
-   "id": "w-floral-dress",
-   "name": "Floral Summer Dress",
-   "brand": "",
-   "category": "Clothing",
-   "subcategory": "Dresses",
-   "price": 24,
-   "images": [
-    "https://images.unsplash.com/photo-1762154057377-cc9d3dd6900c?w=800&h=1000&fit=crop&auto=format&q=80"
-   ],
-   "options": {
-    "Size": [
-     "S",
-     "M",
-     "L"
-    ]
-   },
-   "emoji": "👗",
-   "description": "Sample product — replace it with your real item in the admin page.",
-   "inStock": true,
-   "stock": 5,
-   "discountPrice": 19,
-   "gender": "Women"
-  },
-  {
    "id": "w-silk-blouse",
    "name": "Silk Blouse",
    "brand": "",
-   "category": "Clothing",
-   "subcategory": "Tops & Blouses",
+   "category": "Sportswear",
+   "subcategory": "Apparel",
    "price": 18,
    "images": [
     "https://images.unsplash.com/photo-1608234807905-4466023792f5?w=800&h=1000&fit=crop&auto=format&q=80"
@@ -211,8 +378,8 @@
    "id": "w-wide-pants",
    "name": "Wide-Leg Pants",
    "brand": "",
-   "category": "Clothing",
-   "subcategory": "Pants & Jeans",
+   "category": "Women's Training",
+   "subcategory": "Apparel",
    "price": 22,
    "images": [
     "https://images.unsplash.com/photo-1687825515654-23620796760c?w=800&h=1000&fit=crop&auto=format&q=80"
@@ -234,8 +401,8 @@
    "id": "m-basic-tee",
    "name": "Basic Cotton T-Shirt",
    "brand": "",
-   "category": "Clothing",
-   "subcategory": "T-Shirts & Shirts",
+   "category": "Men's Training",
+   "subcategory": "Apparel",
    "price": 9,
    "images": [
     "https://images.unsplash.com/photo-1622445275463-afa2ab738c34?w=800&h=1000&fit=crop&auto=format&q=80"
@@ -258,8 +425,8 @@
    "id": "m-oxford-shirt",
    "name": "Oxford Shirt",
    "brand": "",
-   "category": "Clothing",
-   "subcategory": "T-Shirts & Shirts",
+   "category": "Sportswear",
+   "subcategory": "Apparel",
    "price": 19,
    "images": [
     "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=800&h=1000&fit=crop&auto=format&q=80"
@@ -281,8 +448,8 @@
    "id": "m-slim-jeans",
    "name": "Slim Fit Jeans",
    "brand": "",
-   "category": "Clothing",
-   "subcategory": "Pants & Jeans",
+   "category": "Sportswear",
+   "subcategory": "Apparel",
    "price": 25,
    "images": [
     "https://images.unsplash.com/photo-1542272604-787c3835535d?w=800&h=1000&fit=crop&auto=format&q=80"
@@ -301,34 +468,11 @@
    "gender": "Men"
   },
   {
-   "id": "k-girls-dress",
-   "name": "Girls Party Dress",
-   "brand": "",
-   "category": "Clothing",
-   "subcategory": "Dresses",
-   "price": 15,
-   "images": [
-    "https://images.unsplash.com/photo-1578897367107-2828e351c8a8?w=800&h=1000&fit=crop&auto=format&q=80"
-   ],
-   "options": {
-    "Size": [
-     "4Y",
-     "6Y",
-     "8Y"
-    ]
-   },
-   "emoji": "👗",
-   "description": "Sample product — replace it with your real item in the admin page.",
-   "inStock": true,
-   "stock": 5,
-   "gender": "Kids"
-  },
-  {
    "id": "k-boys-set",
    "name": "Boys T-Shirt & Shorts Set",
    "brand": "",
-   "category": "Clothing",
-   "subcategory": "Skirts & Shorts",
+   "category": "Young Athletes",
+   "subcategory": "Apparel",
    "price": 12,
    "images": [
     "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=800&h=1000&fit=crop&auto=format&q=80"
@@ -350,8 +494,8 @@
    "id": "s-white-sneakers",
    "name": "White Sneakers",
    "brand": "",
-   "category": "Shoes",
-   "subcategory": "Sneakers",
+   "category": "Sportswear",
+   "subcategory": "Footwear",
    "price": 29,
    "images": [
     "https://images.unsplash.com/photo-1561282109-3a8f490997cc?w=800&h=1000&fit=crop&crop=entropy&auto=format&q=80"
@@ -371,34 +515,11 @@
    "gender": "Unisex"
   },
   {
-   "id": "s-block-heels",
-   "name": "Block Heels",
-   "brand": "",
-   "category": "Shoes",
-   "subcategory": "Heels & Flats",
-   "price": 27,
-   "images": [
-    "https://images.unsplash.com/photo-1535043934128-cf0b28d52f95?w=800&h=1000&fit=crop&auto=format&q=80"
-   ],
-   "options": {
-    "Size": [
-     "36",
-     "37",
-     "38"
-    ]
-   },
-   "emoji": "👠",
-   "description": "Sample product — replace it with your real item in the admin page.",
-   "inStock": true,
-   "stock": 5,
-   "gender": "Women"
-  },
-  {
    "id": "b-tote",
    "name": "Leather Tote Bag",
    "brand": "",
-   "category": "Bags",
-   "subcategory": "Handbags",
+   "category": "Sportswear",
+   "subcategory": "Equipment",
    "price": 35,
    "images": [
     "https://images.unsplash.com/photo-1598532163257-ae3c6b2524b6?w=800&h=1000&fit=crop&auto=format&q=80"
@@ -414,8 +535,8 @@
    "id": "b-backpack",
    "name": "Everyday Backpack",
    "brand": "",
-   "category": "Bags",
-   "subcategory": "Backpacks",
+   "category": "Training",
+   "subcategory": "Equipment",
    "price": 21,
    "images": [
     "https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?w=800&h=1000&fit=crop&auto=format&q=80"
@@ -429,10 +550,10 @@
   },
   {
    "id": "a-sunglasses",
-   "name": "Classic Sunglasses",
+   "name": "Sport Sunglasses",
    "brand": "",
-   "category": "Accessories",
-   "subcategory": "Sunglasses",
+   "category": "Running",
+   "subcategory": "Equipment",
    "price": 11,
    "images": [
     "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=800&h=1000&fit=crop&auto=format&q=80"
@@ -443,23 +564,6 @@
    "inStock": true,
    "stock": 5,
    "gender": "Unisex"
-  },
-  {
-   "id": "a-necklace",
-   "name": "Pearl Necklace",
-   "brand": "",
-   "category": "Accessories",
-   "subcategory": "Jewelry",
-   "price": 14,
-   "images": [
-    "https://images.unsplash.com/photo-1595345705177-ffe090eb0784?w=800&h=1000&fit=crop&auto=format&q=80"
-   ],
-   "options": {},
-   "emoji": "📿",
-   "description": "Sample product — replace it with your real item in the admin page.",
-   "inStock": true,
-   "stock": 5,
-   "gender": "Women"
   }
  ]
 }

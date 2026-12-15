@@ -58,7 +58,7 @@ th.q,td.q{text-align:center;width:36px}
    Shape: { n:"000001", t:"2026-11-20T21:54:00+07:00", name, phone, addr,
             items:[[name, partNumber, price, qty, salePrice?|null, serialOrOrigin?]], disc?:number (extra discount $),
             fee:number|null, pay:"transfer"|"cod", paid:true } */
-const SHOP = { name: "IDDI Mall", desc: "Fashion for women, men & kids", phone: "+855 17 303 337 · +855 12 859 788" };
+const SHOP = { name: "IDDI Mall", desc: "Sports apparel, footwear & equipment", phone: "+855 17 303 337 · +855 12 859 788" };
 const app = document.getElementById("app");
 const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const bi = (en, km) => { const s = h("span"); s.append(document.createTextNode(en), h("span", "km", km)); return s; };
