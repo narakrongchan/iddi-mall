@@ -58,7 +58,7 @@
    "text": "Fresh styles for women & men",
    "badge": "New",
    "emoji": "👗",
-   "color": "#c2185b",
+   "color": "#7c3aed",
    "category": "Clothing"
   },
   {
@@ -66,7 +66,7 @@
    "text": "White Sneakers now only $24",
    "badge": "Sale",
    "emoji": "👟",
-   "color": "#1f6feb",
+   "color": "#3b82f6",
    "product": "s-white-sneakers",
    "until": "2026-12-31"
   },
@@ -75,7 +75,7 @@
    "text": "Finish your look",
    "badge": "Promotion",
    "emoji": "👜",
-   "color": "#6d4c41",
+   "color": "#c026d3",
    "category": "Bags"
   }
  ],

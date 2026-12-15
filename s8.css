@@ -1,0 +1,100 @@
+/* IDDI Mall premium dark theme: deep night background, purple glow, bold Poppins headings, pill buttons.
+   Loaded last, so it overrides the white theme in s6/s7. Delete this file's <link> in index.html to go back. */
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap");
+:root{
+--bg:#15121f;
+--bg2:#0b0a12;
+--fg:#f5f3ff;
+--muted:#a59fc0;
+--brandc:#9b4dff;
+--brand-ink:#ffffff;
+--sale:#ff4d8d;
+--danger:#ff5c7a;
+--line:rgba(255,255,255,.09);
+--glow:0 8px 28px rgba(155,77,255,.35);
+--shadow:0 6px 24px rgba(0,0,0,.35);
+color-scheme:dark;
+}
+html,body{background:radial-gradient(1200px 600px at 85% -10%,rgba(124,58,237,.28),transparent 60%),radial-gradient(900px 500px at -10% 30%,rgba(59,130,246,.14),transparent 60%),#0b0a12 fixed;color:var(--fg);font-family:Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:rgba(11,10,18,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);box-shadow:none}
+h1,.cname,.shelftitle,.pname,.ctitle,.relhead,.bhead{font-family:Poppins,system-ui,sans-serif;letter-spacing:-.01em}
+.clogo{background:linear-gradient(135deg,#9b4dff,#5b21b6);color:#fff;border-radius:50%;box-shadow:var(--glow)}
+.ctag,.klabel,.scount,.psku,.brand{color:var(--muted)}
+.cinfo{border-color:var(--brandc);color:#c9a7ff}
+
+/* Contact card */
+.kcard{background:var(--line);border-color:var(--line)}
+.kitem{background:#15121f;color:var(--fg)}
+a.kitem:active{background:#1e1a2c}
+.kicon{box-shadow:none}
+.cpanel,.section,.pinfo,.sheet{background:#15121f;border:1px solid var(--line);color:var(--fg)}
+
+/* Hero banners */
+.bslide{border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.btrack{border-radius:22px}
+.btext{background:radial-gradient(120% 140% at 100% 100%,color-mix(in srgb,var(--bc,#7c3aed) 75%,#3b82f6) 0%,transparent 55%),radial-gradient(90% 120% at 0% 0%,#2a0f4d 0%,transparent 60%),#0b0a12!important;color:#fff;border:1px solid var(--line);padding:22px 42% 22px 22px;gap:8px}
+.btext strong{font-size:clamp(22px,6.4vw,46px);font-weight:700;line-height:1.05;color:#fff;letter-spacing:-.02em}
+.bsub{font-size:14px;opacity:.85}
+.bbadge{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;font-weight:600}
+.bcta{background:linear-gradient(135deg,#a855f7,#7c3aed)!important;color:#fff!important;padding:9px 18px;font-size:14px;font-weight:600;box-shadow:var(--glow)}
+.bemoji{font-size:min(26vw,120px);filter:drop-shadow(0 18px 30px rgba(155,77,255,.55))}
+.bdot{background:rgba(255,255,255,.22)}
+.bdot.on{background:#a855f7}
+@media (min-width:700px){.bslide.btext{aspect-ratio:2.6/1}}
+
+/* Chips */
+.chip{background:rgba(255,255,255,.04);color:var(--fg);border:1px solid rgba(255,255,255,.14);border-radius:999px}
+.chip[aria-pressed="true"]{background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;border-color:transparent;box-shadow:var(--glow)}
+.chip.sale{color:#ff7aa8;border-color:rgba(255,77,141,.45)}
+.chip.sale[aria-pressed="true"]{background:linear-gradient(135deg,#ff4d8d,#c026d3);color:#fff;border-color:transparent}
+.chips.sub .chip[aria-pressed="true"]{background:rgba(155,77,255,.16);color:#d8b4fe;border:1px solid #9b4dff}
+#genderchips .chip[aria-pressed="true"]{background:#fff;color:#111;box-shadow:none}
+#brandSel,input,textarea,select,.provsel{background:#1b1727;color:var(--fg);border:1px solid rgba(255,255,255,.14)}
+
+/* Subcategory and brand tiles */
+.stile,.btile{background:#15121f;color:var(--fg);border:1px solid var(--line)}
+.stile[aria-pressed="true"],.btile[aria-pressed="true"]{background:rgba(155,77,255,.12);border-color:#9b4dff;box-shadow:0 0 0 1px #9b4dff}
+.spic{color:var(--fg)}
+.blogo{background:#221d33;color:var(--fg)}
+.btile[aria-pressed="true"] .blogo{background:#9b4dff;color:#fff}
+
+/* Product cards */
+.card{background:linear-gradient(180deg,#1a1626,#13101c);border:1px solid var(--line);border-radius:18px;box-shadow:none;color:var(--fg);transition:transform .15s,border-color .15s}
+.card:hover{border-color:rgba(155,77,255,.5)}
+.card.picked{border-color:#9b4dff;box-shadow:0 0 0 1px #9b4dff,var(--glow)}
+.pic{background:radial-gradient(70% 70% at 50% 45%,rgba(155,77,255,.16),transparent 70%),#100d18}
+.name,.cname,.relhead,.pname,.price .now,.grandrow strong{color:var(--fg)}
+.name{font-weight:500}
+.price .now{font-weight:700}
+.price:has(.was) .now{color:var(--sale)}
+.plus,.copy,.fmain,.count,.counter{background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;box-shadow:var(--glow)}
+.off{background:var(--sale);color:#fff}
+.soldtag{background:#0b0a12}
+
+/* Shelves */
+.shelftitle{color:var(--fg);font-weight:700}
+.seeall{color:#c9a7ff}
+.shelf.deals{background:radial-gradient(120% 140% at 100% 0%,rgba(255,77,141,.35),transparent 55%),linear-gradient(135deg,#2a0f4d,#12091f);border:1px solid rgba(255,255,255,.08);box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.shelf.deals .seeall{background:#fff;color:#7c3aed}
+.shelf.deals .card{color:var(--fg);box-shadow:none}
+.shelf.deals .off{background:#ff4d8d;color:#fff}
+.browseall{background:transparent;color:var(--fg);border:1px solid rgba(255,255,255,.25);border-radius:999px}
+.shelfarrow{background:#15121f!important;border-color:var(--line)!important;color:var(--fg)!important}
+
+/* Product page, checkout, bars */
+.gallery{background:radial-gradient(60% 70% at 50% 50%,rgba(155,77,255,.22),transparent 70%),#0b0a12}
+.arrow{background:rgba(255,255,255,.1);color:#fff}
+.ochip{background:transparent;color:var(--fg);border:1px solid rgba(255,255,255,.2)}
+.ochip[aria-pressed="true"]{background:linear-gradient(135deg,#a855f7,#7c3aed);border-color:transparent;color:#fff}
+.ghost{border-color:rgba(255,255,255,.3);color:var(--fg)}
+.toast{background:#fff;color:#111}
+.fallbar{background:rgba(11,10,18,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.fmain{border-radius:999px}
+.paycard.tpl{background:color-mix(in srgb,var(--pc) 10%,#15121f);color:var(--fg)}
+.paycard.tpl .picon{background:#221d33}
+.paycard.on{background:#1b1727}
+.bslide.btext{aspect-ratio:1.55/1}
+@media (min-width:700px){.bslide.btext{aspect-ratio:2.6/1}}
+.btext strong{font-size:clamp(22px,6vw,46px)}
+.fmain.red{background:linear-gradient(135deg,#ff4d8d,#9b4dff)!important;box-shadow:0 8px 28px rgba(255,77,141,.35)}
+.savetag{background:rgba(255,77,141,.15)!important;color:#ff7aa8!important}
