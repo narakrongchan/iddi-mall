@@ -552,3 +552,4 @@ html,body{-webkit-font-smoothing:antialiased}
 .hlink[data-key="sale"]{background:#d43f21!important;border-color:#d43f21!important;color:#fff!important;font-weight:700!important}
 .hlink[data-key="sale"]:hover,.hlink[data-key="sale"].on{background:#b3301a!important;border-color:#b3301a!important}
 @media (max-width:900px){.hnav{gap:8px!important;padding:8px 10px!important}.hlink{padding:8px 14px!important;font-size:14px!important}}
+.hlink{text-transform:uppercase;letter-spacing:.04em}
