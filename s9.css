@@ -131,3 +131,5 @@ a.sfline{text-decoration:underline;text-underline-offset:3px}
 /* Many sports categories: one swipeable row instead of many wrapped rows */
 .catbar #chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px}
 .catbar #chips::-webkit-scrollbar{display:none}
+.spic{overflow:hidden}
+.spic img{width:56px;height:56px;object-fit:cover}

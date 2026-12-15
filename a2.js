@@ -31,6 +31,8 @@ if (b.textContent === SALE) b.classList.add("sale"); if (b.textContent === USED)
 const ci = catObj(b.textContent).image;
 if (ci){ const im = el("img", "cicon"); im.src = ci; im.alt = ""; im.onerror = () => im.remove(); b.prepend(im); }
 });
+{ const row = $("chips"), on = row.querySelector('[aria-pressed="true"]');
+if (on && row.scrollWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - row.offsetLeft - 12; }
 let gr = $("genderchips");
 const gs = GENDERS.filter(g => shop.products.some(p => p.gender === g));
 if (!gr && gs.length){ gr = el("div", "chips gender"); gr.id = "genderchips"; $("chips").after(gr); }
