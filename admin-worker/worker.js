@@ -103,6 +103,8 @@ function cleanBanners(list, products) {
     const emoji = clean(b.emoji, 8); if (emoji) out.emoji = emoji;
     if (/^#[0-9a-f]{3,8}$/i.test(b.color || "")) out.color = b.color;
     const img = okImagePath(b.image, "banners"); if (img) out.image = img;
+    // Side photo on a text banner: a shop picture or an https link (e.g. a free stock photo).
+    if (typeof b.photo === "string" && (okImagePath(b.photo, "banners") || /^https:\/\/[^\s"<>]+$/.test(b.photo))) out.photo = b.photo.slice(0, 400);
     if (b.product && products.some(p => p.id === b.product)) out.product = b.product;
     else if (b.category) out.category = clean(b.category);
     else if (/^https:\/\/[^\s"]+$/.test(b.link || "")) out.link = b.link.slice(0, 300);

@@ -32,7 +32,8 @@ if (b.badge) slide.appendChild(el("span", "bbadge", b.badge));
 slide.appendChild(el("strong", "", b.title || ""));
 if (b.text) slide.appendChild(el("span", "bsub", b.text));
 if (b.product || b.category || b.link) slide.appendChild(el("span", "bcta", (b.button || "Shop now") + " ›"));
-if (b.emoji) slide.appendChild(el("span", "bemoji", b.emoji));
+if (b.photo){ const ph = el("img", "bphoto"); ph.src = b.photo; ph.alt = ""; ph.loading = i ? "lazy" : "eager"; ph.onerror = () => { ph.remove(); slide.classList.remove("hasphoto"); }; slide.classList.add("hasphoto"); slide.appendChild(ph); }
+else if (b.emoji) slide.appendChild(el("span", "bemoji", b.emoji));
 }
 slide.onclick = () => bannerTap(b);
 track.appendChild(slide);

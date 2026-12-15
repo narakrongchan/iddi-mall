@@ -118,3 +118,12 @@ a.sfline{text-decoration:underline;text-underline-offset:3px}
 .sfsoc .kicon{width:auto;height:auto;background:none!important;color:#fff;box-shadow:none}
 .sfmark{margin-top:60px;font-family:var(--sans);font-weight:800;font-size:clamp(58px,20vw,160px);line-height:.88;letter-spacing:-.05em;color:#0a0a0a}
 .sfcopy{margin-top:14px;font-size:13px;color:var(--muted)}
+
+/* Photos: fill the frame like a lookbook */
+.pic.has-img img{object-fit:cover;padding:0}
+.pic{aspect-ratio:4/5}
+.slide.has-img img{object-fit:cover;padding:0}
+.slide{aspect-ratio:4/5}
+/* Banner with a photo: text left, photo right */
+.btext.hasphoto{padding-right:calc(45% + 18px)}
+.bphoto{position:absolute;top:0;right:0;width:45%;height:100%;object-fit:cover}

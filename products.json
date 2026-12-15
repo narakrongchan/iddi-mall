@@ -73,7 +73,8 @@
    "badge": "New",
    "emoji": "👗",
    "color": "#7c3aed",
-   "category": "Clothing"
+   "category": "Clothing",
+   "photo": "https://images.unsplash.com/photo-1603189343302-e603f7add05a?w=700&h=900&fit=crop&auto=format&q=80"
   },
   {
    "title": "Sneaker Sale",
@@ -82,7 +83,8 @@
    "emoji": "👟",
    "color": "#3b82f6",
    "product": "s-white-sneakers",
-   "until": "2026-12-31"
+   "until": "2026-12-31",
+   "photo": "https://images.unsplash.com/photo-1697517529967-fc6b1e45563b?w=700&h=900&fit=crop&auto=format&q=80"
   },
   {
    "title": "Bags & Accessories",
@@ -90,7 +92,8 @@
    "badge": "Promotion",
    "emoji": "👜",
    "color": "#c026d3",
-   "category": "Bags"
+   "category": "Bags",
+   "photo": "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=700&h=900&fit=crop&auto=format&q=80"
   }
  ],
  "brands": [],
@@ -142,7 +145,9 @@
    "subcategory": "Skirts & Shorts",
    "gender": "Men",
    "price": 14,
-   "images": [],
+   "images": [
+    "https://images.unsplash.com/photo-1621496503717-095a410e1566?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
    "options": {
     "Size": [
      "30",
@@ -162,7 +167,9 @@
    "category": "Clothing",
    "subcategory": "Dresses",
    "price": 24,
-   "images": [],
+   "images": [
+    "https://images.unsplash.com/photo-1762154057377-cc9d3dd6900c?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
    "options": {
     "Size": [
      "S",
@@ -184,7 +191,9 @@
    "category": "Clothing",
    "subcategory": "Tops & Blouses",
    "price": 18,
-   "images": [],
+   "images": [
+    "https://images.unsplash.com/photo-1608234807905-4466023792f5?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
    "options": {
     "Size": [
      "S",
@@ -205,7 +214,9 @@
    "category": "Clothing",
    "subcategory": "Pants & Jeans",
    "price": 22,
-   "images": [],
+   "images": [
+    "https://images.unsplash.com/photo-1687825515654-23620796760c?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
    "options": {
     "Size": [
      "S",
@@ -226,7 +237,9 @@
    "category": "Clothing",
    "subcategory": "T-Shirts & Shirts",
    "price": 9,
-   "images": [],
+   "images": [
+    "https://images.unsplash.com/photo-1622445275463-afa2ab738c34?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
    "options": {
     "Size": [
      "M",
@@ -248,7 +261,9 @@
    "category": "Clothing",
    "subcategory": "T-Shirts & Shirts",
    "price": 19,
-   "images": [],
+   "images": [
+    "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
    "options": {
     "Size": [
      "M",
@@ -269,7 +284,9 @@
    "category": "Clothing",
    "subcategory": "Pants & Jeans",
    "price": 25,
-   "images": [],
+   "images": [
+    "https://images.unsplash.com/photo-1542272604-787c3835535d?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
    "options": {
     "Size": [
      "30",
@@ -290,7 +307,9 @@
    "category": "Clothing",
    "subcategory": "Dresses",
    "price": 15,
-   "images": [],
+   "images": [
+    "https://images.unsplash.com/photo-1578897367107-2828e351c8a8?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
    "options": {
     "Size": [
      "4Y",
@@ -311,7 +330,9 @@
    "category": "Clothing",
    "subcategory": "Skirts & Shorts",
    "price": 12,
-   "images": [],
+   "images": [
+    "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
    "options": {
     "Size": [
      "4Y",
@@ -332,7 +353,9 @@
    "category": "Shoes",
    "subcategory": "Sneakers",
    "price": 29,
-   "images": [],
+   "images": [
+    "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
    "options": {
     "Size": [
      "38",
@@ -354,7 +377,9 @@
    "category": "Shoes",
    "subcategory": "Heels & Flats",
    "price": 27,
-   "images": [],
+   "images": [
+    "https://images.unsplash.com/photo-1535043934128-cf0b28d52f95?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
    "options": {
     "Size": [
      "36",
@@ -375,7 +400,9 @@
    "category": "Bags",
    "subcategory": "Handbags",
    "price": 35,
-   "images": [],
+   "images": [
+    "https://images.unsplash.com/photo-1598532163257-ae3c6b2524b6?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
    "options": {},
    "emoji": "👜",
    "description": "Sample product — replace it with your real item in the admin page.",
@@ -390,7 +417,9 @@
    "category": "Bags",
    "subcategory": "Backpacks",
    "price": 21,
-   "images": [],
+   "images": [
+    "https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
    "options": {},
    "emoji": "🎒",
    "description": "Sample product — replace it with your real item in the admin page.",
@@ -405,7 +434,9 @@
    "category": "Accessories",
    "subcategory": "Sunglasses",
    "price": 11,
-   "images": [],
+   "images": [
+    "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
    "options": {},
    "emoji": "🕶️",
    "description": "Sample product — replace it with your real item in the admin page.",
@@ -420,7 +451,9 @@
    "category": "Accessories",
    "subcategory": "Jewelry",
    "price": 14,
-   "images": [],
+   "images": [
+    "https://images.unsplash.com/photo-1595345705177-ffe090eb0784?w=800&h=1000&fit=crop&auto=format&q=80"
+   ],
    "options": {},
    "emoji": "📿",
    "description": "Sample product — replace it with your real item in the admin page.",
