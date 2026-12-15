@@ -203,7 +203,7 @@ function applyDetails(p, b, d) {
   }
   if (b.bestSeller !== undefined) { if (b.bestSeller) p.bestSeller = true; else delete p.bestSeller; }
   if (b.isNew !== undefined) { if (b.isNew) p.isNew = true; else delete p.isNew; }
-  const longText = v => String(v == null ? "" : v).replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").trim().slice(0, 2000);
+  const longText = v => Array.from(String(v == null ? "" : v), c => c.charCodeAt(0) < 32 && c !== "\n" ? " " : c).join("").trim().slice(0, 2000);
   if (b.sizeFit !== undefined) { const v = longText(b.sizeFit); if (v) p.sizeFit = v; else delete p.sizeFit; }
   if (b.care !== undefined) { const v = longText(b.care); if (v) p.care = v; else delete p.care; }
   if (b.reviewsText !== undefined) {
