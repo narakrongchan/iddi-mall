@@ -256,6 +256,37 @@
   "category": "Sale",
   "photo": "https://images.unsplash.com/photo-1480179087180-d9f0ec044897?w=1600&h=800&fit=crop&auto=format&q=80"
  },
+ "storesTitle": "Our Shop Locations",
+ "stores": [
+  {
+   "name": "ID Mall Store 1",
+   "city": "Cambodia",
+   "address": "",
+   "hours": "",
+   "photo": "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=700&h=1240&fit=crop&auto=format&q=80"
+  },
+  {
+   "name": "ID Mall Store 2",
+   "city": "Cambodia",
+   "address": "",
+   "hours": "",
+   "photo": "https://images.unsplash.com/photo-1556906781-9a412961c28c?w=700&h=1240&fit=crop&auto=format&q=80"
+  },
+  {
+   "name": "ID Mall Store 3",
+   "city": "Cambodia",
+   "address": "",
+   "hours": "",
+   "photo": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=700&h=1240&fit=crop&auto=format&q=80"
+  },
+  {
+   "name": "ID Mall Store 4",
+   "city": "Cambodia",
+   "address": "",
+   "hours": "",
+   "photo": "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=700&h=1240&fit=crop&auto=format&q=80"
+  }
+ ],
  "products": [
   {
    "id": "bb-ball",
