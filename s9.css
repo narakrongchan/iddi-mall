@@ -376,3 +376,63 @@ html,body{-webkit-font-smoothing:antialiased}
 .nadot{width:8px;height:8px;border-radius:999px!important;background:#c4c4c4;transition:width .2s}
 .nadot.on{width:28px;background:#111}
 @media (min-width:700px){.narow{grid-auto-columns:calc((100% - 12px)/4)}.naarrow{display:grid}.natitle{font-size:32px}}
+/* ---------- Product page (a15.js) ---------- */
+#product{padding-top:6px}
+.pdp{display:block}
+.pdpgal{position:relative;margin:0 -12px}
+.pdptrack{display:grid;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.pdptrack::-webkit-scrollbar{display:none}
+.pdpimg{aspect-ratio:4/5;background:#f0f0f0;scroll-snap-align:start;display:grid;place-items:center;overflow:hidden}
+.pdpimg img{width:100%;height:100%;object-fit:cover}
+.pdpdots{display:flex;justify-content:center;gap:8px;padding:12px 0 2px}
+.pdpinfo{padding:18px 2px 10px}
+.pdptag{font:700 13px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--sale);margin-bottom:8px}
+.pdpbrand{font:600 13px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#707070;margin-bottom:6px}
+.pdpname{margin:0 0 6px;font:600 26px/1.2 var(--sans);letter-spacing:-.01em;color:#111}
+.pdpsub{font:400 16px/1.3 var(--sans);color:#707070;margin-bottom:14px}
+.pdpprice{font-size:20px!important;font-weight:600;gap:10px;align-items:baseline;margin-bottom:22px}
+.pdpoff{font:600 14px/1 var(--sans);color:var(--sale)}
+.pdpopt{margin:0 0 18px}
+.pdpoptlabel{display:flex;justify-content:space-between;font:600 15px/1.2 var(--sans);margin-bottom:10px}
+.pdpchosen{font-weight:400;color:#707070}
+.pdpsizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.pdpsize{height:48px;border:1px solid #d5d5d5;background:#fff;color:#111;font:500 15px/1 var(--sans);cursor:pointer;transition:border-color .15s}
+.pdpsize:hover{border-color:#111}
+.pdpsize[aria-pressed="true"]{border:2px solid #111;font-weight:700}
+.pdpstock{font:600 14px/1.3 var(--sans);margin:0 0 14px}
+.pdpstock.low{color:var(--sale)}
+.pdpstock.out{display:inline-block;background:#111;color:#fff;padding:8px 12px}
+.pdpbuy{display:flex;gap:10px;margin:4px 0 10px}
+.pdpqty{display:flex;align-items:center;border:1px solid #d5d5d5;height:56px;flex:none}
+.pdpqty button{width:44px;height:100%;border:0;background:#fff;font-size:22px;cursor:pointer;color:#111}
+.pdpqty span{min-width:28px;text-align:center;font:600 16px/1 var(--sans)}
+.pdpadd{flex:1;height:56px;border:0;border-radius:999px!important;background:#111;color:#fff;font:600 17px/1 var(--sans);cursor:pointer}
+.pdpadd:hover{background:#333}
+.pdpsave{width:100%;height:56px;border:1px solid #d5d5d5;border-radius:999px!important;background:#fff;color:#111;font:600 16px/1 var(--sans);cursor:pointer;margin-bottom:16px}
+.pdpsave:hover{border-color:#111}
+.pdpsave.on{color:var(--sale)}
+.pdpperks{list-style:none;margin:0 0 10px;padding:0}
+.pdpperks li{position:relative;padding:6px 0 6px 24px;font:400 14.5px/1.35 var(--sans);color:#333}
+.pdpperks li::before{content:"✓";position:absolute;left:2px;top:6px;font-weight:700}
+.pdpfold{border-top:1px solid #e5e5e5}
+.pdpfold:last-of-type{border-bottom:1px solid #e5e5e5}
+.pdpfold summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:20px 2px;font:600 18px/1.2 var(--sans);cursor:pointer}
+.pdpfold summary::-webkit-details-marker{display:none}
+.pdpfold summary::after{content:"+";font-weight:300;font-size:26px;line-height:1}
+.pdpfold[open] summary::after{content:"−"}
+.pdpfoldbody{padding:0 2px 20px;font:400 15.5px/1.6 var(--sans);color:#333}
+.pdpfoldbody p{margin:0}
+.pdpspecs{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;margin:0}
+.pdpspecs dt{color:#707070}
+.pdpspecs dd{margin:0;font-weight:500}
+#product .nawrap{margin-top:34px}
+@media (min-width:900px){
+ .pdp{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:40px;align-items:start}
+ .pdpgal{margin:0}
+ .pdptrack{display:grid;grid-auto-flow:row;grid-template-columns:1fr 1fr;grid-auto-columns:auto;gap:8px;overflow:visible}
+ .pdptrack .pdpimg:only-child{grid-column:1/-1;max-width:640px}
+ .pdpdots{display:none}
+ .pdpinfo{position:sticky;top:170px;padding-top:0}
+ .pdpname{font-size:30px}
+}
+@media (min-width:900px){#product{max-width:1320px!important;margin:0 auto}.pdptrack .pdpimg:only-child{max-width:none}.pdp{grid-template-columns:minmax(0,1.5fr) minmax(360px,1fr)}}

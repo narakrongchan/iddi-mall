@@ -170,9 +170,9 @@ const g = p.gender === "Men" ? "Men's" : p.gender === "Women" ? "Women's" : p.ge
 const dup = /^(Men's|Women's)/.test(p.category || "") || (g === "Kids'" && p.category === "Young Athletes");
 return [dup ? "" : g, p.category, TYPE_LABEL[p.subcategory] || p.subcategory].filter(Boolean).join(" ");
 }
-function newArrivals(list){
+function newArrivals(list, title){
 const sec = el("section", "nawrap");
-sec.appendChild(el("h2", "natitle", "New Arrivals"));
+sec.appendChild(el("h2", "natitle", title || "New Arrivals"));
 const box = el("div", "nabox");
 const row = el("div", "narow");
 for (const p of list){
