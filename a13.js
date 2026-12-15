@@ -96,24 +96,44 @@ x.focus();
 }
 
 // ---------- Promotion ----------
-function promoBlock(){
-const p = shop.promo;
-if (!p || !(p.title || p.text)) return null;
-if (p.until && new Date(p.until + "T23:59:59") < new Date()) return null;
-const sec = el("section", "promo" + (p.photo ? " hasphoto" : ""));
-if (p.photo){ const img = el("img", "promophoto"); img.src = p.photo; img.alt = ""; img.loading = "lazy"; img.onerror = () => { img.remove(); sec.classList.remove("hasphoto"); }; sec.appendChild(img); }
-const box = el("div", "promobox");
-if (p.badge) box.appendChild(el("div", "promobadge", p.badge));
-if (p.title) box.appendChild(el("h2", "promotitle", p.title));
-if (p.text) box.appendChild(el("p", "promotext", p.text));
-const target = p.product && product(p.product) ? () => openProduct(p.product)
-: p.category ? () => { pickCat(p.category === "Sale" ? SALE : p.category); window.scrollTo({ top: 0, behavior: "smooth" }); }
-: null;
-if (target){
-const b = el("button", "promobtn", p.button || "Shop Now"); b.type = "button";
-b.appendChild(el("span", "promodot")); b.onclick = target; box.appendChild(b);
+function posterList(){
+const today = new Date();
+const live = x => x && (x.title || x.kicker) && !(x.until && new Date(x.until + "T23:59:59") < today);
+if (Array.isArray(shop.posters)) return shop.posters.filter(live);
+const p = shop.promo; // older single promotion block
+return p && live({ kicker: p.badge, title: p.title }) ? [{ kicker: p.badge, title: p.title, button: p.button, photo: p.photo, category: p.category, product: p.product, until: p.until }] : [];
 }
-sec.appendChild(box);
+function posterTarget(p){
+if (p.product && product(p.product)) return () => openProduct(p.product);
+if (p.category) return () => { pickCat(p.category === "Sale" ? SALE : p.category); window.scrollTo({ top: 0, behavior: "smooth" }); };
+return null;
+}
+function promoBlock(){
+const list = posterList(); if (!list.length) return null;
+const sec = el("section", "posters");
+const head = el("div", "posterhead");
+head.appendChild(el("h2", "postertitle", shop.postersTitle || "Trending"));
+const nav = el("div", "posternav");
+const row = el("div", "posterrow");
+for (const [t, d] of [["‹", -1], ["›", 1]]){
+const a = el("button", "posterarrow", t); a.type = "button"; a.setAttribute("aria-label", d < 0 ? "Previous" : "Next");
+a.onclick = () => row.scrollBy({ left: d * row.clientWidth * 0.9, behavior: "smooth" });
+nav.appendChild(a);
+}
+head.appendChild(nav); sec.appendChild(head);
+for (const p of list){
+const go = posterTarget(p);
+const card = el(go ? "a" : "div", "poster");
+if (go){ card.href = "#"; card.onclick = e => { e.preventDefault(); go(); }; }
+if (p.photo){ const img = el("img", "posterimg"); img.src = p.photo; img.alt = ""; img.loading = "lazy"; img.onerror = () => img.remove(); card.appendChild(img); }
+const txt = el("div", "postertxt");
+if (p.kicker) txt.appendChild(el("div", "posterkick", p.kicker));
+if (p.title) txt.appendChild(el("div", "postername", p.title));
+if (go) txt.appendChild(el("span", "postershop", p.button || "Shop"));
+card.appendChild(txt);
+row.appendChild(card);
+}
+sec.appendChild(row);
 return sec;
 }
 

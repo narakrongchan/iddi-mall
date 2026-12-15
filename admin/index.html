@@ -184,18 +184,11 @@ textarea{resize:vertical;min-height:70px}
         <label class="field"><span>Messages</span><textarea id="hTicker" rows="4" maxlength="1300"></textarea></label>
       </div>
       <div class="card">
-        <h2 style="margin-top:0">Promotion</h2>
-        <p class="muted">A big picture block on the home page, under New Arrivals. Leave the title and text empty to hide it.</p>
-        <div class="bprev" id="hPhoto" title="Choose picture"></div>
-        <div class="row" style="margin-bottom:8px"><button class="btn gray" id="hPhotoBtn" type="button">Choose picture</button><button class="btn gray" id="hPhotoDel" type="button">Remove picture</button></div>
-        <div class="grid2">
-          <label class="field"><span>Small label (e.g. Sale, New)</span><input type="text" id="hBadge" maxlength="30"></label>
-          <label class="field"><span>Title</span><input type="text" id="hTitle" maxlength="80"></label>
-          <label class="field"><span>Button text</span><input type="text" id="hButton" maxlength="30" placeholder="Shop Now"></label>
-          <label class="field"><span>Show until (empty = always)</span><input type="date" id="hUntil"></label>
-        </div>
-        <label class="field"><span>Text</span><textarea id="hText" rows="2" maxlength="300"></textarea></label>
-        <label class="field"><span>When a customer taps the button, open</span><select id="hTarget"></select></label>
+        <h2 style="margin-top:0">Posters</h2>
+        <p class="muted">Tall picture posters in a sliding row on the home page (for sales and promotions). Best picture size: <b>900 × 1200 px</b> (portrait).</p>
+        <label class="field"><span>Row title</span><input type="text" id="hPTitle" maxlength="40" placeholder="Trending"></label>
+        <div id="posterList"></div>
+        <button class="btn gray" id="addPoster" type="button">+ Add poster</button>
       </div>
       <div class="card">
         <h2 style="margin-top:0">Customer reviews</h2>
@@ -526,25 +519,36 @@ $("saveBans").onclick = async () => {
 
 // ---------- Home page ----------
 function renderHome(){
-  const pr = home.promo || {};
   $("hTicker").value = (home.ticker || []).join("\n");
-  $("hBadge").value = pr.badge || ""; $("hTitle").value = pr.title || ""; $("hButton").value = pr.button || "";
-  $("hText").value = pr.text || ""; $("hUntil").value = pr.until || "";
-  const t = $("hTarget"); t.innerHTML = "";
-  const opts = [["", "Nothing (no button)"], ["cat:Sale", "Category: Sale"], ...savedCats().map(c => ["cat:" + c.orig, "Category: " + c.orig]), ...products.map(p => ["prod:" + p.id, "Product: " + p.name])];
-  opts.forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; t.appendChild(o); });
-  t.value = pr.product ? "prod:" + pr.product : pr.category ? "cat:" + pr.category : "";
-  if (t.value === "" && pr.category) { const o = document.createElement("option"); o.value = "cat:" + pr.category; o.textContent = "Category: " + pr.category; t.appendChild(o); t.value = o.value; }
-  showPromoPhoto(); renderRevs();
+  $("hPTitle").value = home.postersTitle || "";
+  renderPosters(); renderRevs();
 }
-function showPromoPhoto(){
-  const pv = $("hPhoto"); pv.innerHTML = ""; const ph = (home.promo || {}).photo;
-  if (ph) { const im = document.createElement("img"); im.src = srcOf(ph); im.alt = ""; pv.appendChild(im); }
-  else { const d = document.createElement("div"); d.className = "t"; d.textContent = "Tap here to choose a picture"; pv.style.background = "#0a0a0a"; pv.appendChild(d); }
+function targetOptions(){ return [["", "Nothing (no Shop button)"], ["cat:Sale", "Category: Sale"], ...savedCats().map(c => ["cat:" + c.orig, "Category: " + c.orig]), ...products.map(p => ["prod:" + p.id, "Product: " + p.name])]; }
+function renderPosters(){
+  const box = $("posterList"); box.innerHTML = "";
+  home.posters = home.posters || [];
+  if (!home.posters.length) box.innerHTML = '<p class="muted">No posters yet. The poster row is hidden in the shop until you add one.</p>';
+  home.posters.forEach((p, i) => {
+    const d = document.createElement("div"); d.className = "cat";
+    const pv = document.createElement("div"); pv.className = "bprev"; pv.title = "Choose picture"; pv.style.aspectRatio = "4/5"; pv.style.maxWidth = "220px";
+    if (p.photo) { const im = document.createElement("img"); im.src = srcOf(p.photo); im.alt = ""; pv.appendChild(im); }
+    else { pv.style.background = "#1a1a1a"; const t = document.createElement("div"); t.className = "t"; t.textContent = "Tap here to choose a picture"; pv.appendChild(t); }
+    pv.onclick = () => choosePicture(async f => { try { p.photo = await uploadPicture(f, "banners", $("homeMsg")); renderPosters(); } catch (e) { msgFor($("homeMsg"), e.message); } });
+    d.appendChild(pv);
+    d.appendChild(field("Small text above the title (e.g. Season Sale)", textBox(p.kicker, "e.g. Running", v => p.kicker = v)));
+    d.appendChild(field("Title", textBox(p.title, "e.g. Run Your Best", v => p.title = v)));
+    d.appendChild(field("Button text", textBox(p.button, "Shop", v => p.button = v)));
+    const t = select(targetOptions(), p.product ? "prod:" + p.product : p.category ? "cat:" + p.category : "", v => { delete p.product; delete p.category; if (v.startsWith("prod:")) p.product = v.slice(5); if (v.startsWith("cat:")) p.category = v.slice(4); });
+    d.appendChild(field("When a customer taps it, open", t));
+    const until = document.createElement("input"); until.type = "date"; until.value = p.until || ""; until.oninput = () => { if (until.value) p.until = until.value; else delete p.until; };
+    d.appendChild(field("Show until (leave empty = always show)", until));
+    const btns = document.createElement("div"); btns.className = "row";
+    btns.append(mini("↑ Move up", () => move(home.posters, i, -1, renderPosters)), mini("↓ Move down", () => move(home.posters, i, 1, renderPosters)),
+      mini("Delete poster", () => { if (confirm("Delete this poster?")) { home.posters.splice(i, 1); renderPosters(); } }, true));
+    d.appendChild(btns); box.appendChild(d);
+  });
 }
-function pickPromoPhoto(){ choosePicture(async f => { try { home.promo = home.promo || {}; home.promo.photo = await uploadPicture(f, "banners", $("homeMsg")); showPromoPhoto(); } catch (e) { msgFor($("homeMsg"), e.message); } }); }
-$("hPhoto").onclick = pickPromoPhoto; $("hPhotoBtn").onclick = pickPromoPhoto;
-$("hPhotoDel").onclick = () => { if (home.promo) delete home.promo.photo; showPromoPhoto(); };
+$("addPoster").onclick = () => { home.posters = home.posters || []; home.posters.push({ title: "", button: "Shop" }); renderPosters(); $("posterList").lastElementChild.scrollIntoView({ behavior: "smooth", block: "center" }); };
 function renderRevs(){
   const box = $("revList"); box.innerHTML = "";
   home.reviews = home.reviews || [];
@@ -566,11 +570,8 @@ function renderRevs(){
 $("addRev").onclick = () => { home.reviews = home.reviews || []; home.reviews.push({ name: "", rating: 5, text: "" }); renderRevs(); $("revList").lastElementChild.scrollIntoView({ behavior: "smooth", block: "center" }); };
 $("saveHome").onclick = async () => {
   msgFor($("homeMsg"), "Saving…"); $("saveHome").disabled = true;
-  const tv = $("hTarget").value;
-  const promo = { badge: $("hBadge").value, title: $("hTitle").value, text: $("hText").value, button: $("hButton").value, until: $("hUntil").value, photo: (home.promo || {}).photo || "",
-    product: tv.startsWith("prod:") ? tv.slice(5) : "", category: tv.startsWith("cat:") ? tv.slice(4) : "" };
   try {
-    const j = await api("/home", { ticker: $("hTicker").value.split("\n"), promo, reviews: home.reviews || [] });
+    const j = await api("/home", { ticker: $("hTicker").value.split("\n"), postersTitle: $("hPTitle").value, posters: home.posters || [], reviews: home.reviews || [] });
     home = j.home; renderHome();
     msgFor($("homeMsg"), "Saved! The shop updates in about 1–2 minutes.", true);
   } catch (e) { msgFor($("homeMsg"), e.message); }
