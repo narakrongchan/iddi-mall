@@ -186,13 +186,17 @@ const nw = { label: "New Arrival", key: "new", all: { top: "new", title: "New Ar
 nw.cols = [{ title: "New Arrivals", links: [{ label: "All New Arrivals", ...nw.all }, ...typeLinks("new", "New", isNewP)] }, brandCol("new", "New", isNewP)];
 out.push(nw);
 const gm = (g, title, list) => {
-const base = forGender(g), m = { label: g, key: g.toLowerCase(), all: { top: g.toLowerCase(), title, test: base } };
+const base = g === "Unisex" ? p => p.gender === "Unisex" : forGender(g), m = { label: g, key: g.toLowerCase(), all: { top: g.toLowerCase(), title, test: base } };
 m.cols = [{ title: "Shop by type", links: [{ label: "All " + g, ...m.all }, ...typeLinks(m.key, title, base)] },
 { title: "Shop by sport", links: sportLinks(m.key, title, base, list) }, brandCol(m.key, title, base)];
 return m;
 };
 out.push(gm("Men", "Men's", ["Football/Soccer", "Golf", "Jordan", "Men's Training", "Training", "Running", "Sportswear"]));
 out.push(gm("Women", "Women's", ["Golf", "Jordan", "Women's Training", "Training", "Running", "Sportswear"]));
+out.push(gm("Unisex", "Unisex", cats.filter(c => !/^(Men's|Women's) /.test(c))));
+const br = { label: "Brands", key: "brands", all: { top: "brands", title: "All brands", test: p => !!p.brand } };
+br.cols = brandNames.map(b => { const base = p => p.brand === b; return { title: b, links: [{ label: "All " + b, top: "brands", title: b, test: base }, ...typeLinks("brands", b, base)] }; });
+if (br.cols.length) out.push(br);
 out.push({ label: "Sale", key: "sale", all: { top: "sale", title: "Sale", test: onSale } });
 return out;
 }

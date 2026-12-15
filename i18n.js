@@ -21,6 +21,8 @@ const KM = {
   "All Products": "ទំនិញទាំងអស់",
   "Sale": "បញ្ចុះតម្លៃ",
   "About Us": "អំពីយើង",
+  "Brands": "ម៉ាក",
+  "All Unisex": "យូនីសិចទាំងអស់",
   "New Arrival": "ទំនិញថ្មី",
   "Accessories & Equipment": "គ្រឿងបន្លាស់ និងឧបករណ៍",
   "Shop by type": "ទិញតាមប្រភេទ",
