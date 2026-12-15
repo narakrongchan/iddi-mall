@@ -41,6 +41,7 @@ const KM = {
   "Clothing": "សម្លៀកបំពាក់",
   "Everyone": "ទាំងអស់គ្នា",
   "Contact us": "ទំនាក់ទំនងយើង",
+  "Nike, UA and On distributor in Cambodia": "អ្នកចែកចាយ Nike, UA និង On នៅកម្ពុជា",
   "Sports apparel, footwear & equipment": "សម្លៀកបំពាក់ ស្បែកជើង និងឧបករណ៍កីឡា",
   "Basketball": "បាល់បោះ",
   "Football/Soccer": "បាល់ទាត់",

@@ -27,11 +27,12 @@ if (pol.length) cols.appendChild(info);
 const con = el("div", "sfcol");
 const line = (text, href) => {
 const a = el(href ? "a" : "div", "sfline", text);
-if (href){ a.href = href; if (!href.startsWith("tel:")) a.onclick = e => { e.preventDefault(); openUrl(href); }; }
+if (href){ a.href = href; if (!/^(tel|mailto):/.test(href)) a.onclick = e => { e.preventDefault(); openUrl(href); }; }
 con.appendChild(a);
 };
 for (const p of phonesOf(c)) line(p.number, telHref(p.number));
 for (const t of tgsOf(c)) line("@" + tgUser(t), "https://t.me/" + tgUser(t));
+if (c.email) line(c.email, "mailto:" + c.email);
 if (c.address) line(c.address, c.map || "");
 if (c.hours) line(c.hours);
 cols.appendChild(con);

@@ -25,30 +25,23 @@
  "mapCountry": "kh",
  "company": {
   "name": "IDDI Mall",
-  "tagline": "Sports apparel, footwear & equipment",
+  "tagline": "Nike, UA and On distributor in Cambodia",
   "logo": "",
   "facebook": "",
-  "address": "#14A, Russian Federation Blvd (110), Phnom Penh",
-  "map": "https://maps.app.goo.gl/UkCtYkzh7kDvC3id6",
-  "hours": "Mon – Sat · 8:00 – 17:00",
   "phones": [
    {
     "label": "Sales",
-    "number": "+855 17 303 337"
-   },
-   {
-    "label": "Sales",
-    "number": "+855 12 859 788"
+    "number": "+855 17 670 789"
    }
   ],
   "telegrams": [
    {
     "label": "Sales",
-    "username": "Gtimecambodia"
+    "username": "ID_lifestyle_Nike"
    }
   ],
-  "phone": "+855 17 303 337",
-  "telegram": "Gtimecambodia",
+  "phone": "+855 17 670 789",
+  "telegram": "ID_lifestyle_Nike",
   "tiktok": "",
   "facebooks": [
    {
@@ -69,7 +62,8 @@
     "title": "How to order",
     "text": "Pick your items and size, tap Place Order, and our team will message you on Telegram to confirm."
    }
-  ]
+  ],
+  "email": "iddistribution17@gmail.com"
  },
  "banners": [
   {
