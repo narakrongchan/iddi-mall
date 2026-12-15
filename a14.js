@@ -1,7 +1,7 @@
 // Header in a clean two-row layout: a grey utility row (running messages, Help,
 // About Us, Log In, language) and a white main row (shop name, menu, search,
 // saved items, cart). Also adds product search and a saved-items (heart) list.
-let hbarDone = false, query = "", savedMode = false;
+let hbarDone = false, query = "", savedMode = false, menuView = null;
 const SAVED_KEY = "shop-saved";
 let saved = []; try { saved = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]").filter(x => typeof x === "string"); } catch {}
 const isSaved = id => saved.includes(id);
@@ -12,7 +12,7 @@ updateBadges();
 }
 const scrollTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 function toCatalog(){ if (view !== "catalog"){ view = "catalog"; refresh(); } }
-function resetFilters(){ query = ""; savedMode = false; const q = $("hSearch"); if (q) q.value = ""; cat = "All"; sub = "All"; brand = "All"; gender = "All"; const s = $("brandSel"); if (s) s.value = "All"; }
+function resetFilters(){ query = ""; savedMode = false; menuView = null; const q = $("hSearch"); if (q) q.value = ""; cat = "All"; sub = "All"; brand = "All"; gender = "All"; const s = $("brandSel"); if (s) s.value = "All"; }
 function goHome(){ toCatalog(); resetFilters(); renderChips(); renderGrid(); scrollTop(); }
 function showList(setup){ toCatalog(); resetFilters(); setup(); renderChips(); showAll = true; renderGrid(); scrollTop(); markNav(); }
 
@@ -40,14 +40,22 @@ const ls = $("langBtn"); if (ls) ur.appendChild(ls);
 util.appendChild(ur);
 head.insertBefore(util, head.firstChild);
 
-// Menu: genders, a few sports, Sale (only those the shop has).
+// Menu bar: New Arrival, Men, Women, Sale. Each opens a drop-down panel with
+// "shop by type" and "shop by sport" columns (wide screens: on hover).
 const nav = el("nav", "hnav"); nav.setAttribute("aria-label", "Shop menu");
-const cats = (shop.categories || []).map(catName);
-const items = [];
-for (const g of ["Men", "Women", "Kids"]) if (shop.products.some(p => p.gender === g)) items.push([g, () => showList(() => { gender = g; }), "g:" + g]);
-for (const c of ["Jordan", "Running", "Sportswear", "Training"]) if (cats.includes(c)) items.push([c, () => showList(() => { cat = c; }), "c:" + c]);
-items.push(["Sale", () => showList(() => { cat = SALE; }), "c:" + SALE]);
-for (const [label, fn, key] of items){ const a = el("button", "hlink", label); a.type = "button"; a.dataset.key = key; a.onclick = fn; nav.appendChild(a); }
+const mega = el("div", "mega"); mega.id = "mega"; mega.hidden = true;
+for (const m of menuData()){
+const a = el("button", "hlink", m.label); a.type = "button"; a.dataset.key = m.key;
+if (!m.cols){ a.onclick = () => { closeMega(); openMenuView(m.all); }; nav.appendChild(a); continue; }
+a.setAttribute("aria-expanded", "false"); a.setAttribute("aria-haspopup", "true");
+a.onclick = () => { if (megaFor === m.key && !mega.hidden) closeMega(); else openMega(m, a); };
+a.onmouseenter = () => { if (matchMedia("(hover:hover) and (min-width:901px)").matches) openMega(m, a); };
+nav.appendChild(a);
+}
+head.appendChild(mega);
+head.addEventListener("mouseleave", () => { if (matchMedia("(hover:hover) and (min-width:901px)").matches) closeMega(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeMega(); });
+document.addEventListener("click", e => { if (!mega.hidden && !e.target.closest("#mega, .hlink")) closeMega(); });
 
 // Search, saved, cart
 const right = el("div", "hright");
@@ -73,7 +81,7 @@ updateBadges();
 }
 
 function markNav(){
-const key = savedMode || query ? "" : gender !== "All" && cat === "All" ? "g:" + gender : cat !== "All" && gender === "All" ? "c:" + cat : "";
+const key = menuView && !savedMode && !query ? menuView.top : "";
 document.querySelectorAll(".hlink").forEach(a => a.classList.toggle("on", a.dataset.key === key));
 }
 
@@ -86,6 +94,8 @@ if (h){ h.querySelector(".hcount").textContent = saved.length ? String(saved.len
 // Search results / saved items take over the product area.
 const baseGrid14 = renderGrid;
 renderGrid = function(){
+if (menuView && (cat !== "All" || sub !== "All" || brand !== "All" || gender !== "All")){ menuView = null; markNav(); }
+if (menuView && !query && !savedMode) return renderMenuView();
 if (!query && !savedMode){ baseGrid14(); return; }
 const grid = $("grid"); grid.textContent = ""; grid.classList.remove("home");
 const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -158,4 +168,69 @@ body.appendChild(r);
 sh.appendChild(body); m.appendChild(sh);
 m.onclick = e => { if (e.target === m) m.remove(); };
 document.body.appendChild(m); x.focus();
+}
+
+// ---------- Menu data and drop-down panel ----------
+const TYPES = [["Shoes", "Footwear"], ["Clothing", "Apparel"], ["Accessories & Equipment", "Equipment"]];
+const forGender = g => p => p.gender === g || (p.gender === "Unisex" && g !== "Kids");
+const isNewP = p => { const marked = shop.products.some(x => x.isNew); return marked ? !!p.isNew : shop.products.slice(-8).includes(p); };
+function menuData(){
+const cats = (shop.categories || []).map(catName);
+const sports = list => list.filter(c => cats.includes(c));
+const typeLinks = (top, prefix, base) => TYPES.map(([label, subName]) => ({ label, top, title: (prefix ? prefix + " " : "") + label, test: p => base(p) && p.subcategory === subName }));
+const sportLinks = (top, prefix, base, list) => sports(list).map(c => ({ label: c, top, title: prefix + " · " + c, test: p => base(p) && p.category === c }));
+const out = [];
+const nw = { label: "New Arrival", key: "new", all: { top: "new", title: "New Arrivals", test: isNewP } };
+nw.cols = [{ title: "New Arrivals", links: [{ label: "All New Arrivals", ...nw.all }, ...typeLinks("new", "New", isNewP)] }];
+out.push(nw);
+const gm = (g, title, list) => {
+const base = forGender(g), m = { label: g, key: g.toLowerCase(), all: { top: g.toLowerCase(), title, test: base } };
+m.cols = [{ title: "Shop by type", links: [{ label: "All " + g, ...m.all }, ...typeLinks(m.key, title, base)] },
+{ title: "Shop by sport", links: sportLinks(m.key, title, base, list) }];
+return m;
+};
+out.push(gm("Men", "Men's", ["Football/Soccer", "Golf", "Jordan", "Men's Training", "Training", "Running", "Sportswear"]));
+out.push(gm("Women", "Women's", ["Golf", "Jordan", "Women's Training", "Training", "Running", "Sportswear"]));
+out.push({ label: "Sale", key: "sale", all: { top: "sale", title: "Sale", test: onSale } });
+return out;
+}
+let megaFor = "";
+function openMega(m, btn){
+const mega = $("mega"); if (!mega) return;
+megaFor = m.key; mega.textContent = "";
+const inner = el("div", "megain");
+for (const c of m.cols){
+const col = el("div", "megacol");
+col.appendChild(el("div", "megatitle", c.title));
+for (const l of c.links){
+const n = shop.products.filter(l.test).length;
+const b = el("button", "megalink", l.label); b.type = "button";
+if (!n) b.classList.add("empty");
+b.onclick = () => { closeMega(); openMenuView(l); };
+col.appendChild(b);
+}
+inner.appendChild(col);
+}
+mega.appendChild(inner);
+mega.hidden = false;
+document.querySelectorAll(".hlink[aria-expanded]").forEach(x => x.setAttribute("aria-expanded", String(x === btn)));
+$("top").classList.add("megaopen");
+}
+function closeMega(){
+const mega = $("mega"); if (!mega || mega.hidden) return;
+mega.hidden = true; megaFor = "";
+document.querySelectorAll(".hlink[aria-expanded]").forEach(x => x.setAttribute("aria-expanded", "false"));
+$("top").classList.remove("megaopen");
+}
+function openMenuView(v){ toCatalog(); resetFilters(); menuView = v; renderChips(); renderGrid(); scrollTop(); markNav(); }
+function renderMenuView(){
+const grid = $("grid"); grid.textContent = ""; grid.classList.remove("home");
+const list = shop.products.filter(p => menuView.test(p));
+const head = el("div", "rhead");
+head.appendChild(el("h2", "rtitle", menuView.title));
+head.appendChild(el("span", "rcount", list.length + (list.length === 1 ? " item" : " items")));
+const clr = el("button", "seeall", "Clear"); clr.type = "button"; clr.onclick = goHome; head.appendChild(clr);
+grid.appendChild(head);
+if (!list.length) grid.appendChild(el("div", "empty", "No products here yet."));
+list.forEach(p => grid.appendChild(cardFor(p)));
 }
