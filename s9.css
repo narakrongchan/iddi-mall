@@ -533,3 +533,12 @@ html,body{-webkit-font-smoothing:antialiased}
 .storebtn{display:inline-flex;align-items:center;height:40px;margin-top:12px;padding:0 20px;border-radius:999px!important;background:#fff;color:#111!important;font:500 15px/1 var(--sans);text-decoration:none;text-shadow:none}
 .storebtn:hover{background:#e5e5e5}
 @media (min-width:700px){.storerow{grid-auto-columns:calc((100% - 42px)/4)}.storenav{display:flex}.storetitle{font-size:36px}}
+/* Shop Locations: smaller cards */
+.store{aspect-ratio:4/5;border-radius:16px!important}
+.storerow{grid-auto-columns:62%;gap:12px}
+.storetxt{padding:0 16px 16px}
+.storename{font-size:22px;margin-bottom:6px}
+.storeline{font-size:13px}
+.storebtn{height:34px;padding:0 16px;font-size:14px;margin-top:8px}
+.storetitle{font-size:24px}
+@media (min-width:700px){.storerow{grid-auto-columns:calc((100% - 48px)/5)}.storetitle{font-size:28px}}
