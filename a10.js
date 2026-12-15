@@ -98,6 +98,7 @@ const img = el("img"); img.src = b.logo; img.alt = "";
 img.onerror = () => { img.remove(); logo.textContent = b.name.slice(0, 1).toUpperCase(); };
 logo.appendChild(img);
 } else logo.textContent = b.name === "All" ? "★" : b.name.split(/\s+/).filter(w => /^[\p{L}\p{N}]/u.test(w)).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+t.setAttribute("aria-label", b.label); t.title = b.label;
 t.append(logo, el("span", "bname", b.label));
 t.onclick = () => { brand = b.name; const s = $("brandSel"); if (s) s.value = brand; markBrand(); renderGrid(); };
 row.appendChild(t);

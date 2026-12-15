@@ -133,3 +133,8 @@ a.sfline{text-decoration:underline;text-underline-offset:3px}
 .catbar #chips::-webkit-scrollbar{display:none}
 .spic{overflow:hidden}
 .spic img{width:56px;height:56px;object-fit:cover}
+/* Brand tiles: logo only (the name stays for screen readers via aria-label) */
+.btile:has(.haslogo) .bname{display:none}
+.btile:has(.haslogo){justify-content:center}
+.btile .blogo.haslogo{height:52px}
+.btile .blogo.haslogo img{object-fit:contain}
