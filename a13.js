@@ -163,6 +163,63 @@ sec.appendChild(box);
 return sec;
 }
 
+// ---------- New Arrivals: large cards with a heart, tag line and arrows ----------
+const TYPE_LABEL = { Footwear: "Shoes", Apparel: "Clothing", Equipment: "Accessories & Equipment" };
+function subtitleOf(p){
+const g = p.gender === "Men" ? "Men's" : p.gender === "Women" ? "Women's" : p.gender === "Kids" ? "Kids'" : p.gender === "Unisex" ? "Unisex" : "";
+const dup = /^(Men's|Women's)/.test(p.category || "") || (g === "Kids'" && p.category === "Young Athletes");
+return [dup ? "" : g, p.category, TYPE_LABEL[p.subcategory] || p.subcategory].filter(Boolean).join(" ");
+}
+function newArrivals(list){
+const sec = el("section", "nawrap");
+sec.appendChild(el("h2", "natitle", "New Arrivals"));
+const box = el("div", "nabox");
+const row = el("div", "narow");
+for (const p of list){
+const c = el("div", "nacard"); c.setAttribute("role", "button"); c.tabIndex = 0; c.setAttribute("aria-label", "View " + p.name);
+c.onclick = () => openProduct(p.id);
+c.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); openProduct(p.id); } };
+const pic = el("div", "napic");
+const src = photos(p)[0];
+if (src){ const im = el("img"); im.src = src; im.alt = ""; im.loading = "lazy"; im.onerror = () => im.remove(); pic.appendChild(im); } else pic.appendChild(el("span", "naemoji", p.emoji || "•"));
+const h = el("button", "naheart"); h.type = "button";
+const paint = () => { const on = typeof isSaved === "function" && isSaved(p.id); h.classList.toggle("on", on); h.setAttribute("aria-pressed", String(on)); h.setAttribute("aria-label", on ? "Remove from saved items" : "Save this item"); };
+h.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+h.onclick = e => { e.stopPropagation(); if (typeof toggleSaved === "function"){ toggleSaved(p.id); paint(); } };
+paint(); pic.appendChild(h);
+if (p.inStock === false) pic.appendChild(el("span", "nasold", "Sold out"));
+c.appendChild(pic);
+const info = el("div", "nainfo");
+info.appendChild(el("div", "natag", p.tag || (onSale(p) ? "On sale" : "New")));
+info.appendChild(el("div", "naname", p.name));
+const sub = subtitleOf(p); if (sub) info.appendChild(el("div", "nasub", sub));
+info.appendChild(priceTag(p));
+c.appendChild(info);
+row.appendChild(c);
+}
+const arrows = [["‹", -1, "naprev"], ["›", 1, "nanext"]].map(([t, d, cls]) => {
+const a = el("button", "naarrow " + cls, t); a.type = "button"; a.setAttribute("aria-label", d < 0 ? "Previous" : "Next");
+a.onclick = () => row.scrollBy({ left: d * row.clientWidth * 0.95, behavior: "smooth" });
+return a;
+});
+const dots = el("div", "nadots");
+const sync = () => {
+const pages = Math.max(1, Math.ceil((row.scrollWidth - 2) / row.clientWidth));
+const at = Math.min(pages - 1, Math.round(row.scrollLeft / Math.max(1, row.clientWidth)));
+if (dots.childElementCount !== pages){ dots.textContent = ""; for (let i = 0; i < pages; i++) dots.appendChild(el("span", "nadot")); }
+[...dots.children].forEach((d, i) => d.classList.toggle("on", i === at));
+dots.hidden = pages < 2;
+arrows[0].hidden = row.scrollLeft < 4;
+arrows[1].hidden = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4;
+};
+row.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true });
+window.addEventListener("resize", sync);
+box.append(row, ...arrows);
+sec.append(box, dots);
+requestAnimationFrame(sync); setTimeout(sync, 400);
+return sec;
+}
+
 // ---------- Reviews ----------
 function reviewsBlock(){
 const list = (shop.reviews || []).filter(r => r && r.text);
@@ -201,7 +258,7 @@ const deals = grid.querySelector(".shelf.deals");
 let at = deals ? deals.nextSibling : grid.firstChild;
 const put = node => { if (node) grid.insertBefore(node, at); };
 if (best.length) put(shelf("Best Sellers", best.slice(0, 10), best.length, null, "best"));
-if (fresh.length) put(shelf("New Arrivals", fresh.slice(0, 10), fresh.length, null, "newin"));
+if (fresh.length) put(newArrivals(fresh.slice(0, 12)));
 put(saleHero());
 put(promoBlock());
 const rv = reviewsBlock();
