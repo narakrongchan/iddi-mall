@@ -194,7 +194,7 @@
   {
    "id": "bb-ball",
    "name": "Indoor/Outdoor Basketball",
-   "brand": "",
+   "brand": "NIKE",
    "category": "Basketball",
    "subcategory": "Equipment",
    "gender": "Unisex",
@@ -218,7 +218,7 @@
   {
    "id": "fs-ball",
    "name": "Match Soccer Ball",
-   "brand": "",
+   "brand": "NIKE",
    "category": "Football/Soccer",
    "subcategory": "Equipment",
    "gender": "Unisex",
@@ -240,7 +240,7 @@
   {
    "id": "g-polo",
    "name": "Golf Polo Shirt",
-   "brand": "",
+   "brand": "Under Armour",
    "category": "Golf",
    "subcategory": "Apparel",
    "gender": "Men",
@@ -320,7 +320,7 @@
   {
    "id": "ya-football-kit",
    "name": "Kids Football Kit",
-   "brand": "",
+   "brand": "NIKE",
    "category": "Young Athletes",
    "subcategory": "Apparel",
    "gender": "Kids",
@@ -343,7 +343,7 @@
   {
    "id": "m-chino-shorts",
    "name": "Running Shorts",
-   "brand": "",
+   "brand": "On",
    "category": "Running",
    "subcategory": "Apparel",
    "gender": "Men",
@@ -389,7 +389,7 @@
   {
    "id": "w-wide-pants",
    "name": "Wide-Leg Pants",
-   "brand": "",
+   "brand": "Under Armour",
    "category": "Women's Training",
    "subcategory": "Apparel",
    "price": 22,
@@ -412,7 +412,7 @@
   {
    "id": "m-basic-tee",
    "name": "Basic Cotton T-Shirt",
-   "brand": "",
+   "brand": "Under Armour",
    "category": "Men's Training",
    "subcategory": "Apparel",
    "price": 9,
@@ -505,7 +505,7 @@
   {
    "id": "s-white-sneakers",
    "name": "White Sneakers",
-   "brand": "",
+   "brand": "On",
    "category": "Sportswear",
    "subcategory": "Footwear",
    "price": 29,
@@ -546,7 +546,7 @@
   {
    "id": "b-backpack",
    "name": "Everyday Backpack",
-   "brand": "",
+   "brand": "Under Armour",
    "category": "Training",
    "subcategory": "Equipment",
    "price": 21,

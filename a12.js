@@ -73,12 +73,12 @@ renderChips = function(){ showAll = false; baseChips12(); };
 // Brands stay hidden on the home page. After a category is picked, only that category's brands show.
 function syncBrands(){
 const sec = $("brandSec"); if (!sec) return;
-const inCat = shop.products.filter(p => cat === "All" ? false : cat === SALE ? onSale(p) : cat === USED ? isUsed(p) : p.category === cat);
+const inCat = shop.products.filter(p => cat === "All" ? true : cat === SALE ? onSale(p) : cat === USED ? isUsed(p) : p.category === cat);
 const have = new Set(inCat.map(p => p.brand));
 if (brand !== "All" && !have.has(brand)){ brand = "All"; const s = $("brandSel"); if (s) s.value = "All"; }
 let shown = 0;
 sec.querySelectorAll(".btile").forEach(t => { const ok = t.dataset.brand === "All" || have.has(t.dataset.brand); t.hidden = !ok; if (ok && t.dataset.brand !== "All") shown++; });
-sec.hidden = cat === "All" || shown < 2;
+sec.hidden = shown < 1;
 if (typeof markBrand === "function") markBrand();
 // Put the brand row under the category chips, so it reads as "pick a brand inside this category".
 const bar = document.querySelector(".catbar");
