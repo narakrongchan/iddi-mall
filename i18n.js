@@ -21,6 +21,14 @@ const KM = {
   "All Products": "ទំនិញទាំងអស់",
   "Sale": "បញ្ចុះតម្លៃ",
   "About Us": "អំពីយើង",
+  "Help": "ជំនួយ",
+  "Search": "ស្វែងរក",
+  "Search products": "ស្វែងរកទំនិញ",
+  "Saved items": "ទំនិញដែលបានរក្សាទុក",
+  "Clear": "សម្អាត",
+  "No products match your search.": "រកមិនឃើញទំនិញដែលត្រូវនឹងការស្វែងរក។",
+  "Tap ♡ on a product to save it here.": "ចុច ♡ លើទំនិញ ដើម្បីរក្សាទុកនៅទីនេះ។",
+  "Save this item": "រក្សាទុកទំនិញនេះ",
   "Your cart is empty": "កន្ត្រករបស់អ្នកទទេ",
   "New Arrivals": "ទំនិញមកដល់ថ្មី",
   "What our customers say": "មតិរបស់អតិថិជន",
@@ -188,6 +196,7 @@ const RULES = [
   [/^(\d+) in stock$/, m => "មានក្នុងស្តុក " + m[1]],
   [/^★ (.+) member$/, m => "★ សមាជិក " + m[1]],
   [/^Member: (.+)$/, m => "សមាជិក៖ " + m[1]],
+  [/^Results for “(.+)”$/, m => "លទ្ធផលសម្រាប់ “" + m[1] + "”"],
   [/^All (.+)$/, m => "ទាំងអស់ · " + (tr(m[1]) || m[1])]
 ];
 function km(s){
