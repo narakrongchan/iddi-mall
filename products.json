@@ -1,5 +1,5 @@
 {
- "shopName": "ID Lifestyle",
+ "shopName": "ID Mall",
  "currency": "USD",
  "currencySymbol": "$",
  "deliveryFee": null,
@@ -24,7 +24,7 @@
  ],
  "mapCountry": "kh",
  "company": {
-  "name": "ID Lifestyle",
+  "name": "ID Mall",
   "tagline": "Nike, UA and On distributor in Cambodia",
   "logo": "",
   "facebook": "",
@@ -45,7 +45,7 @@
   "tiktok": "",
   "facebooks": [
    {
-    "label": "ID Lifestyle",
+    "label": "ID Mall",
     "url": "https://www.facebook.com/nikecambodiaonrunning/"
    }
   ],
