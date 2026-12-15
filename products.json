@@ -1,5 +1,5 @@
 {
- "shopName": "IDDI Mall",
+ "shopName": "ID Lifestyle",
  "currency": "USD",
  "currencySymbol": "$",
  "deliveryFee": null,
@@ -24,7 +24,7 @@
  ],
  "mapCountry": "kh",
  "company": {
-  "name": "IDDI Mall",
+  "name": "ID Lifestyle",
   "tagline": "Nike, UA and On distributor in Cambodia",
   "logo": "",
   "facebook": "",
@@ -45,7 +45,7 @@
   "tiktok": "",
   "facebooks": [
    {
-    "label": "IDDI Mall",
+    "label": "ID Lifestyle",
     "url": "https://www.facebook.com/nikecambodiaonrunning/"
    }
   ],

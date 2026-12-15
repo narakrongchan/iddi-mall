@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>Invoice · IDDI Mall</title>
+<title>Invoice · ID Lifestyle</title>
 <style>
 :root{--ink:#111;--muted:#555;--line:#9a9a9a}
 *{box-sizing:border-box}
@@ -58,7 +58,7 @@ th.q,td.q{text-align:center;width:36px}
    Shape: { n:"000001", t:"2026-11-20T21:54:00+07:00", name, phone, addr,
             items:[[name, partNumber, price, qty, salePrice?|null, serialOrOrigin?]], disc?:number (extra discount $),
             fee:number|null, pay:"transfer"|"cod", paid:true } */
-const SHOP = { name: "IDDI Mall", desc: "Nike, UA and On distributor in Cambodia", phone: "+855 17 670 789" };
+const SHOP = { name: "ID Lifestyle", desc: "Nike, UA and On distributor in Cambodia", phone: "+855 17 670 789" };
 const app = document.getElementById("app");
 const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const bi = (en, km) => { const s = h("span"); s.append(document.createTextNode(en), h("span", "km", km)); return s; };

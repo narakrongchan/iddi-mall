@@ -232,14 +232,14 @@ function salesDay(now) {
   let end = cutoffOn(ymd(now));
   if (end < now - 60e3) end += 864e5;
   return { from: end - 864e5, to: end, title: `Daily sales — ${shortDay(end - 3600e3)}`,
-    range: `10 PM ${shortDay(end - 864e5)} → 10 PM ${shortDay(end)}`, file: `IDDI Mall sales ${ymd(end - 3600e3)}` };
+    range: `10 PM ${shortDay(end - 864e5)} → 10 PM ${shortDay(end)}`, file: `ID Lifestyle sales ${ymd(end - 3600e3)}` };
 }
 function monthRange(y, m) {
   const from = Date.parse(`${y}-${String(m).padStart(2, "0")}-01T00:00:00Z`) - TZ_OFFSET_MS;
   const next = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
   const to = Date.parse(`${next}-01T00:00:00Z`) - TZ_OFFSET_MS;
   const name = new Date(from + TZ_OFFSET_MS).toLocaleDateString("en-GB", { timeZone: "UTC", month: "long", year: "numeric" });
-  return { from, to, title: `Monthly sales — ${name}`, range: `1 – ${shortDay(to - 1)}`, file: `IDDI Mall sales ${y}-${String(m).padStart(2, "0")}` };
+  return { from, to, title: `Monthly sales — ${name}`, range: `1 – ${shortDay(to - 1)}`, file: `ID Lifestyle sales ${y}-${String(m).padStart(2, "0")}` };
 }
 // "/report" text after the command → a time range, or null if not understood.
 function reportRange(arg, now) {
