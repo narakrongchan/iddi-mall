@@ -54,7 +54,7 @@ window.addEventListener("resize", placeMember);
 setTimeout(placeMember, 300); setTimeout(placeMember, 1200);
 }
 function placeMember(){
-const b = $("memberBtn"); if (!b) return;
+const b = $("memberBtn"); if (!b || b.closest(".hbar")) return;
 const sw = $("langBtn");
 const right = sw ? sw.getBoundingClientRect().width + 16 : 10;
 b.style.right = right + "px";
