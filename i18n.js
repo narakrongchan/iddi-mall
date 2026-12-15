@@ -40,6 +40,7 @@ const KM = {
   "Fashion for women, men & kids": "ម៉ូដសម្រាប់នារី បុរស និងកុមារ",
   "Clothing": "សម្លៀកបំពាក់",
   "Everyone": "ទាំងអស់គ្នា",
+  "Contact us": "ទំនាក់ទំនងយើង",
   "Unisex": "សម្រាប់ទាំងប្រុសទាំងស្រី",
   "Size": "ទំហំ",
   "Women": "នារី",

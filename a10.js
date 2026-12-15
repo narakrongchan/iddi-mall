@@ -42,7 +42,10 @@ txt.append(el("span", "klabel", label), el("span", "kval", value));
 row.append(icon(ic), txt);
 card.appendChild(row);
 }
-$("catalog").prepend(card);
+// Contact details sit in a footer at the bottom of the shop.
+const foot = el("footer", "sfoot");
+foot.append(el("h3", "sfhead", "Contact us"), card, el("div", "sfcopy", "© " + new Date().getFullYear() + " " + (c.name || shop.shopName || "")));
+$("catalog").appendChild(foot);
 }
 
 const brandName = b => typeof b === "string" ? b : (b && b.name) || "";
