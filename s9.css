@@ -126,4 +126,5 @@ a.sfline{text-decoration:underline;text-underline-offset:3px}
 .slide{aspect-ratio:4/5}
 /* Banner with a photo: text left, photo right */
 .btext.hasphoto{padding-right:calc(45% + 18px)}
-.bphoto{position:absolute;top:0;right:0;width:45%;height:100%;object-fit:cover}
+.bslide .bphoto{position:absolute;top:0;right:0;width:45%;height:100%;object-fit:cover}
+.btext.hasphoto>*:not(.bphoto){position:relative;z-index:1}
