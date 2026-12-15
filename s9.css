@@ -312,3 +312,5 @@ html,body{-webkit-font-smoothing:antialiased}
  .megatitle{font-size:15px;margin-bottom:6px}
  .megalink{padding:9px 0;font-size:15px}
 }
+/* Category and gender chip rows removed: the menu bar does this job now */
+#chips,#genderchips{display:none!important}
