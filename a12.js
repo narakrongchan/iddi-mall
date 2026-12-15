@@ -37,6 +37,7 @@ const c = cardFor(p);
 if (cls === "deals" && onSale(p)){
 const save = el("div", "savetag", "Save " + money(p.price - p.discountPrice) + " · " + Math.round(pctOff(p) * 100) + "% off");
 const info = c.querySelector(".info"); if (info) info.appendChild(save);
+const pic = c.querySelector(".pic"); if (pic){ const b = el("div", "dealbadge"); b.append(el("span", "dbsmall", "SAVE"), el("span", "dbbig", Math.round(pctOff(p) * 100) + "%")); pic.appendChild(b); }
 }
 row.appendChild(c);
 });

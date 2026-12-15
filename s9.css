@@ -486,3 +486,17 @@ html,body{-webkit-font-smoothing:antialiased}
 .shelf.deals .price .was{color:#707070!important;font-size:15px!important;font-weight:400}
 .shelf.deals .savetag{display:block;margin-top:6px!important;color:#d43f21!important;font:500 14px/1.2 var(--sans)!important;background:none!important;padding:0!important}
 .shelf.deals .price{display:flex;align-items:baseline;flex-wrap:wrap}.shelf.deals .price .now{order:-1}
+
+/* Hot Deals v2: bigger cards, loud savings */
+.shelf.deals .shelfrow{grid-auto-columns:86%!important;gap:8px!important}
+@media (min-width:700px){.shelf.deals .shelfrow{grid-auto-columns:calc((100% - 16px)/3)!important}}
+.shelf.deals .pic{aspect-ratio:1/1}
+.shelf.deals .off{display:none!important}
+.dealbadge{position:absolute;top:0;left:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:92px;padding:12px 14px 10px;background:#d43f21;color:#fff;font-family:var(--sans);line-height:1}
+.dbsmall{font:700 13px/1 var(--sans);letter-spacing:.18em}
+.dbbig{font:400 44px/1 var(--display);letter-spacing:.01em;margin-top:4px}
+.shelf.deals .name{font-size:20px!important;font-weight:600!important}
+.shelf.deals .price{font-size:24px!important}
+.shelf.deals .price .now{color:#d43f21!important;font-weight:700!important;font-size:28px}
+.shelf.deals .price .was{font-size:17px!important}
+.shelf.deals .savetag{display:inline-block!important;margin-top:10px!important;padding:8px 12px!important;background:#111!important;color:#fff!important;font:700 15px/1.2 var(--sans)!important;letter-spacing:.02em}
