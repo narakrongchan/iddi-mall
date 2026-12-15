@@ -50,7 +50,21 @@
   "phone": "+855 17 303 337",
   "telegram": "Gtimecambodia",
   "tiktok": "",
-  "facebooks": []
+  "facebooks": [],
+  "policies": [
+   {
+    "title": "Delivery",
+    "text": "Delivery fee depends on your location. We'll confirm it after checking your address or map pin."
+   },
+   {
+    "title": "Payment",
+    "text": "Pay cash on delivery or by bank transfer. We confirm every order with you on Telegram before it ships."
+   },
+   {
+    "title": "How to order",
+    "text": "Pick your items and size, tap Place Order, and our team will message you on Telegram to confirm."
+   }
+  ]
  },
  "banners": [
   {

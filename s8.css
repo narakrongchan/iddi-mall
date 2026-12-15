@@ -98,8 +98,18 @@ a.kitem:active{background:#1e1a2c}
 .btext strong{font-size:clamp(22px,6vw,46px)}
 .fmain.red{background:linear-gradient(135deg,#ff4d8d,#9b4dff)!important;box-shadow:0 8px 28px rgba(255,77,141,.35)}
 .savetag{background:rgba(255,77,141,.15)!important;color:#ff7aa8!important}
-/* Footer with contact details */
-.sfoot{margin:28px -12px -110px;padding:26px 14px 130px;border-top:1px solid var(--line);background:linear-gradient(180deg,rgba(124,58,237,.10),transparent 220px),#08070d}
-.sfhead{margin:0 2px 12px;font-size:18px;font-weight:700;color:var(--fg)}
-.sfoot .kcard{margin:0}
-.sfcopy{margin-top:16px;text-align:center;font-size:12.5px;color:var(--muted)}
+/* Footer: links, contact lines, social icons, big shop name, copyright */
+.sfoot{margin:32px -12px -110px;padding:30px 18px 130px;border-top:1px solid var(--line);background:radial-gradient(700px 300px at 0% 100%,rgba(124,58,237,.22),transparent 70%),#08070d;color:var(--fg)}
+.sfcols{display:grid;grid-template-columns:1fr;gap:22px}
+@media (min-width:700px){.sfcols{grid-template-columns:1fr 1fr auto;align-items:start}}
+.sfcol{display:flex;flex-direction:column;gap:8px}
+.sfpol summary{cursor:pointer;list-style:none;font-size:15px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.35)}
+.sfpol summary::-webkit-details-marker{display:none}
+.sfpol p{margin:6px 0 4px;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.sfline{font-size:15px;color:var(--fg);text-decoration:none;line-height:1.45}
+a.sfline{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.35)}
+.sfsocial{display:flex;gap:10px}
+.sfsoc{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;color:#0b0a12;text-decoration:none}
+.sfsoc .kicon{width:auto;height:auto;background:none!important;color:#0b0a12;box-shadow:none}
+.sfmark{margin-top:56px;font-family:Poppins,system-ui,sans-serif;font-weight:800;font-size:clamp(56px,19vw,150px);line-height:.9;letter-spacing:-.04em;background:linear-gradient(135deg,#fff 0%,#c9a7ff 55%,#7c3aed 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sfcopy{margin-top:14px;font-size:12.5px;color:var(--muted)}

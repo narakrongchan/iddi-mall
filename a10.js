@@ -14,6 +14,39 @@ s.innerHTML = '<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColo
 return s;
 }
 
+// Footer: shop info links, contact lines, social icons, big shop name and copyright.
+function renderFooter(c){
+const foot = el("footer", "sfoot");
+const cols = el("div", "sfcols");
+const info = el("div", "sfcol");
+const pol = (Array.isArray(c.policies) ? c.policies : []).filter(p => p && p.title && p.text);
+for (const p of pol){
+const d = el("details", "sfpol"); d.append(el("summary", "", p.title), el("p", "", p.text)); info.appendChild(d);
+}
+if (pol.length) cols.appendChild(info);
+const con = el("div", "sfcol");
+const line = (text, href) => {
+const a = el(href ? "a" : "div", "sfline", text);
+if (href){ a.href = href; if (!href.startsWith("tel:")) a.onclick = e => { e.preventDefault(); openUrl(href); }; }
+con.appendChild(a);
+};
+for (const p of phonesOf(c)) line(p.number, telHref(p.number));
+for (const t of tgsOf(c)) line("@" + tgUser(t), "https://t.me/" + tgUser(t));
+if (c.address) line(c.address, c.map || "");
+if (c.hours) line(c.hours);
+cols.appendChild(con);
+const soc = el("div", "sfsocial");
+const add = (ic, href, label) => { const a = el("a", "sfsoc"); a.href = href; a.setAttribute("aria-label", label); a.appendChild(icon(ic)); if (!href.startsWith("tel:")) a.onclick = e => { e.preventDefault(); openUrl(href); }; soc.appendChild(a); };
+const tg0 = tgsOf(c)[0]; if (tg0) add("tg", "https://t.me/" + tgUser(tg0), "Telegram");
+for (const fb of fbsOf(c)) add("fb", fb.url, "Facebook");
+const tt = (c.tiktok || "").trim(); if (tt) add("tiktok", /^https?:/.test(tt) ? tt : "https://www.tiktok.com/@" + tt.replace(/^@/, ""), "TikTok");
+const ph0 = phonesOf(c)[0]; if (ph0) add("phone", telHref(ph0.number), "Call us");
+cols.appendChild(soc);
+const name = c.name || shop.shopName || "";
+foot.append(cols, el("div", "sfmark", name), el("div", "sfcopy", "© " + new Date().getFullYear() + " by " + name + ". All rights reserved."));
+$("catalog").appendChild(foot);
+}
+
 function renderContactCard(){
 document.querySelectorAll(".cinfo, #companyInfo").forEach(n => n.remove());
 const c = shop.company; if (!c) return;
@@ -42,10 +75,7 @@ txt.append(el("span", "klabel", label), el("span", "kval", value));
 row.append(icon(ic), txt);
 card.appendChild(row);
 }
-// Contact details sit in a footer at the bottom of the shop.
-const foot = el("footer", "sfoot");
-foot.append(el("h3", "sfhead", "Contact us"), card, el("div", "sfcopy", "© " + new Date().getFullYear() + " " + (c.name || shop.shopName || "")));
-$("catalog").appendChild(foot);
+renderFooter(c);
 }
 
 const brandName = b => typeof b === "string" ? b : (b && b.name) || "";
