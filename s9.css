@@ -970,3 +970,28 @@ html[lang=km] .shelf.deals .shelftitle,html[lang=km] .shelf .shelftitle,html[lan
 @keyframes trshine{60%,100%{transform:translateX(100%)}}
 html[lang=km] .abtitle,html[lang=km] .abh,html[lang=km] .abband h3,html[lang=km] .trusttitle,html[lang=km] .abclose,html[lang=km] .trustclose{line-height:1.5}
 html[lang=km] .abfact strong{line-height:1.6;font-size:20px}html[lang=km] .abfact span{text-transform:none;letter-spacing:0}
+/* ---- Policy page (a21.js openPolicy) ---- */
+.bfpol summary::after{content:" ›";opacity:.6}
+.polsheet .mbody{max-width:760px}
+.poltabs{position:sticky;top:53px;z-index:2;background:#fff;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 18px;border-bottom:1px solid #eee;justify-content:safe center}
+.poltabs::-webkit-scrollbar{display:none}
+.poltab{flex:none;border:1.5px solid #d4d4d4;background:#fff;color:#0a0a0a;border-radius:30px;padding:8px 16px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.poltab:hover{border-color:#0a0a0a}
+.poltab.on{background:#0a0a0a;border-color:#0a0a0a;color:#fff}
+.polhero{display:flex;align-items:center;gap:14px;padding:30px 0 18px;animation:abup .4s ease both}
+.policon{width:52px;height:52px;flex:none;background:#0a0a0a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px}
+.poltitle{font-family:var(--display);font-size:clamp(30px,6vw,52px);text-transform:uppercase;line-height:1.05;margin:0}
+.polcard{background:#f5f5f5;padding:20px 22px;margin:0 0 12px;animation:abup .4s ease both}
+.polh{font-size:17px;font-weight:800;margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid #e2e2e2}
+.pollist{list-style:none;margin:0;padding:0}
+.pollist li{position:relative;padding:9px 0 9px 28px;font-size:15.5px;line-height:1.6;color:#222;border-bottom:1px solid #e9e9e9}
+.pollist li:last-child{border-bottom:0}
+.pollist li::before{content:"✓";position:absolute;left:0;top:9px;width:18px;height:18px;margin-top:3px;border-radius:50%;background:#0a0a0a;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.polsteps{list-style:none;margin:0;padding:0}
+.polsteps li{display:flex;gap:14px;align-items:flex-start;padding:10px 0;font-size:15.5px;line-height:1.6;color:#222;border-bottom:1px solid #e9e9e9}
+.polsteps li:last-child{border-bottom:0}
+.polnum{flex:none;width:28px;height:28px;border-radius:50%;background:#0a0a0a;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:-1px}
+.polhelp{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1.5px solid #0a0a0a;padding:16px 18px;margin-top:18px;font-weight:600;font-size:15px}
+.polcta{background:#0a0a0a;color:#fff;text-decoration:none;padding:11px 20px;border-radius:30px;font-weight:800;font-size:14px}
+html[lang=km] .poltitle{line-height:1.5}
+html[lang=km] .pollist li,html[lang=km] .polsteps li{line-height:1.8}

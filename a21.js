@@ -83,3 +83,54 @@ const t = trustStrip(); if (!t) return;
 const before = grid.querySelector(".stores") || grid.querySelector(".reviews") || grid.querySelector(".browseall");
 if (before) grid.insertBefore(t, before); else grid.appendChild(t);
 };
+
+// Footer Policy links open a clean, readable policy page with tabs.
+const POL_ICON = { "Delivery": "🚚", "Payment": "💳", "Return, Exchange & Refund": "↺", "How to order": "🛍" };
+function openPolicy(title){
+const pol = ((shop.company || {}).policies || []).filter(p => p && p.title && p.text);
+if (!pol.length) return;
+let idx = Math.max(0, pol.findIndex(p => p.title === title));
+const old = $("policyModal"); if (old) old.remove();
+const m = el("div", "modal aboutmodal"); m.id = "policyModal";
+const sh = el("div", "sheet msheet aboutsheet polsheet"); sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true");
+const head = el("div", "mhead"); head.appendChild(el("strong", "", "Policy"));
+const x = el("button", "mclose", "✕"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.onclick = () => m.remove();
+head.appendChild(x); sh.appendChild(head);
+const tabs = el("div", "poltabs");
+const body = el("div", "mbody polbody");
+function show(i){
+idx = i;
+[...tabs.children].forEach((b, j) => b.classList.toggle("on", j === i));
+const on = tabs.children[i]; if (on) tabs.scrollTo({ left: on.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2, behavior: "smooth" });
+const p = pol[i]; body.textContent = "";
+const hero = el("div", "polhero");
+hero.append(el("span", "policon", POL_ICON[p.title] || "ⓘ"), el("h2", "poltitle", p.title));
+body.appendChild(hero);
+let list = null, card = null;
+const newCard = h => { card = el("div", "polcard"); if (h) card.appendChild(el("h3", "polh", h)); body.appendChild(card); list = null; };
+for (const line of String(p.text).split(/\n+/).map(s => s.trim()).filter(Boolean)){
+if (line.startsWith("# ")){ newCard(line.slice(2)); continue; }
+if (!card) newCard("");
+const step = line.match(/^(\d+)[.)]\s*(.*)$/);
+if (!list || (step ? list.tagName !== "OL" : list.tagName !== "UL")){ list = el(step ? "ol" : "ul", step ? "polsteps" : "pollist"); card.appendChild(list); }
+const li = el("li", "");
+if (step){ li.append(el("span", "polnum", step[1]), el("span", "", step[2])); } else li.textContent = line;
+list.appendChild(li);
+}
+const help = el("div", "polhelp");
+help.appendChild(el("span", "", "Questions? Our online team is happy to help."));
+const tg = tgsOf(shop.company || {})[0];
+if (tg){ const a = el("a", "polcta", "Chat on Telegram"); a.href = "https://t.me/" + tgUser(tg); a.target = "_blank"; a.rel = "noopener"; a.onclick = e => { if (window.Telegram && Telegram.WebApp && Telegram.WebApp.openTelegramLink){ e.preventDefault(); Telegram.WebApp.openTelegramLink(a.href); } }; help.appendChild(a); }
+body.appendChild(help);
+sh.scrollTop = 0;
+}
+pol.forEach((p, i) => { const b = el("button", "poltab", p.title); b.type = "button"; b.onclick = () => show(i); tabs.appendChild(b); });
+sh.append(tabs, body); m.appendChild(sh);
+m.onclick = e => { if (e.target === m) m.remove(); };
+document.body.appendChild(m); show(idx); x.focus();
+}
+document.addEventListener("click", e => {
+const s = e.target.closest && e.target.closest(".bfpol summary");
+if (!s) return;
+e.preventDefault(); openPolicy(s.textContent.trim());
+}, true);
