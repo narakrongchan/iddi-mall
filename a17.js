@@ -81,8 +81,8 @@ if (!list.length) g.appendChild(el("div", "empty", "No products here yet."));
 list.forEach(p => {
 const c = cardFor(p);
 const pic = c.querySelector(".pic");
-if (pic && onSale(p)) pic.appendChild(el("span", "salepill", "Sale"));
-else if (pic && p.isNew) pic.appendChild(el("span", "salepill newpill", "New"));
+const rt = onSale(p) ? "Sale" : p.isNew ? "New" : "";
+if (pic && rt){ const rb = el("div", "ribbon cardrib"); { const sp = el("span", "", rt); sp.dataset.t = rt; rb.appendChild(sp); } pic.appendChild(rb); }
 const info = c.querySelector(".info");
 if (info && p.description){ const d = String(p.description).replace(/\s+/g, " ").trim(); info.appendChild(el("div", "carddesc", d.length > 110 ? d.slice(0, 107) + "…" : d)); }
 g.appendChild(c);

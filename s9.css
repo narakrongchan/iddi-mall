@@ -690,3 +690,16 @@ header#top{overflow-x:clip}
 @media (min-width:901px) and (max-width:1200px){.hnav{gap:6px!important}.hlink{padding:10px 13px!important;font-size:13.5px!important;letter-spacing:.03em}.hbar .cname{font-size:22px}.hbar .hheart{margin-right:46px}}
 .hbar h1,.hbar .cname{white-space:nowrap;min-width:max-content}
 .salepill.newpill{background:#d43f21!important;box-shadow:0 2px 8px rgba(212,63,33,.35)!important}
+/* Corner ribbon v2: folded triangle (like the sample) */
+.ribbon{position:absolute;top:-8px;left:-8px;z-index:4;width:150px;height:150px;overflow:visible;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.25))}
+.ribbon::before,.ribbon::after{content:"";position:absolute;z-index:-1;width:0;height:0;border:0}
+.ribbon::before{top:0;right:-10px;border-left:10px solid #7d150c;border-bottom:8px solid transparent}
+.ribbon::after{left:0;bottom:-10px;border-top:10px solid #7d150c;border-right:8px solid transparent}
+.ribbon span{position:absolute;inset:0;width:auto;padding:0;transform:none;box-shadow:none;background:linear-gradient(135deg,#f0473a 0%,#d4221a 48%,transparent 48.5%);border-radius:18px 0 0 0!important;color:transparent;font-size:0}
+.ribbon span::after{content:attr(data-t);position:absolute;left:4px;top:44px;width:110px;transform:rotate(-45deg);color:#fff;font:400 26px/1 var(--sans);letter-spacing:.06em;text-align:center;text-transform:uppercase}
+.ribbon.cardrib{top:0;left:0;width:96px;height:96px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
+.ribbon.cardrib::before,.ribbon.cardrib::after{display:none}
+.ribbon.cardrib span{border-radius:0!important}
+.ribbon.cardrib span::after{left:2px;top:28px;width:72px;font-size:17px}
+.plpgrid .salepill{display:none}
+@media (max-width:899px){.ribbon{top:-6px;left:4px;width:120px;height:120px}.ribbon span::after{top:34px;width:90px;font-size:21px}}
