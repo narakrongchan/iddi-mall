@@ -158,3 +158,55 @@ document.body.appendChild(bar);
 requestAnimationFrame(() => bar.classList.add("show"));
 clearTimeout(addedTimer); addedTimer = setTimeout(close, 7000);
 }
+// Black 4-column footer (Shop / Our Stores / Policy / Customer Service), shown on every page except checkout.
+const baseFooter17 = renderFooter;
+renderFooter = function(c){
+baseFooter17(c);
+document.getElementById("blackfoot")?.remove();
+const f = el("footer", "bfoot"); f.id = "blackfoot";
+const cols = el("div", "bfcols");
+const col = t => { const d = el("div", "bfcol"); d.appendChild(el("h3", "bfh", t)); cols.appendChild(d); return d; };
+const go = href => e => { e.preventDefault(); openUrl(href); };
+// Shop
+const shopC = col("Shop");
+for (const m of menuData()){
+const b = el("button", "bflink" + (m.key === "sale" ? " bfsale" : ""), m.label); b.type = "button";
+b.onclick = () => { openMenuView(m.all); window.scrollTo({ top: 0, behavior: "smooth" }); };
+shopC.appendChild(b);
+}
+// Our stores
+const stores = (shop.stores || []).filter(s => s && s.name);
+if (stores.length){
+const st = col("Our Stores");
+for (const s of stores){
+const box = el("div", "bfstore");
+box.appendChild(el("div", "bfsname", s.name));
+if (s.address){ const a = el("a", "bfline", s.address); a.href = s.map || storeLink(s); a.onclick = go(a.href); box.appendChild(a); }
+if (s.hours) box.appendChild(el("div", "bfline", s.hours));
+if (s.phone){ const d = String(s.phone).replace(/\D/g, ""); const intl = d.startsWith("855") ? d : "855" + d.replace(/^0/, ""); const a = el("a", "bfline", "Tel: " + s.phone); a.href = s.telegram ? "https://t.me/" + String(s.telegram).replace(/^@/, "") : "https://t.me/+" + intl; a.onclick = go(a.href); box.appendChild(a); }
+st.appendChild(box);
+}
+}
+// Policy
+const pol = (Array.isArray(c.policies) ? c.policies : []).filter(p => p && p.title && p.text);
+if (pol.length){
+const pc = col("Policy");
+for (const p of pol){ const d = el("details", "bfpol"); d.append(el("summary", "", p.title), el("p", "", p.text)); pc.appendChild(d); }
+}
+// Customer service
+const cs = col("Customer Service");
+for (const p of phonesOf(c)){ const a = el("a", "bfline", "Tel: " + p.number); a.href = telHref(p.number); cs.appendChild(a); }
+for (const t of tgsOf(c)){ const a = el("a", "bfline", "Telegram: @" + tgUser(t)); a.href = "https://t.me/" + tgUser(t); a.onclick = go(a.href); cs.appendChild(a); }
+if (c.email){ const a = el("a", "bfline", "Email: " + c.email); a.href = "mailto:" + c.email; cs.appendChild(a); }
+const soc = el("div", "bfsoc");
+const add = (ic, href, label) => { const a = el("a", "bfsocl"); a.href = href; a.setAttribute("aria-label", label); a.appendChild(icon(ic)); a.onclick = go(href); soc.appendChild(a); };
+const tg0 = tgsOf(c)[0]; if (tg0) add("tg", "https://t.me/" + tgUser(tg0), "Telegram");
+for (const fb of fbsOf(c)) add("fb", fb.url, "Facebook");
+const ig = (c.instagram || "").trim(); if (ig) add("ig", /^https?:/.test(ig) ? ig : "https://www.instagram.com/" + ig.replace(/^@/, ""), "Instagram");
+const tt = (c.tiktok || "").trim(); if (tt) add("tiktok", /^https?:/.test(tt) ? tt : "https://www.tiktok.com/@" + tt.replace(/^@/, ""), "TikTok");
+cs.appendChild(soc);
+const name = c.name || shop.shopName || "ID Mall";
+cs.appendChild(el("div", "bfcopy", "© " + new Date().getFullYear() + " by " + name + ". All rights reserved."));
+f.appendChild(cols);
+document.querySelector("main").after(f);
+};

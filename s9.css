@@ -745,3 +745,30 @@ header#top{overflow-x:clip}
 @media (prefers-reduced-motion:reduce){.ribbon,.ribbon span::before{animation:none}}
 .addedview{display:inline-flex;align-items:center;justify-content:center;gap:10px}
 .addedview svg{width:22px;height:22px;flex:none}
+/* Black footer */
+.sfoot{display:none!important}
+.bfoot{background:#0a0a0a;color:#fff;border-top:1px solid #333;margin-top:40px;padding:56px max(20px,calc((100% - 1200px)/2)) 40px}
+body:has(#checkout:not([hidden])) .bfoot{display:none}
+.bfcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px}
+.bfh{margin:0 0 18px;font:700 20px/1.2 var(--sans);color:#fff;letter-spacing:.01em}
+.bfcol{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.bflink{border:0;background:none;padding:2px 0;color:#d6d6d6;font:400 14.5px/1.4 var(--sans);cursor:pointer;text-align:left}
+.bflink:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.bflink.bfsale{color:#ff6a4d;font-weight:700}
+.bfstore{margin-bottom:10px}
+.bfsname{font:600 14.5px/1.4 var(--sans);color:#fff;margin-bottom:2px}
+.bfline{display:block;color:#bdbdbd!important;font:400 13.5px/1.5 var(--sans);text-decoration:none}
+a.bfline:hover{color:#fff!important;text-decoration:underline}
+.bfpol{color:#d6d6d6;font:400 14.5px/1.4 var(--sans)}
+.bfpol summary{cursor:pointer;list-style:none;padding:2px 0}
+.bfpol summary::-webkit-details-marker{display:none}
+.bfpol summary:hover{color:#fff;text-decoration:underline}
+.bfpol p{margin:6px 0 8px;color:#9a9a9a;font-size:13px;line-height:1.5;max-width:300px}
+.bfsoc{display:flex;gap:14px;margin:14px 0 6px}
+.bfsocl{color:#fff;display:grid;place-items:center;width:34px;height:34px;border:1px solid #444;border-radius:50%!important}
+.bfsocl:hover{background:#fff;color:#111}
+.bfsocl .kicon{background:none!important;color:inherit!important;width:auto;height:auto}
+.bfcopy{margin-top:14px;color:#8a8a8a;font:400 12.5px/1.5 var(--sans)}
+@media (max-width:900px){.bfcols{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 20px}.bfoot{padding:40px 18px 30px}}
+@media (max-width:480px){.bfcols{grid-template-columns:1fr}}
+body:has(#product:not([hidden])) .bfoot{padding-bottom:120px}
