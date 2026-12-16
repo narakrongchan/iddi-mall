@@ -1040,3 +1040,30 @@ html[lang=km] .habtitle,html[lang=km] .habband h3{line-height:1.45}
 html[lang=km] .habfact strong{line-height:1.6;font-size:21px}
 html[lang=km] .habfact span{text-transform:none;letter-spacing:0}
 .aboutsheet .arow .ak{flex:none;width:130px;white-space:nowrap}.aboutsheet .arow{font-size:15.5px;padding:14px 0}
+.coname{color:#d43f21;font-weight:900}.habintro .coname{color:#ff5a3c}html[lang=km] .abfact,html[lang=km] .habfact{gap:6px}html[lang=km] .abfact strong,html[lang=km] .habfact strong{line-height:1.9;padding-bottom:2px}
+/* About page animations */
+.aboutsheet .rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.aboutsheet .rv.in{opacity:1;transform:none}
+.aboutsheet .abhero.rv{transform:none}
+.aboutsheet .abhero.in .abtitle{animation:abtitle .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes abtitle{from{letter-spacing:.25em;opacity:0;filter:blur(6px)}to{letter-spacing:.01em;opacity:1;filter:none}}
+.aboutsheet .abhero.in .abfact{animation:abpop .5s cubic-bezier(.3,1.5,.5,1) both}
+.aboutsheet .abhero.in .abfact:nth-child(2){animation-delay:.12s}
+.aboutsheet .abhero.in .abfact:nth-child(3){animation-delay:.24s}
+@keyframes abpop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.abfact{transition:background .2s,color .2s}
+.abfact:hover{background:#0a0a0a;color:#fff}.abfact:hover span{color:#ddd}
+.coname{background:linear-gradient(90deg,#d43f21 0 40%,#ff8a70 50%,#d43f21 60% 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:coshine 3.2s linear infinite}
+@keyframes coshine{from{background-position:100% 0}to{background-position:-150% 0}}
+.aboutsheet .abwhy.in .abcard{animation:abup .55s ease both;animation-delay:calc(var(--i)*110ms)}
+.aboutsheet .abcard:hover .abicon{animation:abspin .6s ease}
+@keyframes abspin{to{transform:rotate(360deg)}}
+.aboutsheet .abband.rv{transform:scale(.96)}
+.aboutsheet .abband.in{transform:none}
+.aboutsheet .abband h3{background:linear-gradient(90deg,#fff 0 40%,#ff5a3c 50%,#fff 60% 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:coshine 4s linear infinite}
+.aboutsheet .abclose.in{animation:abpulse 2.4s ease-in-out infinite}
+@keyframes abpulse{50%{transform:scale(1.03)}}
+.aboutsheet .arow{transition:padding-left .2s,background .2s}
+.aboutsheet .arow:hover{padding-left:10px;background:#f5f5f5}
+.abshop{transition:transform .2s}.abshop:hover{transform:scale(1.05)}
+@media (prefers-reduced-motion:reduce){.aboutsheet .rv{opacity:1;transform:none;transition:none}.coname,.aboutsheet .abband h3,.aboutsheet .abclose.in{animation:none}}

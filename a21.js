@@ -1,5 +1,12 @@
 // About Us page (company.aboutPage) and a "Why shop with us" trust strip on the home page.
 function aboutData(){ return (shop && shop.company && shop.company.aboutPage) || null; }
+function coName(text, cls){
+const p = el("p", cls || ""), name = "ID DISTRIBUTION & INVESTMENT Co., Ltd.";
+const i = String(text).indexOf(name);
+if (i < 0){ p.textContent = text; return p; }
+p.append(document.createTextNode(text.slice(0, i)), el("strong", "coname", name), document.createTextNode(text.slice(i + name.length)));
+return p;
+}
 const baseAbout21 = openAbout;
 openAbout = function(help){
 const a = aboutData();
@@ -22,7 +29,7 @@ const f = el("div", "abfact"); f.append(el("strong", "", n), el("span", "", t));
 hero.appendChild(facts);
 body.appendChild(hero);
 const intro = el("div", "abintro");
-for (const p of a.intro || []) intro.appendChild(el("p", "", p));
+for (const p of a.intro || []) intro.appendChild(coName(p));
 body.appendChild(intro);
 if ((a.why || []).length){
 body.appendChild(el("h3", "abh", a.whyTitle || "Why Shop With Us?"));
@@ -54,9 +61,19 @@ if (/^https:/.test(href)) r.onclick = e => { e.preventDefault(); openUrl(href); 
 r.append(el("span", "ak", k), el("span", "av", v)); body.appendChild(r);
 }
 }
-const shopBtn = el("button", "abshop", "Shop Now");
+// scroll-reveal animation inside the About page
+[...body.children].forEach(n => n.classList.add("rv"));
+body.querySelectorAll(".abfact strong").forEach(n => {
+const m = n.textContent.match(/^(\d+)(%?)$/); if (!m) return;
+const end = +m[1], suf = m[2], from = end > 1000 ? end - 30 : 0, t0 = performance.now();
+const tick = t => { const k = Math.min(1, (t - t0) / 1200); n.textContent = Math.round(from + (end - from) * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1) requestAnimationFrame(tick); };
+requestAnimationFrame(tick);
+});
+const ioA = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); ioA.unobserve(e.target); } }), { root: sh, threshold: .12 }) : null;
+setTimeout(() => [...body.querySelectorAll(".rv")].forEach(n => ioA ? ioA.observe(n) : n.classList.add("in")), 0);
+const shopBtn = el("button", "abshop rv", "Shop Now");
 shopBtn.type = "button"; shopBtn.onclick = () => { m.remove(); if (typeof goHome === "function") goHome(); };
-body.appendChild(shopBtn);
+body.appendChild(shopBtn); if (ioA) ioA.observe(shopBtn); else shopBtn.classList.add("in");
 };
 
 function trustStrip(){
@@ -69,7 +86,7 @@ const hin = el("div", "habin");
 hin.appendChild(el("div", "habkick", "ID DISTRIBUTION & INVESTMENT Co., Ltd."));
 hin.appendChild(el("h2", "habtitle", a.title || "About Us"));
 if (a.tagline) hin.appendChild(el("p", "habtag", a.tagline));
-if ((a.intro || [])[0]) hin.appendChild(el("p", "habintro", a.intro[0]));
+if ((a.intro || [])[0]) hin.appendChild(coName(a.intro[0], "habintro"));
 const facts = el("div", "habfacts");
 for (const [n, t] of [["2022", "Established"], ["100%", "Authentic"], ["Official", "Nike & Under Armour distributor"]]){
 const f = el("div", "habfact"); f.append(el("strong", "", n), el("span", "", t)); facts.appendChild(f);
