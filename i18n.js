@@ -85,6 +85,7 @@ const KM = {
   "Our Shop Locations": "ទីតាំងហាងរបស់យើង",
   "Our Shops": "ហាងរបស់យើង",
   "About Us ›": "អំពីយើង ›",
+  "Read Our Story ›": "អានរឿងរបស់យើង ›",
   "Why Shop With Us?": "ហេតុអ្វីទិញជាមួយយើង?",
   "Authentic Products. Trusted Distributor. Proudly Cambodian.": "ផលិតផលពិតប្រាកដ។ អ្នកចែកចាយដែលអាចទុកចិត្តបាន។ មោទនភាពជាកម្ពុជា។",
   "100% Authentic Products": "ផលិតផលពិត ១០០%",

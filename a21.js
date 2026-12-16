@@ -50,26 +50,50 @@ body.appendChild(shopBtn);
 
 function trustStrip(){
 const a = aboutData(); if (!a || !(a.why || []).length) return null;
-const sec = el("section", "trust");
-const head = el("div", "trusthead");
-const ht = el("div", "");
-ht.appendChild(el("h2", "trusttitle", a.whyTitle || "Why Shop With Us?"));
-if (a.tagline) ht.appendChild(el("p", "trustsub", a.tagline));
-head.appendChild(ht);
-const more = el("button", "trustmore", "About Us ›"); more.type = "button"; more.onclick = () => openAbout(false);
-head.appendChild(more);
-sec.appendChild(head);
+const sec = el("section", "trust homeabout");
+// black hero
+const hero = el("div", "habhero");
+hero.appendChild(el("div", "habmark", "ID"));
+const hin = el("div", "habin");
+hin.appendChild(el("div", "habkick", "ID DISTRIBUTION & INVESTMENT Co., Ltd."));
+hin.appendChild(el("h2", "habtitle", a.title || "About Us"));
+if (a.tagline) hin.appendChild(el("p", "habtag", a.tagline));
+if ((a.intro || [])[0]) hin.appendChild(el("p", "habintro", a.intro[0]));
+const facts = el("div", "habfacts");
+for (const [n, t] of [["2022", "Established"], ["100%", "Authentic"], ["Official", "Nike & Under Armour distributor"]]){
+const f = el("div", "habfact"); f.append(el("strong", "", n), el("span", "", t)); facts.appendChild(f);
+}
+hin.appendChild(facts);
+const more = el("button", "habbtn", "Read Our Story ›"); more.type = "button"; more.onclick = () => openAbout(false);
+hin.appendChild(more);
+hero.appendChild(hin);
+sec.appendChild(hero);
+// why cards, alternating black / white
+const why = el("div", "habwhy");
+why.appendChild(el("h2", "trusttitle", a.whyTitle || "Why Shop With Us?"));
 const row = el("div", "trustrow");
 a.why.forEach((w, i) => {
-const c = el("button", "trustcard"); c.type = "button"; c.style.setProperty("--i", i);
+const c = el("button", "trustcard" + (i % 2 ? "" : " dark")); c.type = "button"; c.style.setProperty("--i", i);
 c.onclick = () => openAbout(false);
-c.append(el("span", "trusticon", w.icon || "✓"), el("strong", "", w.title), el("span", "trusttxt", w.text));
+c.append(el("span", "trustno", String(i + 1).padStart(2, "0")), el("span", "trusticon", w.icon || "✓"), el("strong", "", w.title), el("span", "trusttxt", w.text));
 row.appendChild(c);
 });
-sec.appendChild(row);
-if (a.closing) sec.appendChild(el("div", "trustclose", a.closing));
+why.appendChild(row);
+sec.appendChild(why);
+// support local band
+if (a.localTitle){
+const band = el("div", "habband");
+band.appendChild(el("h3", "", a.localTitle));
+if ((a.local || [])[0]) band.appendChild(el("p", "", a.local[0]));
+sec.appendChild(band);
+}
+if (a.closing){
+const cl = el("div", "trustclose"); const tr = el("div", "trusttrack");
+for (let k = 0; k < 4; k++) tr.appendChild(el("span", "", a.closing + "  ✦  "));
+cl.appendChild(tr); sec.appendChild(cl);
+}
 if ("IntersectionObserver" in window){
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ sec.classList.add("in"); io.disconnect(); } }), { threshold: .15 });
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ sec.classList.add("in"); io.disconnect(); } }), { threshold: .1 });
 io.observe(sec);
 } else sec.classList.add("in");
 return sec;
