@@ -490,13 +490,19 @@ function makeApp(env) {
   const getAcct = async (email) => email ? KV.get("acct:" + email, "json") : null;
   const putAcct = (a) => KV.put("acct:" + a.email, JSON.stringify(a));
   const isActive = (a) => !!a && a.status === "active";
-  // Card number for every account, e.g. ID26-000123 (year joined + running number). Used for lucky draws.
+  // Card number for every account: random, e.g. ID 4827 1936, so it doesn't show how many accounts exist.
+  // Old sequential numbers (ID26-000001) are replaced the next time the account is used.
   async function ensureCard(a) {
-    if (a.cardNo) return false;
-    const n = Number(await KV.get("cardNext")) || 1;
-    await KV.put("cardNext", String(n + 1));
-    a.cardNo = `ID${String(new Date(a.joinedAt || Date.now()).getFullYear()).slice(2)}-${String(n).padStart(6, "0")}`;
-    return true;
+    if (a.cardNo && /^ID \d{4} \d{4}$/.test(a.cardNo)) return false;
+    for (let i = 0; i < 20; i++) {
+      const n = String(10000000 + crypto.getRandomValues(new Uint32Array(1))[0] % 90000000);
+      const no = `ID ${n.slice(0, 4)} ${n.slice(4)}`;
+      if (await KV.get("card:" + no)) continue;
+      await KV.put("card:" + no, a.email);
+      a.cardNo = no;
+      return true;
+    }
+    return false;
   }
   const b64 = (u8) => btoa(String.fromCharCode(...u8));
   const randHex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -560,10 +566,11 @@ function makeApp(env) {
     await KV.put("memberNext", String(a.memberNo + 1));
     await putAcct(a);
     const no = String(a.memberNo).padStart(5, "0");
+    if (!a.cardNo) await ensureCard(a);
     if (a.tgId) await say(a.tgId, lang === "km"
-      ? `🎉 <b>សូមអបអរសាទរ!</b> អ្នកឥឡូវជាសមាជិក <b>${esc(shop.shopName)}</b> ហើយ (លេខ #${no})។\n⭐ អ្នកទទួលបានការបញ្ចុះតម្លៃ <b>${r.percent}%</b> លើទំនិញតម្លៃពេញ ក្នុងរាល់ការកម្មង់។\nទំនិញបញ្ចុះតម្លៃ (Sale) មិនទទួលបានការបញ្ចុះតម្លៃបន្ថែមទេ។`
-      : `🎉 <b>Congratulations!</b> You're now an <b>${esc(shop.shopName)}</b> member (#${no}).\n⭐ You get <b>${r.percent}% off full-price items</b> on every order.\nSale items don't get an extra member discount.`).catch(() => {});
-    await notifyStaff((c) => say(c, `⭐ New member #${no}: ${esc([a.firstName, a.lastName].join(" "))} · ${esc(a.phone || "")} · ${esc(a.email)} (order #${orderId}, ${money(shop, amt)})`));
+      ? `🎉 <b>សូមអបអរសាទរ!</b> អ្នកឥឡូវជាសមាជិក <b>${esc(shop.shopName)}</b> ហើយ (កាត ${esc(a.cardNo || "")})។\n⭐ អ្នកទទួលបានការបញ្ចុះតម្លៃ <b>${r.percent}%</b> លើទំនិញតម្លៃពេញ ក្នុងរាល់ការកម្មង់។\nទំនិញបញ្ចុះតម្លៃ (Sale) មិនទទួលបានការបញ្ចុះតម្លៃបន្ថែមទេ។`
+      : `🎉 <b>Congratulations!</b> You're now an <b>${esc(shop.shopName)}</b> member (card ${esc(a.cardNo || "")}).\n⭐ You get <b>${r.percent}% off full-price items</b> on every order.\nSale items don't get an extra member discount.`).catch(() => {});
+    await notifyStaff((c) => say(c, `⭐ New member ${a.cardNo || "#" + no}: ${esc([a.firstName, a.lastName].join(" "))} · ${esc(a.phone || "")} · ${esc(a.email)} (order #${orderId}, ${money(shop, amt)})`));
     return true;
   }
   // Which account an order belongs to: the signed-in session, else the linked Telegram id.

@@ -213,6 +213,8 @@ const KM = {
   "We sincerely appreciate your trust and support. Together, let's build a stronger Cambodian business community.": "យើងសូមថ្លែងអំណរគុណយ៉ាងជ្រាលជ្រៅចំពោះការទុកចិត្ត និងការគាំទ្ររបស់អ្នក។ ចូរយើងរួមគ្នាកសាងសហគមន៍អាជីវកម្មកម្ពុជាឱ្យកាន់តែរឹងមាំ។",
   "Contact Us": "ទំនាក់ទំនងយើង",
   "Telegram Group": "ក្រុម Telegram",
+  "★ Member": "★ សមាជិក",
+  "CARD NO.": "លេខកាត",
   "Phone": "ទូរស័ព្ទ",
   "Get In Touch": "ទាក់ទងមកយើង",
   "Need Help": "ត្រូវការជំនួយ",
