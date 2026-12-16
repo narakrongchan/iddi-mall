@@ -350,7 +350,7 @@ function km(s){
 window.shopT = s => lang === "km" ? (km(s) || s) : s;
 
 const fl = document.createElement("link");
-fl.rel = "stylesheet"; fl.href = "https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600;700&display=swap";
+fl.rel = "stylesheet"; fl.href = "https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Koulen&display=swap";
 document.head.appendChild(fl);
 const css = document.createElement("style");
 css.textContent = ".langsw{position:fixed;top:10px;right:10px;z-index:9;display:flex;padding:3px;gap:2px;border-radius:999px;background:var(--bg,#fff);border:1px solid rgba(0,0,0,.15);box-shadow:0 2px 10px rgba(0,0,0,.15)}" +
@@ -384,7 +384,17 @@ if (lang !== "km"){
 
 // Khmer needs its own font and no letter-spacing, or the vowels fall apart.
 const kcss = document.createElement("style");
-kcss.textContent = "html[lang=km] body,html[lang=km] button,html[lang=km] input,html[lang=km] textarea,html[lang=km] select{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Khmer','Khmer OS',sans-serif}html[lang=km] *{letter-spacing:0!important}";
+kcss.textContent =
+  // Text: Kantumruy Pro (clean, modern Khmer). Latin letters keep Helvetica; Khmer letters fall through to Kantumruy.
+  "html[lang=km]{--sans:'Helvetica Neue',Helvetica,Arial,'Kantumruy Pro','Noto Sans Khmer',sans-serif;--display:'Anton','Koulen','Helvetica Neue',Arial,sans-serif}" +
+  "html[lang=km] body,html[lang=km] button,html[lang=km] input,html[lang=km] textarea,html[lang=km] select{font-family:var(--sans)}" +
+  "html[lang=km] *{letter-spacing:0!important}" +
+  // Big headlines: Koulen, a bold Khmer display face that sits well next to Anton.
+  "html[lang=km] .srowtitle,html[lang=km] .spk,html[lang=km] .spromoname,html[lang=km] .sitemname{font-family:var(--display)!important}" +
+  "html[lang=km] .shelftitle,html[lang=km] .natitle,html[lang=km] .postertitle,html[lang=km] .storetitle,html[lang=km] .revtitle,html[lang=km] .srowtitle,html[lang=km] .spromoname,html[lang=km] .plpfeath,html[lang=km] .promotitle,html[lang=km] .btext strong,html[lang=km] .plptitle{line-height:1.3!important;font-weight:400!important}" +
+  // Khmer stacks vowels above and below, so give text more room.
+  "html[lang=km] p,html[lang=km] li,html[lang=km] .pdpfoldbody,html[lang=km] .sfhelp,html[lang=km] .sfnote,html[lang=km] .carddesc,html[lang=km] .spromosub{line-height:1.7}" +
+  "html[lang=km] .hlink,html[lang=km] .megalink,html[lang=km] .pdpadd,html[lang=km] .sfgo,html[lang=km] .storetg{font-weight:600}";
 document.head.appendChild(kcss);
 
 function fixNode(n){
