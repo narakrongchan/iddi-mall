@@ -10,7 +10,6 @@ m.classList.add("aboutmodal");
 const sh = m.querySelector(".sheet"); sh.classList.add("aboutsheet");
 const body = sh.querySelector(".mbody");
 // keep the contact rows the base sheet built, drop its short text
-const contacts = [...body.querySelectorAll(".arow")];
 body.textContent = "";
 const hero = el("div", "abhero");
 hero.appendChild(el("div", "abkicker", "ID DISTRIBUTION & INVESTMENT Co., Ltd."));
@@ -42,7 +41,18 @@ for (const p of a.local || []) band.appendChild(el("p", "", p));
 body.appendChild(band);
 }
 if (a.closing) body.appendChild(el("p", "abclose", a.closing));
-if (contacts.length){ body.appendChild(el("h3", "abh", "Contact us")); contacts.forEach(r => body.appendChild(r)); }
+const c = shop.company || {}, tgs = tgsOf(c), rows = [];
+if (tgs[0]) rows.push(["Telegram Group", "@" + tgUser(tgs[0]), "https://t.me/" + tgUser(tgs[0])]);
+if (tgs[1]) rows.push(["Need Help", "@" + tgUser(tgs[1]), "https://t.me/" + tgUser(tgs[1])]);
+if (c.email) rows.push(["Email", c.email, "mailto:" + c.email]);
+if (rows.length){
+body.appendChild(el("h3", "abh", "Contact Us"));
+for (const [k, v, href] of rows){
+const r = el("a", "arow"); r.href = href;
+if (/^https:/.test(href)) r.onclick = e => { e.preventDefault(); openUrl(href); };
+r.append(el("span", "ak", k), el("span", "av", v)); body.appendChild(r);
+}
+}
 const shopBtn = el("button", "abshop", "Shop Now");
 shopBtn.type = "button"; shopBtn.onclick = () => { m.remove(); if (typeof goHome === "function") goHome(); };
 body.appendChild(shopBtn);

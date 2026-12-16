@@ -1039,3 +1039,4 @@ background-image:radial-gradient(#0a0a0a 1px,transparent 1.2px);background-size:
 html[lang=km] .habtitle,html[lang=km] .habband h3{line-height:1.45}
 html[lang=km] .habfact strong{line-height:1.6;font-size:21px}
 html[lang=km] .habfact span{text-transform:none;letter-spacing:0}
+.aboutsheet .arow .ak{flex:none;width:130px;white-space:nowrap}.aboutsheet .arow{font-size:15.5px;padding:14px 0}
