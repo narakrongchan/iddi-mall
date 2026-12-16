@@ -1083,3 +1083,15 @@ html[lang=km] .habfact span{text-transform:none;letter-spacing:0}
 .aboutsheet .abwhy.in .abicon{animation:tickpop .55s cubic-bezier(.3,1.5,.5,1) both,iconfloat 3s ease-in-out infinite;animation-delay:calc(var(--i)*120ms + .25s),calc(var(--i)*250ms + 1.2s)}
 .aboutsheet .abcard:hover .abicon,.trustcard:hover .trusticon{animation:abspin .6s ease}
 @media (prefers-reduced-motion:reduce){.pollist li,.pollist li::before,.polnum,.policon,.trusticon,.abicon{animation:none!important}}
+/* Footer social icons: bigger, real brand colours */
+.bfsoc{gap:16px;margin:18px 0 10px;flex-wrap:wrap}
+.bfsocl{width:54px;height:54px;border:0!important;color:#fff!important;transition:transform .2s ease,box-shadow .2s ease,filter .2s}
+.bfsocl svg{width:28px;height:28px}
+.bfsocl:hover{transform:translateY(-4px) scale(1.06);box-shadow:0 8px 20px rgba(0,0,0,.45);filter:brightness(1.08)}
+.bfsocl.s-tg{background:#26A5E4!important}
+.bfsocl.s-tg svg{transform:translateX(-1px)}
+.bfsocl.s-fb{background:#1877F2!important}
+.bfsocl.s-ig{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)!important}
+.bfsocl.s-tiktok{background:#000!important;box-shadow:inset 0 0 0 1.5px #333}
+.bfsocl.s-tiktok svg{filter:drop-shadow(-1.5px -1px 0 #25F4EE) drop-shadow(1.5px 1px 0 #FE2C55)}
+.bfsocl .kicon{box-shadow:none!important;border:0!important;padding:0!important;filter:none}

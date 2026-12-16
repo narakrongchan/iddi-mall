@@ -192,7 +192,7 @@ for (const p of phonesOf(c)){ const a = el("a", "bfline", "Tel: " + p.number); a
 for (const t of tgsOf(c)){ const a = el("a", "bfline", "Telegram: @" + tgUser(t)); a.href = "https://t.me/" + tgUser(t); a.onclick = go(a.href); cs.appendChild(a); }
 if (c.email){ const a = el("a", "bfline", "Email: " + c.email); a.href = "mailto:" + c.email; cs.appendChild(a); }
 const soc = el("div", "bfsoc");
-const add = (ic, href, label) => { const a = el("a", "bfsocl"); a.href = href; a.setAttribute("aria-label", label); a.appendChild(icon(ic)); a.onclick = go(href); soc.appendChild(a); };
+const add = (ic, href, label) => { const a = el("a", "bfsocl s-" + ic); a.href = href; a.setAttribute("aria-label", label); a.appendChild(icon(ic)); a.onclick = go(href); soc.appendChild(a); };
 const tg0 = tgsOf(c)[0]; if (tg0) add("tg", "https://t.me/" + tgUser(tg0), "Telegram");
 for (const fb of fbsOf(c)) add("fb", fb.url, "Facebook");
 const ig = (c.instagram || "").trim(); if (ig) add("ig", /^https?:/.test(ig) ? ig : "https://www.instagram.com/" + ig.replace(/^@/, ""), "Instagram");
