@@ -895,3 +895,8 @@ body:has(#product:not([hidden])) .bfoot{padding-bottom:120px}
 .sferr{color:#c8102e;margin:0}
 .sfpick{margin-top:8px;height:40px;padding:0 18px;border:1px solid #111;border-radius:999px!important;background:#fff;font:600 14px var(--sans);cursor:pointer}
 .sfpick:hover{background:#111;color:#fff}
+/* Bigger NEW / SALE line under New Arrivals photos */
+.natag{font-size:17px!important;margin-bottom:10px}
+@media (min-width:900px){.natag{font-size:19px!important}}
+html[lang=km] .natag{font-size:21px!important;line-height:1.5}
+@media (min-width:900px){html[lang=km] .natag{font-size:23px!important}}
