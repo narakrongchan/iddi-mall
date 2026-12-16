@@ -29,15 +29,17 @@ card.appendChild(v);
 const txt = el("div", "storetxt");
 if (s.city) txt.appendChild(el("div", "storecity", s.city));
 txt.appendChild(el("div", "storename", s.name));
-if (s.address) txt.appendChild(el("div", "storeline", "📍 " + s.address));
+if (s.address){ const ad = el("a", "storeline storelink", "📍 " + s.address); ad.href = s.map || storeLink(s); ad.target = "_blank"; ad.rel = "noopener"; txt.appendChild(ad); }
 if (s.hours) txt.appendChild(el("div", "storeline", "🕘 " + s.hours));
-if (s.phone) txt.appendChild(el("div", "storeline", "📞 " + s.phone));
-const href = storeLink(s);
-if (href){
-const a = el("a", "storebtn", s.address || s.map ? "Get Directions" : "Ask for Directions");
-a.href = href; a.target = "_blank"; a.rel = "noopener";
-a.onclick = e => { if (window.Telegram && Telegram.WebApp && Telegram.WebApp.openLink && !href.startsWith("https://t.me/")){ e.preventDefault(); Telegram.WebApp.openLink(href); } };
-txt.appendChild(a);
+if (s.phone){
+const digits = String(s.phone).replace(/\D/g, "");
+const intl = digits.startsWith("855") ? digits : "855" + digits.replace(/^0/, "");
+const tg = s.telegram ? "https://t.me/" + String(s.telegram).replace(/^@/, "") : "https://t.me/+" + intl;
+const ph = el("a", "storetg"); ph.href = tg; ph.target = "_blank"; ph.rel = "noopener"; ph.setAttribute("aria-label", "Chat with " + s.name + " on Telegram");
+ph.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>';
+ph.appendChild(el("span", "", s.phone));
+ph.onclick = e => { if (window.Telegram && Telegram.WebApp && Telegram.WebApp.openTelegramLink){ e.preventDefault(); Telegram.WebApp.openTelegramLink(tg); } };
+txt.appendChild(ph);
 }
 card.appendChild(txt);
 row.appendChild(card);

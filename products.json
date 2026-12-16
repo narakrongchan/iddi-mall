@@ -265,7 +265,6 @@
  "stores": [
   {
    "name": "Nike Store AEON 1",
-   "city": "Nike",
    "address": "AEON Mall Phnom Penh, 132 Samdach Sothearos Blvd (3), Phnom Penh",
    "phone": "078 772 725",
    "map": "https://www.google.com/maps/search/?api=1&query=AEON%20Mall%20Phnom%20Penh%2C%20132%20Samdach%20Sothearos%20Blvd%2C%20Phnom%20Penh",
@@ -273,7 +272,6 @@
   },
   {
    "name": "Nike Store AEON 2",
-   "city": "Nike",
    "address": "AEON Mall Sen Sok City, St No. 1003, Phnom Penh",
    "phone": "078 772 723",
    "map": "https://www.google.com/maps/search/?api=1&query=AEON%20Mall%20Sen%20Sok%20City%2C%20Street%201003%2C%20Phnom%20Penh",
@@ -281,7 +279,6 @@
   },
   {
    "name": "Nike Store AEON 3",
-   "city": "Nike",
    "address": "1st Floor, AEON Mall Mean Chey, Phnom Penh 120001",
    "phone": "095 200 512",
    "map": "https://www.google.com/maps/search/?api=1&query=AEON%20Mall%20Mean%20Chey%2C%20Phnom%20Penh",
@@ -289,7 +286,6 @@
   },
   {
    "name": "Under Armour AEON 2",
-   "city": "Under Armour",
    "address": "AEON Mall Sen Sok City, St No. 1003, Phnom Penh",
    "phone": "012 860 288",
    "map": "https://www.google.com/maps/search/?api=1&query=AEON%20Mall%20Sen%20Sok%20City%2C%20Street%201003%2C%20Phnom%20Penh",
@@ -297,7 +293,6 @@
   },
   {
    "name": "Under Armour AEON 3",
-   "city": "Under Armour",
    "address": "G. Floor, AEON Mall Mean Chey, Phnom Penh 120001",
    "phone": "017 860 288",
    "map": "https://www.google.com/maps/search/?api=1&query=AEON%20Mall%20Mean%20Chey%2C%20Phnom%20Penh",

@@ -649,3 +649,8 @@ header#top{overflow-x:clip}
 .reviews .revavg{text-align:left}
 @media (min-width:700px){.shelf.deals .shelftitle,.natitle,.postertitle,.storetitle,.revtitle{font-size:46px!important}}
 .natag,.pdptag{color:#d43f21!important;font-weight:800!important}
+.storelink{display:block;color:#fff!important;text-decoration:none}
+.storelink:hover{text-decoration:underline}
+.storetg{display:inline-flex;align-items:center;gap:8px;margin-top:10px;height:38px;padding:0 16px 0 12px;border-radius:999px!important;background:#229ed9;color:#fff!important;font:600 15px/1 var(--sans);text-decoration:none;text-shadow:none}
+.storetg svg{width:20px;height:20px}
+.storetg:hover{background:#1b8cc2}
