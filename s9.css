@@ -703,3 +703,9 @@ header#top{overflow-x:clip}
 .ribbon.cardrib span::after{left:2px;top:28px;width:72px;font-size:17px}
 .plpgrid .salepill{display:none}
 @media (max-width:899px){.ribbon{top:-6px;left:4px;width:120px;height:120px}.ribbon span::after{top:34px;width:90px;font-size:21px}}
+/* Sale hang tag */
+.saletag{position:absolute;z-index:4;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+.saletag svg{display:block;width:100%;height:auto}
+.saletag.cardtag{top:8px;left:6px;width:104px}
+.saletag.pdptagbig{top:10px;left:8px;width:170px}
+@media (max-width:699px){.saletag.cardtag{width:80px}.saletag.pdptagbig{width:130px}}

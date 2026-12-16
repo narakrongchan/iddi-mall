@@ -81,7 +81,8 @@ if (!list.length) g.appendChild(el("div", "empty", "No products here yet."));
 list.forEach(p => {
 const c = cardFor(p);
 const pic = c.querySelector(".pic");
-const rt = onSale(p) ? "Sale" : p.isNew ? "New" : "";
+const rt = onSale(p) ? "" : p.isNew ? "New" : "";
+if (pic && onSale(p)) pic.appendChild(saleTagEl("cardtag"));
 if (pic && rt){ const rb = el("div", "ribbon cardrib"); { const sp = el("span", "", rt); sp.dataset.t = rt; rb.appendChild(sp); } pic.appendChild(rb); }
 const info = c.querySelector(".info");
 if (info && p.description){ const d = String(p.description).replace(/\s+/g, " ").trim(); info.appendChild(el("div", "carddesc", d.length > 110 ? d.slice(0, 107) + "…" : d)); }
@@ -118,3 +119,10 @@ if (go()) return;
 const t = setInterval(() => { if (go()) clearInterval(t); }, 300);
 setTimeout(() => clearInterval(t), 15000);
 })();
+// Sale hang-tag label (our own drawing): used instead of the corner ribbon for sale items.
+const SALE_TAG_SVG = '<svg viewBox="0 0 150 118" aria-hidden="true">'
++ '<g transform="rotate(8 90 40)"><path d="M48 14h72a6 6 0 0 1 6 6v34a6 6 0 0 1-6 6H48L32 37z" fill="#b3261e" stroke="#111" stroke-width="3" stroke-linejoin="round"/><text x="101" y="47" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="24" fill="#111" text-anchor="middle">%</text></g>'
++ '<path d="M4 22 L30 40" stroke="#111" stroke-width="3" stroke-linecap="round"/>'
++ '<g transform="rotate(22 70 60)"><path d="M40 38h84a6 6 0 0 1 6 6v34a6 6 0 0 1-6 6H40L22 61z" fill="#ec4b3f" stroke="#111" stroke-width="3" stroke-linejoin="round"/><circle cx="36" cy="61" r="5" fill="#fff" stroke="#111" stroke-width="3"/><text x="86" y="71" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="24" letter-spacing="2" fill="#fff" stroke="#111" stroke-width=".6" text-anchor="middle">SALE</text></g>'
++ '</svg>';
+function saleTagEl(cls){ const t = el("div", "saletag" + (cls ? " " + cls : "")); t.innerHTML = SALE_TAG_SVG; t.setAttribute("role", "img"); t.setAttribute("aria-label", "Sale"); return t; }

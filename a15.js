@@ -32,7 +32,8 @@ wrap.appendChild(gal);
 // Buy panel
 const info = el("div", "pdpinfo");
 const tag = p.tag || (p.isNew ? "New" : "") || (onSale(p) ? "Sale" : "");
-if (tag){ const rb = el("div", "ribbon"); { const sp = el("span", "", tag); sp.dataset.t = tag; rb.appendChild(sp); } gal.appendChild(rb); }
+if (tag && /^sale$/i.test(tag) && typeof saleTagEl === "function") gal.appendChild(saleTagEl("pdptagbig"));
+else if (tag){ const rb = el("div", "ribbon"); { const sp = el("span", "", tag); sp.dataset.t = tag; rb.appendChild(sp); } gal.appendChild(rb); }
 if (p.brand) info.appendChild(el("div", "pdpbrand", p.brand));
 info.appendChild(el("h1", "pdpname", p.name));
 const sub = typeof subtitleOf === "function" ? subtitleOf(p) : "";
