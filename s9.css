@@ -1067,3 +1067,4 @@ html[lang=km] .habfact span{text-transform:none;letter-spacing:0}
 .aboutsheet .arow:hover{padding-left:10px;background:#f5f5f5}
 .abshop{transition:transform .2s}.abshop:hover{transform:scale(1.05)}
 @media (prefers-reduced-motion:reduce){.aboutsheet .rv{opacity:1;transform:none;transition:none}.coname,.aboutsheet .abband h3,.aboutsheet .abclose.in{animation:none}}
+.trusttrack .trstar{padding:0 18px}

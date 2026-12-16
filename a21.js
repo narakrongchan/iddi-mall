@@ -117,7 +117,7 @@ sec.appendChild(band);
 }
 if (a.closing){
 const cl = el("div", "trustclose"); const tr = el("div", "trusttrack");
-for (let k = 0; k < 4; k++) tr.appendChild(el("span", "", a.closing + "  ✦  "));
+for (let k = 0; k < 4; k++) tr.append(el("span", "", a.closing), el("span", "trstar", "✦"));
 cl.appendChild(tr); sec.appendChild(cl);
 }
 if ("IntersectionObserver" in window){

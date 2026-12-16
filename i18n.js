@@ -85,8 +85,53 @@ const KM = {
   "Our Shop Locations": "ទីតាំងហាងរបស់យើង",
   "Our Shops": "ហាងរបស់យើង",
   "About Us ›": "អំពីយើង ›",
+  "Questions? Our online team is happy to help.": "មានសំណួរ? ក្រុមការងារអនឡាញរបស់យើងរីករាយជួយអ្នក។",
+  "Chat on Telegram": "ជជែកតាម Telegram",
+  "Phnom Penh: within 1–2 working days.": "ភ្នំពេញ៖ ក្នុងរយៈពេល ១–២ ថ្ងៃធ្វើការ។",
+  "Provinces: within 2–3 working days.": "តាមខេត្ត៖ ក្នុងរយៈពេល ២–៣ ថ្ងៃធ្វើការ។",
+  "Delivery fees may vary depending on the customer's location.": "តម្លៃដឹកជញ្ជូនអាចប្រែប្រួលទៅតាមទីតាំងរបស់អតិថិជន។",
+  "Orders will be processed upon payment and customer confirmation.": "ការបញ្ជាទិញនឹងត្រូវដំណើរការបន្ទាប់ពីការទូទាត់ និងការបញ្ជាក់ពីអតិថិជន។",
+  "Delivery may be delayed during public holidays or promotional periods.": "ការដឹកជញ្ជូនអាចយឺតយ៉ាវក្នុងអំឡុងថ្ងៃបុណ្យ ឬរយៈពេលប្រូម៉ូសិន។",
+  "Payment is accepted via ABA, KHQR or bank transfer.": "យើងទទួលការទូទាត់តាម ABA, KHQR ឬការផ្ទេរប្រាក់តាមធនាគារ។",
+  "Full payment is required before delivery.": "ត្រូវទូទាត់ប្រាក់ពេញលេញមុនពេលដឹកជញ្ជូន។",
+  "Customers must provide proof of payment to confirm their orders.": "អតិថិជនត្រូវផ្ញើភស្តុតាងនៃការទូទាត់ ដើម្បីបញ្ជាក់ការបញ្ជាទិញ។",
+  "All prices are quoted in USD.": "តម្លៃទាំងអស់គិតជាដុល្លារអាមេរិក (USD)។",
+  "Sale & Promotional Items": "ទំនិញបញ្ចុះតម្លៃ និងប្រូម៉ូសិន",
+  "All discounted, promotional and clearance items are considered final sale.": "ទំនិញបញ្ចុះតម្លៃ ប្រូម៉ូសិន និងទំនិញជម្រះស្តុកទាំងអស់ ត្រូវចាត់ទុកថាជាការលក់ចុងក្រោយ។",
+  "No returns, exchanges or refunds are accepted for change of mind or incorrect size selection.": "មិនទទួលការប្រគល់វិញ ការប្តូរ ឬការសងប្រាក់វិញ ដោយសារការប្តូរចិត្ត ឬការជ្រើសរើសទំហំខុសឡើយ។",
+  "Full-Price Items": "ទំនិញតម្លៃពេញ",
+  "Exchanges are permitted within 7 days from the date of receiving the product.": "អាចប្តូរបានក្នុងរយៈពេល ៧ ថ្ងៃ គិតពីថ្ងៃទទួលបានផលិតផល។",
+  "Customers may exchange for the same SKU in a different size, subject to stock availability.": "អតិថិជនអាចប្តូរយក SKU ដដែលក្នុងទំហំផ្សេង អាស្រ័យលើស្តុកដែលមាន។",
+  "If the same SKU is unavailable, customers may exchange for another product of equal or higher value based on the original purchase price.": "ប្រសិនបើ SKU ដដែលអស់ពីស្តុក អតិថិជនអាចប្តូរយកផលិតផលផ្សេងដែលមានតម្លៃស្មើ ឬខ្ពស់ជាង ដោយផ្អែកលើតម្លៃទិញដើម។",
+  "Customers must pay the price difference when exchanging for a higher-priced product.": "អតិថិជនត្រូវបង់ប្រាក់លម្អៀង នៅពេលប្តូរយកផលិតផលដែលមានតម្លៃខ្ពស់ជាង។",
+  "Exchanges for lower-priced products are not permitted.": "មិនអនុញ្ញាតឱ្យប្តូរយកផលិតផលដែលមានតម្លៃទាបជាងឡើយ។",
+  "No cash refunds are provided for standard exchanges.": "មិនមានការសងប្រាក់សុទ្ធវិញសម្រាប់ការប្តូរទំនិញធម្មតាឡើយ។",
+  "Exchange Conditions": "លក្ខខណ្ឌនៃការប្តូរ",
+  "Products must be unused, unworn, unwashed and undamaged.": "ផលិតផលត្រូវតែមិនទាន់ប្រើ មិនទាន់ពាក់ មិនទាន់បោកគក់ និងមិនខូចខាត។",
+  "All original tags, labels and packaging must remain intact.": "ស្លាក ផ្លាក និងកញ្ចប់ដើមទាំងអស់ ត្រូវតែនៅដដែល។",
+  "Original receipt or proof of purchase is required.": "ត្រូវមានវិក្កយបត្រដើម ឬភស្តុតាងនៃការទិញ។",
+  "All delivery fees for standard exchanges shall be borne by the customer.": "ថ្លៃដឹកជញ្ជូនទាំងអស់សម្រាប់ការប្តូរទំនិញធម្មតា ត្រូវជាបន្ទុករបស់អតិថិជន។",
+  "All exchanges are subject to stock availability.": "ការប្តូរទាំងអស់អាស្រ័យលើស្តុកដែលមាន។",
+  "The above restrictions do not affect customers' applicable rights regarding defective or incorrectly delivered products.": "ការរឹតបន្តឹងខាងលើ មិនប៉ះពាល់ដល់សិទ្ធិរបស់អតិថិជនចំពោះផលិតផលដែលខូច ឬដឹកជញ្ជូនខុសឡើយ។",
+  "Select your preferred product, size, colour and quantity.": "ជ្រើសរើសផលិតផល ទំហំ ពណ៌ និងចំនួនដែលអ្នកចង់បាន។",
+  "Contact our online sales team to confirm stock availability.": "ទាក់ទងក្រុមលក់អនឡាញរបស់យើង ដើម្បីបញ្ជាក់ស្តុក។",
+  "Provide your name, contact number and delivery address.": "ផ្តល់ឈ្មោះ លេខទំនាក់ទំនង និងអាសយដ្ឋានដឹកជញ្ជូនរបស់អ្នក។",
+  "Confirm your order details and total payment amount.": "បញ្ជាក់ព័ត៌មានការបញ្ជាទិញ និងចំនួនទឹកប្រាក់សរុបដែលត្រូវបង់។",
+  "Complete payment and submit proof of payment.": "បង់ប្រាក់ និងផ្ញើភស្តុតាងនៃការទូទាត់។",
+  "Our online sales team will send photos of the actual products to you for final confirmation before dispatch.": "ក្រុមលក់អនឡាញរបស់យើងនឹងផ្ញើរូបថតផលិតផលពិតមកអ្នក ដើម្បីបញ្ជាក់ជាចុងក្រោយមុនពេលបញ្ចេញទំនិញ។",
+  "Once you confirm, the products will be packed and dispatched.": "បន្ទាប់ពីអ្នកបញ្ជាក់ ផលិតផលនឹងត្រូវវេចខ្ចប់ និងបញ្ចេញដឹកជញ្ជូន។",
+  "Receive delivery confirmation and tracking information, where available.": "ទទួលការបញ្ជាក់ការដឹកជញ្ជូន និងព័ត៌មានតាមដានកញ្ចប់ (បើមាន)។",
+  "Important Notice": "សេចក្តីជូនដំណឹងសំខាន់",
+  "By placing an order, customers acknowledge and agree to the above terms and conditions.": "តាមរយៈការបញ្ជាទិញ អតិថិជនទទួលស្គាល់ និងយល់ព្រមលើលក្ខខណ្ឌខាងលើ។",
+  "Thank you for shopping with Nike & Under Armour Cambodia.": "សូមអរគុណសម្រាប់ការទិញទំនិញជាមួយ Nike & Under Armour Cambodia។",
+  "is a locally registered Cambodian company established in 2022 and an official distributor of Nike and Under Armour in Cambodia.": "គឺជាក្រុមហ៊ុនកម្ពុជាដែលបានចុះបញ្ជីស្របច្បាប់ បង្កើតឡើងក្នុងឆ្នាំ ២០២២ និងជាអ្នកចែកចាយផ្លូវការរបស់ Nike និង Under Armour នៅកម្ពុជា។",
+  "We are committed to bringing world-class sportswear, footwear and accessories to Cambodian customers. All our products are 100% authentic, officially imported through authorized distribution channels, ensuring quality, authenticity and customer confidence.": "យើងប្តេជ្ញានាំយកសម្លៀកបំពាក់កីឡា ស្បែកជើង និងគ្រឿងប្រដាប់ប្រដាកម្រិតពិភពលោក មកជូនអតិថិជនកម្ពុជា។ ផលិតផលរបស់យើងទាំងអស់ពិតប្រាកដ ១០០% នាំចូលជាផ្លូវការតាមបណ្តាញចែកចាយដែលមានការអនុញ្ញាត ធានាបាននូវគុណភាព ភាពពិតប្រាកដ និងទំនុកចិត្តរបស់អតិថិជន។",
+  "Our mission is to inspire an active and healthy lifestyle by providing genuine international brands, exceptional customer service and a reliable shopping experience, both online and in-store.": "បេសកកម្មរបស់យើងគឺជំរុញរបៀបរស់នៅសកម្ម និងមានសុខភាពល្អ តាមរយៈការផ្តល់ម៉ាកអន្តរជាតិពិតប្រាកដ សេវាអតិថិជនដ៏ល្អឥតខ្ចោះ និងបទពិសោធន៍ទិញទំនិញដែលអាចទុកចិត្តបាន ទាំងតាមអនឡាញ និងនៅហាង។",
+  "When you shop with us, you are not only choosing genuine international brands but also supporting a Cambodian business, creating local employment opportunities and contributing to the growth of our local economy.": "នៅពេលអ្នកទិញទំនិញជាមួយយើង អ្នកមិនត្រឹមតែជ្រើសរើសម៉ាកអន្តរជាតិពិតប្រាកដប៉ុណ្ណោះទេ ប៉ុន្តែថែមទាំងគាំទ្រអាជីវកម្មកម្ពុជា បង្កើតឱកាសការងារក្នុងស្រុក និងចូលរួមចំណែកក្នុងកំណើនសេដ្ឋកិច្ចក្នុងស្រុករបស់យើងផងដែរ។",
+  "We sincerely appreciate your trust and support. Together, let's build a stronger Cambodian business community.": "យើងសូមថ្លែងអំណរគុណយ៉ាងជ្រាលជ្រៅចំពោះការទុកចិត្ត និងការគាំទ្ររបស់អ្នក។ ចូរយើងរួមគ្នាកសាងសហគមន៍អាជីវកម្មកម្ពុជាឱ្យកាន់តែរឹងមាំ។",
   "Contact Us": "ទំនាក់ទំនងយើង",
   "Telegram Group": "ក្រុម Telegram",
+  "Phone": "ទូរស័ព្ទ",
   "Get In Touch": "ទាក់ទងមកយើង",
   "Need Help": "ត្រូវការជំនួយ",
   "Email": "អ៊ីមែល",
@@ -374,6 +419,8 @@ function km(s){
   if (!s) return null;
   const t = s.trim(); if (!t) return null;
   let out = tr(t);
+  if (!out && t.includes("\n")){ let hit = false; out = t.split("\n").map(l => { const k = km(l); if (k != null){ hit = true; return k; } return l; }).join("\n"); if (!hit) out = null; }
+  if (!out){ const n = t.match(/^(#\s+|\d+[.)]\s+)(.+)$/); if (n){ const k = tr(n[2]); if (k) out = n[1] + k; } }
   if (!out) for (const [re, fn] of RULES){ const m = t.match(re); if (m){ out = fn(m); break; } }
   return out ? s.replace(t, out) : null;
 }
@@ -416,7 +463,7 @@ if (lang !== "km"){
 const kcss = document.createElement("style");
 kcss.textContent =
   // Text: Kantumruy Pro (clean, modern Khmer). Latin letters keep Helvetica; Khmer letters fall through to Kantumruy.
-  "html[lang=km]{--sans:'Helvetica Neue',Helvetica,Arial,'Kantumruy Pro','Noto Sans Khmer',sans-serif;--display:'Anton','Koulen','Helvetica Neue',Arial,sans-serif}" +
+  "html[lang=km]{--sans:'Kantumruy Pro','Noto Sans Khmer','Helvetica Neue',Helvetica,Arial,sans-serif;--display:'Koulen','Anton','Helvetica Neue',Arial,sans-serif}" +
   "html[lang=km] body,html[lang=km] button,html[lang=km] input,html[lang=km] textarea,html[lang=km] select{font-family:var(--sans)}" +
   "html[lang=km] *{letter-spacing:0!important}" +
   // Big headlines: Koulen, a bold Khmer display face that sits well next to Anton.
