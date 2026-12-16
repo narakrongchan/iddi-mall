@@ -143,7 +143,9 @@ const o = Object.entries(opts || {}).filter(([, v]) => v).map(([k, v]) => k + " 
 txt.append(h, el("div", "addedname", p.name + (o.length ? " – " + o.join(", ") : "") + (n > 1 ? " × " + n : "")));
 const btns = el("div", "addedbtns");
 const cont = el("button", "addedcont", "Continue Shopping"); cont.type = "button";
-const view = el("button", "addedview", "View Bag"); view.type = "button";
+const view = el("button", "addedview"); view.type = "button";
+view.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+view.appendChild(el("span", "", "View Bag (" + count() + ")"));
 const close = () => { bar.classList.remove("show"); setTimeout(() => bar.remove(), 300); };
 cont.onclick = close;
 view.onclick = () => { close(); goCheckout(); };
