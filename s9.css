@@ -689,3 +689,4 @@ header#top{overflow-x:clip}
 @media (max-width:699px){.salepill{top:10px;left:10px;padding:7px 13px;font-size:13px}.plpgrid .name{font-size:20px!important}.plpgrid .info{padding:12px 12px 0!important}.plpgrid .carddesc{font-size:13.5px}}
 @media (min-width:901px) and (max-width:1200px){.hnav{gap:6px!important}.hlink{padding:10px 13px!important;font-size:13.5px!important;letter-spacing:.03em}.hbar .cname{font-size:22px}.hbar .hheart{margin-right:46px}}
 .hbar h1,.hbar .cname{white-space:nowrap;min-width:max-content}
+.salepill.newpill{background:#d43f21!important;box-shadow:0 2px 8px rgba(212,63,33,.35)!important}
