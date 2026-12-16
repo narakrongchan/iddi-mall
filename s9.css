@@ -912,3 +912,8 @@ html[lang=km] .shelftitle,html[lang=km] .natitle,html[lang=km] .postertitle,html
 html[lang=km] .shelfsub{margin-top:6px}
 html[lang=km] .shelf.deals .shelftitle,html[lang=km] .shelf .shelftitle,html[lang=km] section .natitle,html[lang=km] section .postertitle,html[lang=km] section .storetitle,html[lang=km] section .revtitle,html[lang=km] section .srowtitle{line-height:1.45!important;padding-bottom:4px}
 .storemedia{object-position:center center!important}
+/* Shop cards landscape so the whole store front (logo included) is visible */
+.store{aspect-ratio:4/3!important}
+.storerow{grid-auto-columns:86%!important}
+@media (min-width:700px){.storerow{grid-auto-columns:calc((100% - 24px)/2)!important}}
+@media (min-width:1100px){.storerow{grid-auto-columns:calc((100% - 36px)/3)!important}}
