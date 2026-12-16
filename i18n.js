@@ -87,6 +87,7 @@ const KM = {
   "About Us ›": "អំពីយើង ›",
   "Contact Us": "ទំនាក់ទំនងយើង",
   "Telegram Group": "ក្រុម Telegram",
+  "Get In Touch": "ទាក់ទងមកយើង",
   "Need Help": "ត្រូវការជំនួយ",
   "Email": "អ៊ីមែល",
   "Read Our Story ›": "អានរឿងរបស់យើង ›",

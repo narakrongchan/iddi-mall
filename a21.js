@@ -42,11 +42,12 @@ body.appendChild(band);
 }
 if (a.closing) body.appendChild(el("p", "abclose", a.closing));
 const c = shop.company || {}, tgs = tgsOf(c), rows = [];
+const ph = phonesOf(c)[0]; if (ph) rows.push(["Contact Us", ph.number, telHref(ph.number)]);
 if (tgs[0]) rows.push(["Telegram Group", "@" + tgUser(tgs[0]), "https://t.me/" + tgUser(tgs[0])]);
 if (tgs[1]) rows.push(["Need Help", "@" + tgUser(tgs[1]), "https://t.me/" + tgUser(tgs[1])]);
 if (c.email) rows.push(["Email", c.email, "mailto:" + c.email]);
 if (rows.length){
-body.appendChild(el("h3", "abh", "Contact Us"));
+body.appendChild(el("h3", "abh", "Get In Touch"));
 for (const [k, v, href] of rows){
 const r = el("a", "arow"); r.href = href;
 if (/^https:/.test(href)) r.onclick = e => { e.preventDefault(); openUrl(href); };
