@@ -198,7 +198,7 @@ out.push(gm("Unisex", "Unisex", cats.filter(c => !/^(Men's|Women's) /.test(c))))
 const br = { label: "Brands", key: "brands", all: { top: "brands", title: "All brands", test: p => !!p.brand } };
 const logoOf = b => { const x = (shop.brands || []).find(y => (y.name || y) === b); return x && x.logo || ""; };
 br.cols = brandNames.map(b => { const base = p => p.brand === b, logo = logoOf(b);
-return { title: b, logo, links: [{ label: "All " + b, top: "brands", title: b, logo, test: base }, ...typeLinks("brands", b, base).map(l => ({ ...l, logo }))] }; });
+return { title: b, logo, links: [{ label: "All " + b, top: "brands", title: b, logo, test: base }, ...typeLinks("brands", b, base).map(l => ({ ...l, logo })), { label: "Sale", top: "brands", title: b + " Sale", logo, sale: true, test: p => base(p) && onSale(p) }] }; });
 if (br.cols.length) out.push(br);
 out.push({ label: "Sale", key: "sale", all: { top: "sale", title: "Sale", test: onSale } });
 return out;
@@ -218,7 +218,7 @@ col.appendChild(lb);
 } else col.appendChild(el("div", "megatitle", c.title));
 for (const l of c.links){
 const n = shop.products.filter(l.test).length;
-const b = el("button", "megalink", l.label); b.type = "button";
+const b = el("button", "megalink" + (/^All /.test(l.label) ? " mall" : "") + (l.sale ? " msale" : ""), l.label); b.type = "button";
 if (!n) b.classList.add("empty");
 b.onclick = () => { closeMega(); openMenuView(l); };
 col.appendChild(b);

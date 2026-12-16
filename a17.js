@@ -67,7 +67,7 @@ if (!links.length) continue;
 const sec = el("div", "plpsec");
 sec.appendChild(el("div", "plpsech", c.title));
 for (const l of links){
-const b = el("button", "plplink" + (l.title === v.title ? " on" : ""), l.label); b.type = "button";
+const b = el("button", "plplink" + (l.title === v.title ? " on" : "") + (/^All /.test(l.label) ? " mall" : "") + (l.sale ? " msale" : ""), l.label); b.type = "button";
 b.onclick = () => openMenuView(l);
 sec.appendChild(b);
 }

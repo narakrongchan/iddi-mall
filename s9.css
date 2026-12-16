@@ -666,3 +666,6 @@ header#top{overflow-x:clip}
  .plplink:hover::before,.plplink.on::before{opacity:1}
 }
 .plplink:hover{border-color:#d43f21}
+.megalink.mall,.plplink.mall{font-weight:700!important;color:#111!important}
+.megalink.msale,.plplink.msale{font-weight:700!important;color:#d43f21!important}
+.megalink.msale.empty{color:#e8a597!important}
