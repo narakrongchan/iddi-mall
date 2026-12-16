@@ -25,7 +25,7 @@ if (s.video){
 const v = el("video", "storemedia"); v.src = s.video; v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
 v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); if (s.photo) v.poster = s.photo;
 card.appendChild(v);
-} else if (s.photo){ const im = el("img", "storemedia"); im.src = s.photo; im.alt = ""; im.loading = "lazy"; im.onerror = () => im.remove(); card.appendChild(im); }
+} else if (s.photo){ const im = el("img", "storemedia"); im.src = s.photo; if (s.photoPos) im.style.objectPosition = s.photoPos; im.alt = ""; im.loading = "lazy"; im.onerror = () => im.remove(); card.appendChild(im); }
 const txt = el("div", "storetxt");
 if (s.city) txt.appendChild(el("div", "storecity", s.city));
 txt.appendChild(el("div", "storename", s.name));
