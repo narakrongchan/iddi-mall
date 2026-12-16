@@ -32,13 +32,13 @@ wrap.appendChild(gal);
 // Buy panel
 const info = el("div", "pdpinfo");
 const tag = p.tag || (p.isNew ? "New" : "") || (onSale(p) ? "Sale" : "");
-if (tag) info.appendChild(el("div", "pdptag", tag));
+if (tag){ const rb = el("div", "ribbon"); rb.appendChild(el("span", "", tag)); gal.appendChild(rb); }
 if (p.brand) info.appendChild(el("div", "pdpbrand", p.brand));
 info.appendChild(el("h1", "pdpname", p.name));
 const sub = typeof subtitleOf === "function" ? subtitleOf(p) : "";
 if (sub) info.appendChild(el("div", "pdpsub", sub));
 const code = skuFor(p, chosen);
-if (code) info.appendChild(el("div", "pdpcode", "Product code: " + code));
+if (code) info.appendChild(el("div", "pdpcode", "SKU: " + code));
 else if (p.variants && p.variants.length > 1) info.appendChild(el("div", "pdpcode", "Choose an option to see the product code"));
 const pr = priceTag(p); pr.classList.add("pdpprice");
 if (onSale(p)) pr.appendChild(el("span", "pdpoff", Math.round((1 - p.discountPrice / p.price) * 100) + "% off"));
@@ -127,7 +127,7 @@ folds.appendChild(fold("Size & Fit", fit));
 // Specs & Care
 const sc = el("div", "");
 const specs = el("dl", "pdpspecs");
-for (const [k, v] of [["Brand", p.brand], ["Sport", p.category], ["Type", (typeof TYPE_LABEL === "object" && TYPE_LABEL[p.subcategory]) || p.subcategory], ["For", p.gender], ["Product code", skuFor(p, chosen)]]){
+for (const [k, v] of [["Brand", p.brand], ["Sport", p.category], ["Type", (typeof TYPE_LABEL === "object" && TYPE_LABEL[p.subcategory]) || p.subcategory], ["For", p.gender], ["SKU", skuFor(p, chosen)]]){
 if (!v) continue; specs.append(el("dt", "", k), el("dd", "", v));
 }
 sc.appendChild(specs);

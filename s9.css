@@ -669,3 +669,10 @@ header#top{overflow-x:clip}
 .megalink.mall,.plplink.mall{font-weight:700!important;color:#111!important}
 .megalink.msale,.plplink.msale{font-weight:700!important;color:#d43f21!important}
 .megalink.msale.empty{color:#e8a597!important}
+/* Corner ribbon on the product photo (NEW / SALE) */
+.ribbon{position:absolute;top:-6px;left:-6px;z-index:4;width:130px;height:130px;overflow:hidden;pointer-events:none}
+.ribbon::before,.ribbon::after{content:"";position:absolute;z-index:-1;border:6px solid #8e1b0d;border-top-color:transparent;border-left-color:transparent}
+.ribbon::before{top:0;right:0}
+.ribbon::after{bottom:0;left:0}
+.ribbon span{position:absolute;display:block;width:200px;top:34px;left:-48px;padding:9px 0;transform:rotate(-45deg);background:linear-gradient(180deg,#ef4a32,#c8261a);box-shadow:0 4px 10px rgba(0,0,0,.25);color:#fff;font:700 17px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;text-align:center}
+@media (max-width:899px){.ribbon{top:-4px;left:6px}}
