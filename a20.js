@@ -24,7 +24,7 @@ function sfRecommend(p, v){
 const avail = (p.options || {}).Size || [];
 const g = v.gender || sfGender(p);
 if (sfKind(p) === "shoe"){
-const cm = parseFloat(v.foot); if (!(cm > 15 && cm < 35)) return { err: "Enter your foot length in cm (for example 26.5)." };
+let cm = parseFloat(String(v.foot).replace(",", ".")); if (cm > 150 && cm < 350) cm /= 10; // typed in mm if (!(cm > 15 && cm < 35)) return { err: "Enter your foot length in cm (for example 26.5)." };
 const chart = SF_SHOE[g] || SF_SHOE.Men;
 let idx = chart.findIndex(([len]) => len >= cm - 0.2); if (idx < 0) idx = chart.length - 1;
 let note = "";
@@ -32,7 +32,8 @@ if (/half size up/i.test(p.sizeFit || "") && idx < chart.length - 1){ idx++; not
 const size = sfNearest(chart[idx][1], avail);
 return { size, note: (note + (size !== chart[idx][1] ? " Closest size in stock." : "")).trim() };
 }
-const h = parseFloat(v.height), w = parseFloat(v.weight);
+let h = parseFloat(String(v.height).replace(",", ".")), w = parseFloat(String(v.weight).replace(",", "."));
+if (h > 1 && h < 2.5) h *= 100; // typed in metres, e.g. 1.75
 if (!(h > 100 && h < 230) || !(w > 25 && w < 200)) return { err: "Enter your height (cm) and weight (kg)." };
 const lim = SF_WEAR[g] || SF_WEAR.Men;
 let i = lim.findIndex(x => w <= x); if (i < 0) i = lim.length;
@@ -59,7 +60,7 @@ const lab = opt.querySelector(".pdpoptlabel"); lab.after(link);
 const panel = el("div", "sfpanel"); panel.hidden = !sfOpen;
 link.onclick = () => { sfOpen = !sfOpen; panel.hidden = !sfOpen; };
 const v = sfLoad();
-const field = (name, label, ph, unit) => { const w = el("label", "sffield"); w.appendChild(el("span", "", label)); const i = el("input"); i.type = "number"; i.inputMode = "decimal"; i.step = "0.5"; i.placeholder = ph; i.name = name; i.value = v[name] || ""; const u = el("div", "sfin"); u.append(i, el("em", "", unit)); w.appendChild(u); return w; };
+const field = (name, label, ph, unit) => { const w = el("label", "sffield"); w.appendChild(el("span", "", label)); const i = el("input"); i.type = "number"; i.inputMode = "decimal"; i.step = "0.5"; i.placeholder = ph; i.min = "0"; i.name = name; i.value = v[name] || ""; const u = el("div", "sfin"); u.append(i, el("em", "", unit)); w.appendChild(u); return w; };
 const form = el("div", "sfform");
 if (kind === "shoe"){
 form.appendChild(field("foot", "Foot length", "26.5", "cm"));
