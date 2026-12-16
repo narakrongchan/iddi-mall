@@ -783,3 +783,52 @@ body:has(#product:not([hidden])) .bfoot{padding-bottom:120px}
 @media (max-width:900px){.bfcols{grid-template-columns:repeat(2,minmax(0,1fr))}.bfmark{margin-top:40px}}
 @media (max-width:480px){.bfcols{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.bfmark span{animation:none;transition:none;transform:none;opacity:1}}
+/* ---------- Season Sale row (Garmin style) ---------- */
+.srow{margin:10px 0 34px}
+.srowhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 16px}
+.srowtitle{font-family:Anton,Impact,sans-serif;text-transform:uppercase;font-weight:400;font-size:34px;line-height:1.05;margin:0;letter-spacing:.3px}
+.srownav{display:flex;gap:8px}
+.srowarrow{width:42px;height:42px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);font-size:24px;line-height:1;cursor:pointer;color:#111;transition:transform .2s,background .2s,color .2s}
+.srowarrow:hover{background:#111;color:#fff;transform:scale(1.08)}
+.srowtrack{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 18px;scrollbar-width:none}
+.srowtrack::-webkit-scrollbar{display:none}
+.spromo,.sitem{flex:0 0 78%;max-width:340px;min-height:440px;scroll-snap-align:start;text-decoration:none;color:inherit;position:relative;overflow:hidden;opacity:0;transform:translateY(40px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.srow.in .spromo,.srow.in .sitem{opacity:1;transform:none;transition-delay:calc(var(--i) * 90ms)}
+@media (min-width:700px){.spromo,.sitem{flex-basis:calc((100% - 54px) / 3.3)}}
+@media (min-width:1100px){.spromo,.sitem{flex-basis:calc((100% - 72px) / 4.4);max-width:none;min-height:480px}.srowtitle{font-size:46px}}
+/* promotion poster */
+.spromo{background:#b3141f;color:#fff;display:flex;flex-direction:column;justify-content:flex-end}
+.spromo::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 18px,transparent 18px 36px);animation:spStripe 6s linear infinite}
+.spromo::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.25),transparent);transform:skewX(-18deg);animation:spShine 3.8s ease-in-out infinite}
+@keyframes spStripe{to{background-position:51px 0}}
+@keyframes spShine{0%,55%{left:-60%}100%{left:130%}}
+.spromoimg{position:absolute;inset:0 0 45% 0;width:100%;height:55%;object-fit:cover;opacity:.9;mix-blend-mode:luminosity;transition:transform 6s ease}
+.spromo:hover .spromoimg{transform:scale(1.08)}
+.spromoart{position:absolute;inset:0;pointer-events:none}
+.spk{position:absolute;font-family:Anton,Impact,sans-serif;color:rgba(255,255,255,.85);animation:spFloat 4s ease-in-out infinite}
+.spk0{top:8%;left:10%;font-size:46px}.spk1{top:14%;right:16%;font-size:26px;animation-delay:.6s}
+.spk2{top:30%;right:8%;font-size:64px;color:rgba(255,255,255,.35);animation-delay:1.2s}.spk3{top:36%;left:22%;font-size:20px;animation-delay:1.8s}
+.spk4{top:22%;left:44%;font-size:34px;color:rgba(255,255,255,.5);animation-delay:2.4s}.spk5{top:44%;left:6%;font-size:30px;animation-delay:3s}
+@keyframes spFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(12deg)}}
+.spromotxt{position:relative;z-index:2;text-align:center;padding:28px 22px 30px;background:linear-gradient(180deg,transparent,#b3141f 30%)}
+.spromokick{display:inline-block;font-weight:800;font-size:12px;letter-spacing:2px;text-transform:uppercase;background:#fff;color:#b3141f;padding:4px 10px;margin-bottom:12px}
+.spromoname{font-family:Anton,Impact,sans-serif;text-transform:uppercase;font-size:44px;line-height:1;letter-spacing:.5px;animation:spPulse 2.4s ease-in-out infinite}
+@keyframes spPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.spromosub{font-size:15px;line-height:1.4;margin:12px 0 20px;opacity:.95}
+.spromobtn{display:inline-block;border:2px solid #fff;background:#fff;color:#111;font-weight:800;letter-spacing:1px;padding:11px 34px;transition:background .2s,color .2s}
+.spromo:hover .spromobtn{background:transparent;color:#fff}
+/* sale product cards */
+.sitem{background:#fff;border:1px solid #e6e6e6;box-shadow:0 2px 10px rgba(0,0,0,.06);display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 20px 24px}
+.sitem:hover{box-shadow:0 14px 34px rgba(0,0,0,.16)}
+.srow.in .sitem:hover{transform:translateY(-6px);transition-delay:0s}
+.spill{align-self:flex-start;background:#c8102e;color:#fff;font-weight:600;font-size:16px;padding:8px 18px;border-radius:999px;position:relative;z-index:2;animation:spPill 2.2s ease-in-out infinite}
+@keyframes spPill{0%,100%{box-shadow:0 0 0 0 rgba(200,16,46,.45)}60%{box-shadow:0 0 0 10px rgba(200,16,46,0)}}
+.sitempic{width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:72px;margin:6px 0 14px}
+.sitempic img{width:100%;height:100%;object-fit:contain;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.sitem:hover .sitempic img{transform:scale(1.08) rotate(-2deg)}
+.sitemname{font-family:Anton,Impact,sans-serif;text-transform:uppercase;font-size:28px;line-height:1.08;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sitemdesc{font-size:15px;line-height:1.45;color:#333;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sitemprice{margin-top:auto;padding-top:14px;display:flex;gap:10px;align-items:baseline;justify-content:center}
+.sitemnow{color:#c8102e;font-weight:800;font-size:20px}.sitemwas{color:#888;font-size:15px}
+@media (prefers-reduced-motion:reduce){.spromo::before,.spromo::after,.spk,.spromoname,.spill{animation:none}.spromo,.sitem{opacity:1;transform:none}}
+.srow .spill{border-radius:999px!important}.srow .srowarrow{border-radius:50%!important}
