@@ -10,7 +10,7 @@ function storesBlock(){
 const list = storeList(); if (!list.length) return null;
 const sec = el("section", "stores");
 const head = el("div", "storehead");
-head.appendChild(el("h2", "storetitle", shop.storesTitle || "Our Shop Locations"));
+head.appendChild(el("h2", "storetitle", shop.storesTitle || "Our Shops"));
 const nav = el("div", "storenav");
 const row = el("div", "storerow");
 for (const [t, d] of [["‹", -1], ["›", 1]]){
@@ -29,7 +29,6 @@ card.appendChild(v);
 const txt = el("div", "storetxt");
 if (s.city) txt.appendChild(el("div", "storecity", s.city));
 txt.appendChild(el("div", "storename", s.name));
-if (s.address){ const ad = el("a", "storeline storelink", "📍 " + s.address); ad.href = s.map || storeLink(s); ad.target = "_blank"; ad.rel = "noopener"; txt.appendChild(ad); }
 if (s.hours) txt.appendChild(el("div", "storeline", "🕘 " + s.hours));
 if (s.phone){
 const digits = String(s.phone).replace(/\D/g, "");

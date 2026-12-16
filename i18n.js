@@ -83,6 +83,7 @@ const KM = {
   "Continue Shopping": "បន្តទិញទំនិញ",
   "Choose an option to see the product code": "ជ្រើសរើសជម្រើស ដើម្បីមើលលេខកូដទំនិញ",
   "Our Shop Locations": "ទីតាំងហាងរបស់យើង",
+  "Our Shops": "ហាងរបស់យើង",
   "Get Directions": "មើលផ្លូវ",
   "Ask for Directions": "សួរផ្លូវ",
   "Shop All Deals": "មើលប្រូម៉ូសិនទាំងអស់",
