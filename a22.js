@@ -266,6 +266,7 @@ function memCard(a){
 const r = memRules(), on = a && a.status === "active", card = el("div", "memcard" + (on ? " on" : ""));
 card.appendChild(el("div", "memlogo", "ID MALL"));
 card.appendChild(el("div", "memkind", on ? "MEMBER" : "MEMBERSHIP"));
+if (a && a.cardNo){ const cn = el("div", "memno"); cn.append(el("small", "", "CARD NO."), el("span", "", a.cardNo)); card.appendChild(cn); }
 card.appendChild(el("div", "memname", a ? [a.firstName, a.lastName].filter(Boolean).join(" ") : "Your name"));
 const foot = el("div", "memfoot");
 foot.appendChild(el("span", "", a && a.memberNo ? "No. " + String(a.memberNo).padStart(5, "0") : "Signed up"));

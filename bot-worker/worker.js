@@ -490,6 +490,14 @@ function makeApp(env) {
   const getAcct = async (email) => email ? KV.get("acct:" + email, "json") : null;
   const putAcct = (a) => KV.put("acct:" + a.email, JSON.stringify(a));
   const isActive = (a) => !!a && a.status === "active";
+  // Card number for every account, e.g. ID26-000123 (year joined + running number). Used for lucky draws.
+  async function ensureCard(a) {
+    if (a.cardNo) return false;
+    const n = Number(await KV.get("cardNext")) || 1;
+    await KV.put("cardNext", String(n + 1));
+    a.cardNo = `ID${String(new Date(a.joinedAt || Date.now()).getFullYear()).slice(2)}-${String(n).padStart(6, "0")}`;
+    return true;
+  }
   const b64 = (u8) => btoa(String.fromCharCode(...u8));
   const randHex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, "0")).join("");
   async function hashPw(pw, saltB64) {
@@ -528,7 +536,7 @@ function makeApp(env) {
   }
   function acctView(shop, a) {
     const r = memberRules(shop);
-    return { email: a.email, firstName: a.firstName || "", lastName: a.lastName || "", phone: a.phone || "", news: !!a.news,
+    return { cardNo: a.cardNo || "", email: a.email, firstName: a.firstName || "", lastName: a.lastName || "", phone: a.phone || "", news: !!a.news,
       status: a.status || "pending", spent: round2(a.spent || 0), threshold: r.threshold, percent: r.percent,
       memberNo: a.memberNo || null, since: a.activeAt || null, telegram: !!a.tgId, joinedAt: a.joinedAt,
       points: livePoints(shop, a), block: r.block, blockValue: r.blockValue, perDollar: r.perDollar, pointsAt: a.pointsAt || null };
@@ -636,7 +644,8 @@ function makeApp(env) {
     const shop = await loadShop();
     const K = body && body.lang === "km";
     const fail = (en, km, status = 400) => ({ status, data: { ok: false, error: K ? km : en } });
-    const ok = async (a, extra) => ({ status: 200, data: { ok: true, account: a ? acctView(shop, a) : null, orders: a ? await acctOrders(a) : [], ...extra } });
+    const ok = async (a, extra) => { if (a && await ensureCard(a)) await putAcct(a); return ok2(a, extra); };
+    const ok2 = async (a, extra) => ({ status: 200, data: { ok: true, account: a ? acctView(shop, a) : null, orders: a ? await acctOrders(a) : [], ...extra } });
     const str = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : "";
     const act = body && body.action;
     // Simple brute-force guard for log-in, sign-up and reset.
@@ -662,9 +671,10 @@ function makeApp(env) {
       if (!pwRule(body.password)) return fail("Password needs at least 8 characters, with letters and numbers.", "ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៨ តួ មានទាំងអក្សរ និងលេខ។");
       if (await getAcct(email)) return fail("An account with this email already exists. Please log in.", "មានគណនីប្រើអ៊ីមែលនេះរួចហើយ។ សូមចូលគណនី។");
       const a = { email, firstName: first, lastName: last, phone, news: !!body.news, pw: await hashPw(body.password), status: "pending", spent: 0, orders: [], joinedAt: new Date().toISOString() };
+      await ensureCard(a);
       await putAcct(a);
       await linkTg(a);
-      await notifyStaff((c) => say(c, `📝 New account: ${esc(first + " " + last)} · ${esc(phone)} · ${esc(email)}${a.tgUser ? " · @" + esc(a.tgUser) : ""}`));
+      await notifyStaff((c) => say(c, `📝 New account ${a.cardNo}: ${esc(first + " " + last)} · ${esc(phone)} · ${esc(email)}${a.tgUser ? " · @" + esc(a.tgUser) : ""}`));
       return ok(a, { session: await newSession(email, true) });
     }
     if (act === "login") {
@@ -718,6 +728,32 @@ function makeApp(env) {
     await linkTg(a);
     return ok(a);
   }
+  // /draw — random winner(s) from all accounts. "/draw members" = members only, "/draw 3" = three winners.
+  async function luckyDraw(shop, args) {
+    const all = [];
+    let cursor;
+    do {
+      const page = await KV.list({ prefix: "acct:", cursor });
+      for (const k of page.keys) {
+        const a = await KV.get(k.name, "json");
+        if (!a) continue;
+        if (await ensureCard(a)) await putAcct(a);
+        all.push(a);
+      }
+      cursor = page.list_complete ? null : page.cursor;
+    } while (cursor);
+    const onlyMembers = args.some((x) => /^member/i.test(x));
+    const n = Math.min(20, Math.max(1, Number(args.find((x) => /^\d+$/.test(x))) || 1));
+    const pool = onlyMembers ? all.filter(isActive) : all;
+    if (!pool.length) return "🎲 No accounts to draw from yet.";
+    const picked = [];
+    while (picked.length < Math.min(n, pool.length)) {
+      const i = crypto.getRandomValues(new Uint32Array(1))[0] % pool.length;
+      picked.push(pool.splice(i, 1)[0]);
+    }
+    return `🎉 <b>Lucky draw</b> (${onlyMembers ? "members" : "all accounts"}, ${picked.length} of ${picked.length + pool.length})\n` +
+      picked.map((a, i) => `${i + 1}. <code>${a.cardNo}</code> — ${esc([a.firstName, a.lastName].join(" "))} · ${esc(a.phone || "")}`).join("\n");
+  }
   async function membersText(shop) {
     const all = [];
     let cursor;
@@ -728,7 +764,7 @@ function makeApp(env) {
     } while (cursor);
     const act = all.filter(isActive).sort((x, y) => (x.memberNo || 0) - (y.memberNo || 0));
     const pend = all.filter((x) => !isActive(x)).sort((x, y) => (y.spent || 0) - (x.spent || 0));
-    const row = (x) => `• ${x.memberNo ? "#" + String(x.memberNo).padStart(5, "0") + " " : ""}${esc([x.firstName, x.lastName].join(" "))} · ${esc(x.phone || "")} · ${esc(x.email)} — ${money(shop, x.spent || 0)}${livePoints(shop, x) ? ` · 🎁 ${livePoints(shop, x)} pts` : ""}`;
+    const row = (x) => `• ${x.cardNo ? "<code>" + x.cardNo + "</code> " : ""}${x.memberNo ? "#" + String(x.memberNo).padStart(5, "0") + " " : ""}${esc([x.firstName, x.lastName].join(" "))} · ${esc(x.phone || "")} · ${esc(x.email)} — ${money(shop, x.spent || 0)}${livePoints(shop, x) ? ` · 🎁 ${livePoints(shop, x)} pts` : ""}`;
     return `⭐ <b>Members</b> (${act.length})\n${act.slice(0, 50).map(row).join("\n") || "—"}\n\n📝 <b>Accounts (not members yet)</b> (${pend.length})\n${pend.slice(0, 50).map(row).join("\n") || "—"}`;
   }
 
@@ -896,6 +932,9 @@ function makeApp(env) {
         await putOrder(o);
       }
       return;
+    }
+    if (cmd === "/draw" && (STAFF_CHATS.includes(String(chat)) || String(m.from && m.from.id) === SELLER_CHAT_ID)) {
+      return say(chat, await luckyDraw(await loadShop(), text.split(/\s+/).slice(1)));
     }
     if (cmd === "/members" && (STAFF_CHATS.includes(String(chat)) || String(m.from && m.from.id) === SELLER_CHAT_ID)) {
       return say(chat, await membersText(await loadShop()));

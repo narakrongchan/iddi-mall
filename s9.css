@@ -1211,3 +1211,7 @@ html[lang=km] .acsheet .achead strong{font-size:22px}
 .acsheet .achead .homebtn{position:absolute;left:14px;top:50%;transform:translateY(-50%)}
 .acsheet .achead .homebtn:hover{transform:translateY(-50%) scale(1.04)}
 @media (max-width:420px){.homebtn span{display:none}.homebtn{padding:9px}}
+.memno{margin-top:auto;display:flex;flex-direction:column;gap:2px}
+.memno small{font-size:10px;font-weight:800;letter-spacing:.2em;color:#9a9a9a}
+.memno span{font-family:"SFMono-Regular",Menlo,Consolas,monospace;font-size:clamp(20px,5.4vw,26px);font-weight:700;letter-spacing:.12em;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+.memno+.memname{margin-top:10px}
