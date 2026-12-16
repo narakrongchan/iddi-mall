@@ -871,3 +871,4 @@ body:has(#product:not([hidden])) .bfoot{padding-bottom:120px}
  .pdpthumbs{max-height:clamp(380px,calc(100vh - 290px),720px)}
 }
 @media (max-width:699px){.pdpone .pdpimg{aspect-ratio:1/1;max-height:70vh}}
+.pdpone .pdpimg,.pdptrack .pdpimg:only-child{position:relative}.pdpone .pdpimg img,.pdptrack .pdpimg:only-child img{position:absolute;inset:0;width:100%!important;height:100%!important}
