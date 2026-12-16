@@ -177,7 +177,7 @@ if (tg){ const a = el("a", "polcta", "Chat on Telegram"); a.href = "https://t.me
 body.appendChild(help);
 sh.scrollTop = 0;
 }
-pol.forEach((p, i) => { const b = el("button", "poltab", p.title); b.type = "button"; b.onclick = () => show(i); tabs.appendChild(b); });
+pol.forEach((p, i) => { const b = el("button", "poltab", p.title); b.dataset.t = p.title; b.type = "button"; b.onclick = () => show(i); tabs.appendChild(b); });
 sh.append(tabs, body); m.appendChild(sh);
 m.onclick = e => { if (e.target === m) m.remove(); };
 document.body.appendChild(m); show(idx); x.focus();
