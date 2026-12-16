@@ -654,3 +654,15 @@ header#top{overflow-x:clip}
 .storetg{display:inline-flex;align-items:center;gap:8px;margin-top:10px;height:38px;padding:0 16px 0 12px;border-radius:999px!important;background:#229ed9;color:#fff!important;font:600 15px/1 var(--sans);text-decoration:none;text-shadow:none}
 .storetg svg{width:20px;height:20px}
 .storetg:hover{background:#1b8cc2}
+/* Clear hover on menu links */
+.megalink,.plplink{position:relative;transition:color .15s,transform .15s,font-weight .15s}
+.megalink::before{content:"";position:absolute;left:-14px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%!important;background:#d43f21;opacity:0;transition:opacity .15s}
+.megalink:hover,.megalink:focus-visible{color:#111!important;font-weight:700!important;transform:translateX(6px);text-decoration:underline;text-decoration-color:#d43f21;text-decoration-thickness:2px;text-underline-offset:5px}
+.megalink:hover::before,.megalink:focus-visible::before{opacity:1}
+.megalogo:hover{outline:2px solid #d43f21;outline-offset:2px}
+@media (min-width:900px){
+ .plplink:hover{color:#111!important;font-weight:700!important;transform:translateX(6px);text-decoration:underline!important;text-decoration-color:#d43f21!important;text-decoration-thickness:2px!important}
+ .plplink::before{content:"";position:absolute;left:8px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%!important;background:#d43f21;opacity:0;transition:opacity .15s}
+ .plplink:hover::before,.plplink.on::before{opacity:1}
+}
+.plplink:hover{border-color:#d43f21}
