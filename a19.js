@@ -48,3 +48,37 @@ g.appendChild(row);
 const at = info.querySelector(".pdpopt") || info.querySelector(".err") || info.querySelector(".pdpstock") || info.querySelector(".pdpbuy");
 if (at) info.insertBefore(g, at); else info.appendChild(g);
 };
+
+// Nike-style gallery: one big photo, thumbnails beside it (below on phones), ‹ › arrows;
+// hovering or clicking a thumbnail shows that photo.
+const baseProduct19b = renderProduct;
+renderProduct = function(){
+baseProduct19b();
+const gal = $("product").querySelector(".pdpgal"); if (!gal) return;
+const track = gal.querySelector(".pdptrack"); if (!track) return;
+const slides = [...track.children]; if (slides.length < 2) return;
+gal.classList.add("pdpone");
+const main = el("div", "pdpmain");
+gal.insertBefore(main, track); main.appendChild(track);
+gal.querySelectorAll(":scope > .ribbon, :scope > .saletag, :scope > .pdptagbig").forEach(n => main.appendChild(n));
+const thumbs = el("div", "pdpthumbs");
+const go = i => track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" });
+slides.forEach((s, i) => {
+const im = s.querySelector("img");
+const b = el("button", "pdpthumb"); b.type = "button"; b.setAttribute("aria-label", "Photo " + (i + 1));
+if (im){ const t = el("img"); t.src = im.src; t.alt = ""; t.onerror = () => b.remove(); b.appendChild(t); }
+b.onmouseenter = () => go(i); b.onclick = () => go(i);
+thumbs.appendChild(b);
+});
+gal.insertBefore(thumbs, main);
+const nav = el("div", "pdparrows");
+for (const [t, d] of [["‹", -1], ["›", 1]]){
+const a = el("button", "pdparrow", t); a.type = "button"; a.setAttribute("aria-label", d < 0 ? "Previous photo" : "Next photo");
+a.onclick = () => { const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); go((i + d + slides.length) % slides.length); };
+nav.appendChild(a);
+}
+main.appendChild(nav);
+const sync = () => { const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); [...thumbs.children].forEach((b, k) => b.classList.toggle("on", k === i)); };
+track.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true });
+requestAnimationFrame(sync);
+};
