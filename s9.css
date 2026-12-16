@@ -900,3 +900,10 @@ body:has(#product:not([hidden])) .bfoot{padding-bottom:120px}
 @media (min-width:900px){.natag{font-size:19px!important}}
 html[lang=km] .natag{font-size:21px!important;line-height:1.5}
 @media (min-width:900px){html[lang=km] .natag{font-size:23px!important}}
+/* Banner text: balanced sizes (Khmer headline smaller, small label and subtitle bigger) */
+.bbadge{font-size:13px}
+html[lang=km] .btext strong{font-size:clamp(24px,4.6vw,46px)!important;line-height:1.35!important}
+html[lang=km] .bbadge{font-size:16px!important;letter-spacing:0;color:#c8102e}
+html[lang=km] .bsub{font-size:18px!important;line-height:1.6;color:#333}
+html[lang=km] .bcta{font-size:16px!important;padding:12px 22px}
+@media (max-width:699px){html[lang=km] .bbadge{font-size:14px!important}html[lang=km] .bsub{font-size:15px!important}}
