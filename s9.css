@@ -772,3 +772,14 @@ a.bfline:hover{color:#fff!important;text-decoration:underline}
 @media (max-width:900px){.bfcols{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 20px}.bfoot{padding:40px 18px 30px}}
 @media (max-width:480px){.bfcols{grid-template-columns:1fr}}
 body:has(#product:not([hidden])) .bfoot{padding-bottom:120px}
+/* Footer: 3 columns + giant animated wordmark */
+.bfcols{grid-template-columns:1.3fr 1fr 1fr}
+.bfmark{display:flex;justify-content:center;flex-wrap:nowrap;margin:56px 0 0;padding-top:28px;border-top:1px solid #2a2a2a;font:400 clamp(72px,19vw,300px)/.9 var(--display);letter-spacing:.01em;white-space:nowrap;overflow:hidden;user-select:none}
+.bfmark span{display:inline-block;background:linear-gradient(100deg,#fff 0%,#fff 40%,#9a9a9a 50%,#fff 60%,#fff 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;transform:translateY(60%);opacity:0;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s;transition-delay:calc(var(--i) * 70ms);animation:bfshine 4s linear infinite;animation-delay:calc(var(--i) * 120ms)}
+.bfmark.in span{transform:none;opacity:1}
+.bfmark span:hover{color:#d43f21;-webkit-text-fill-color:#d43f21;transform:translateY(-6%);transition-delay:0s}
+.bfmark .bfsp{width:.25em}
+@keyframes bfshine{0%{background-position:100% 0}100%{background-position:-200% 0}}
+@media (max-width:900px){.bfcols{grid-template-columns:repeat(2,minmax(0,1fr))}.bfmark{margin-top:40px}}
+@media (max-width:480px){.bfcols{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.bfmark span{animation:none;transition:none;transform:none;opacity:1}}

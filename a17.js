@@ -167,13 +167,6 @@ const f = el("footer", "bfoot"); f.id = "blackfoot";
 const cols = el("div", "bfcols");
 const col = t => { const d = el("div", "bfcol"); d.appendChild(el("h3", "bfh", t)); cols.appendChild(d); return d; };
 const go = href => e => { e.preventDefault(); openUrl(href); };
-// Shop
-const shopC = col("Shop");
-for (const m of menuData()){
-const b = el("button", "bflink" + (m.key === "sale" ? " bfsale" : ""), m.label); b.type = "button";
-b.onclick = () => { openMenuView(m.all); window.scrollTo({ top: 0, behavior: "smooth" }); };
-shopC.appendChild(b);
-}
 // Our stores
 const stores = (shop.stores || []).filter(s => s && s.name);
 if (stores.length){
@@ -208,5 +201,10 @@ cs.appendChild(soc);
 const name = c.name || shop.shopName || "ID Mall";
 cs.appendChild(el("div", "bfcopy", "© " + new Date().getFullYear() + " by " + name + ". All rights reserved."));
 f.appendChild(cols);
+const mark = el("div", "bfmark"); mark.setAttribute("aria-hidden", "true");
+for (const ch of String(name).toUpperCase()) mark.appendChild(el("span", ch === " " ? "bfsp" : "", ch === " " ? "\u00a0" : ch));
+[...mark.children].forEach((sp, i) => sp.style.setProperty("--i", i));
+f.appendChild(mark);
 document.querySelector("main").after(f);
+if ("IntersectionObserver" in window){ const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting){ mark.classList.add("in"); io.disconnect(); } }, { threshold: .3 }); io.observe(mark); } else mark.classList.add("in");
 };
