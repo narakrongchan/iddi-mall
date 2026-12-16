@@ -24,7 +24,8 @@ function sfRecommend(p, v){
 const avail = (p.options || {}).Size || [];
 const g = v.gender || sfGender(p);
 if (sfKind(p) === "shoe"){
-let cm = parseFloat(String(v.foot).replace(",", ".")); if (cm > 150 && cm < 350) cm /= 10; // typed in mm if (!(cm > 15 && cm < 35)) return { err: "Enter your foot length in cm (for example 26.5)." };
+let cm = parseFloat(String(v.foot).replace(",", ".")); if (cm > 150 && cm < 350) cm /= 10; // typed in mm
+if (!(cm > 15 && cm < 35)) return { err: "Enter your foot length in cm (for example 26.5)." };
 const chart = SF_SHOE[g] || SF_SHOE.Men;
 let idx = chart.findIndex(([len]) => len >= cm - 0.2); if (idx < 0) idx = chart.length - 1;
 let note = "";
