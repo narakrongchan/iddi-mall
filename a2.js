@@ -75,7 +75,7 @@ plus.setAttribute("aria-label", "Add " + p.name);
 plus.onclick = e => {
 e.stopPropagation();
 if (optNames(p).length) return openProduct(p.id);
-addToCart(p.id, {}, 1); refresh();
+if (addToCart(p.id, {}, 1) === false) return; refresh(); if (typeof showAdded === "function") showAdded(p, {}, 1);
 };
 pic.appendChild(plus);
 } else pic.appendChild(el("span", "soldtag", "Sold out"));

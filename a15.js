@@ -79,10 +79,11 @@ const add = el("button", "pdpadd", "Add to Bag"); add.type = "button";
 add.onclick = () => {
 const miss = optNames(p).filter(k => !chosen[k]);
 if (miss.length){ err.textContent = "Please choose " + miss.join(" and ").toLowerCase() + "."; err.hidden = false; err.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+const qtyAdded = pdpQty;
 if (addToCart(p.id, chosen, pdpQty) === false) return;
 try { tg && tg.HapticFeedback.notificationOccurred("success"); } catch {}
 pdpQty = 1; refresh();
-toast("Added to bag · View order ›", goCheckout);
+if (typeof showAdded === "function") showAdded(p, chosen, qtyAdded); else toast("Added to bag · View order ›", goCheckout);
 };
 buy.append(q, add);
 info.appendChild(buy);

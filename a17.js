@@ -126,3 +126,33 @@ const SALE_TAG_SVG = '<svg viewBox="0 0 150 118" aria-hidden="true">'
 + '<g transform="rotate(22 70 60)"><path d="M40 38h84a6 6 0 0 1 6 6v34a6 6 0 0 1-6 6H40L22 61z" fill="#ec4b3f" stroke="#111" stroke-width="3" stroke-linejoin="round"/><circle cx="36" cy="61" r="5" fill="#fff" stroke="#111" stroke-width="3"/><text x="86" y="71" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="24" letter-spacing="2" fill="#fff" stroke="#111" stroke-width=".6" text-anchor="middle">SALE</text></g>'
 + '</svg>';
 function saleTagEl(cls){ const t = el("div", "saletag" + (cls ? " " + cls : "")); t.innerHTML = SALE_TAG_SVG; t.setAttribute("role", "img"); t.setAttribute("aria-label", "Sale"); return t; }
+// "Added to Bag" bar under the header (Garmin-style), after adding an item.
+let addedTimer = 0;
+function showAdded(p, opts, n){
+document.querySelectorAll(".addedbar").forEach(x => x.remove());
+const bar = el("div", "addedbar"); bar.setAttribute("role", "status");
+const top = $("top"); const y = top ? Math.max(0, top.getBoundingClientRect().bottom) : 0;
+bar.style.top = y + "px";
+const inner = el("div", "addedin");
+const pic = el("div", "addedpic"); const src = photos(p)[0];
+if (src){ const im = el("img"); im.src = src; im.alt = ""; im.onerror = () => im.remove(); pic.appendChild(im); } else pic.appendChild(el("span", "", p.emoji || "•"));
+const txt = el("div", "addedtxt");
+const h = el("div", "addedh"); h.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+h.appendChild(el("span", "", "Added To Bag"));
+const o = Object.entries(opts || {}).filter(([, v]) => v).map(([k, v]) => k + " " + v);
+txt.append(h, el("div", "addedname", p.name + (o.length ? " – " + o.join(", ") : "") + (n > 1 ? " × " + n : "")));
+const btns = el("div", "addedbtns");
+const cont = el("button", "addedcont", "Continue Shopping"); cont.type = "button";
+const view = el("button", "addedview", "View Bag"); view.type = "button";
+const close = () => { bar.classList.remove("show"); setTimeout(() => bar.remove(), 300); };
+cont.onclick = close;
+view.onclick = () => { close(); goCheckout(); };
+btns.append(cont, view);
+const x = el("button", "addedx", "✕"); x.type = "button"; x.setAttribute("aria-label", "Close");
+x.onclick = close;
+inner.append(pic, txt, btns, x);
+bar.appendChild(inner);
+document.body.appendChild(bar);
+requestAnimationFrame(() => bar.classList.add("show"));
+clearTimeout(addedTimer); addedTimer = setTimeout(close, 7000);
+}
