@@ -911,3 +911,4 @@ html[lang=km] .bbadge{font-size:19px!important;font-weight:700}
 html[lang=km] .shelftitle,html[lang=km] .natitle,html[lang=km] .postertitle,html[lang=km] .storetitle,html[lang=km] .revtitle,html[lang=km] .srowtitle{line-height:1.45!important;padding-bottom:4px}
 html[lang=km] .shelfsub{margin-top:6px}
 html[lang=km] .shelf.deals .shelftitle,html[lang=km] .shelf .shelftitle,html[lang=km] section .natitle,html[lang=km] section .postertitle,html[lang=km] section .storetitle,html[lang=km] section .revtitle,html[lang=km] section .srowtitle{line-height:1.45!important;padding-bottom:4px}
+.storemedia{object-position:center center!important}

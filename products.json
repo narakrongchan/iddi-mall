@@ -282,8 +282,7 @@
    "address": "1st Floor, AEON Mall Mean Chey, Phnom Penh 120001",
    "phone": "095 200 512",
    "map": "https://www.google.com/maps/search/?api=1&query=AEON%20Mall%20Mean%20Chey%2C%20Phnom%20Penh",
-   "photo": "images/stores/nike-aeon3.jpg",
-   "photoPos": "40% center"
+   "photo": "images/stores/nike-aeon3.jpg"
   },
   {
    "name": "Under Armour AEON 2",
@@ -297,8 +296,7 @@
    "address": "G. Floor, AEON Mall Mean Chey, Phnom Penh 120001",
    "phone": "017 860 288",
    "map": "https://www.google.com/maps/search/?api=1&query=AEON%20Mall%20Mean%20Chey%2C%20Phnom%20Penh",
-   "photo": "images/stores/ua-aeon3.jpg",
-   "photoPos": "30% center"
+   "photo": "images/stores/ua-aeon3.jpg"
   }
  ],
  "products": [
