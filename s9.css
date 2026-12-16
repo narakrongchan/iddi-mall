@@ -1068,3 +1068,18 @@ html[lang=km] .habfact span{text-transform:none;letter-spacing:0}
 .abshop{transition:transform .2s}.abshop:hover{transform:scale(1.05)}
 @media (prefers-reduced-motion:reduce){.aboutsheet .rv{opacity:1;transform:none;transition:none}.coname,.aboutsheet .abband h3,.aboutsheet .abclose.in{animation:none}}
 .trusttrack .trstar{padding:0 18px}
+/* Animated check marks and icons as they load */
+@keyframes tickpop{0%{transform:scale(0) rotate(-90deg);opacity:0}60%{transform:scale(1.25) rotate(8deg);opacity:1}100%{transform:none;opacity:1}}
+@keyframes ringpulse{0%{box-shadow:0 0 0 0 rgba(212,63,33,.55)}100%{box-shadow:0 0 0 10px rgba(212,63,33,0)}}
+@keyframes iconfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.pollist li::before{animation:tickpop .5s cubic-bezier(.3,1.5,.5,1) both,ringpulse 1s ease-out .45s 1}
+.pollist li:nth-child(1)::before{animation-delay:.15s,.6s}.pollist li:nth-child(2)::before{animation-delay:.3s,.75s}.pollist li:nth-child(3)::before{animation-delay:.45s,.9s}.pollist li:nth-child(4)::before{animation-delay:.6s,1.05s}.pollist li:nth-child(5)::before{animation-delay:.75s,1.2s}.pollist li:nth-child(6)::before{animation-delay:.9s,1.35s}
+.pollist li{animation:abup .45s ease both}
+.pollist li:nth-child(2){animation-delay:.1s}.pollist li:nth-child(3){animation-delay:.2s}.pollist li:nth-child(4){animation-delay:.3s}.pollist li:nth-child(5){animation-delay:.4s}.pollist li:nth-child(6){animation-delay:.5s}
+.polnum{animation:tickpop .5s cubic-bezier(.3,1.5,.5,1) both}
+.polsteps li:nth-child(2) .polnum{animation-delay:.1s}.polsteps li:nth-child(3) .polnum{animation-delay:.2s}.polsteps li:nth-child(4) .polnum{animation-delay:.3s}.polsteps li:nth-child(5) .polnum{animation-delay:.4s}.polsteps li:nth-child(6) .polnum{animation-delay:.5s}.polsteps li:nth-child(7) .polnum{animation-delay:.6s}.polsteps li:nth-child(8) .polnum{animation-delay:.7s}
+.policon{animation:tickpop .6s cubic-bezier(.3,1.5,.5,1) both,ringpulse 1.4s ease-out .6s 2}
+.trust.in .trusticon{animation:tickpop .55s cubic-bezier(.3,1.5,.5,1) both,iconfloat 3s ease-in-out 1.2s infinite;animation-delay:calc(var(--i)*120ms + .3s),calc(var(--i)*250ms + 1.2s)}
+.aboutsheet .abwhy.in .abicon{animation:tickpop .55s cubic-bezier(.3,1.5,.5,1) both,iconfloat 3s ease-in-out infinite;animation-delay:calc(var(--i)*120ms + .25s),calc(var(--i)*250ms + 1.2s)}
+.aboutsheet .abcard:hover .abicon,.trustcard:hover .trusticon{animation:abspin .6s ease}
+@media (prefers-reduced-motion:reduce){.pollist li,.pollist li::before,.polnum,.policon,.trusticon,.abicon{animation:none!important}}
