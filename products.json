@@ -1788,16 +1788,23 @@
   "threshold": 250,
   "percent": 10,
   "title": "ID Mall Membership",
-  "intro": "Create a free ID Mall account. Once your purchases reach $250, you become an ID Mall member and save 10% on full-price items, every time.",
+  "intro": "Create a free ID Mall account. Spend $250 or more on one order and you become an ID Mall member with 10% off full-price items, every time. Smaller orders earn points: 1 point for every $1, and 100 points = $5 off.",
   "terms": [
    "Creating an account is free. One account and membership per person.",
-   "Your membership starts once your total paid purchases reach $250. Delivery fees are not counted.",
-   "Purchases are counted from paid orders placed in the ID Mall online shop while logged in to your account.",
+   "You become a member when one paid order (invoice) reaches $250 or more. Delivery fees are not counted.",
    "Members get 10% off all full-price items on every order.",
    "Sale and promotional items get no extra member discount. If an order has both, the 10% applies only to the full-price items.",
-   "The member discount cannot be combined with other discounts or promotions.",
-   "Cancelled or refunded orders are removed from your total.",
+   "Paid orders under $250 earn 1 point for every $1 spent (after discounts, without delivery).",
+   "Every 100 points can be used as $5 off a later order. Turn on \"Use my points\" at checkout.",
+   "Points expire if you make no purchase for 12 months. Points have no cash value.",
+   "Orders count only when you are logged in to your account. Cancelled orders are removed, and points used on them are returned.",
    "ID DISTRIBUTION & INVESTMENT Co., Ltd. may update these terms at any time."
-  ]
+  ],
+  "pointsPerDollar": 1,
+  "pointValue": {
+   "points": 100,
+   "value": 5
+  },
+  "pointsExpireDays": 365
  }
 }

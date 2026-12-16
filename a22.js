@@ -7,7 +7,8 @@ window.acctSession = (() => { try { return localStorage.getItem(ACCT_KEY) || ses
 try { ACCT = JSON.parse(localStorage.getItem("acctCache") || "null"); } catch {}
 if (!window.acctSession && !inTelegram) ACCT = null;
 
-function memRules(){ const m = shop.membership || {}; return { on: m.enabled !== false, threshold: Number(m.threshold) || 250, percent: Number(m.percent) || 10 }; }
+function memRules(){ const m = shop.membership || {}, pv = m.pointValue || {}; return { on: m.enabled !== false, threshold: Number(m.threshold) || 250, percent: Number(m.percent) || 10, perDollar: Number(m.pointsPerDollar) || 1, block: Number(pv.points) || 100, blockValue: Number(pv.value) || 5 }; }
+window.acctUsePoints = false;
 function acctApi(){ return shop.orderApi ? shop.orderApi.replace(/\/api\/order$/, "/api/account") : ""; }
 function memActive(){ return !!(ACCT && ACCT.status === "active" && memRules().on); }
 const isKmUI = () => document.documentElement.lang === "km";
@@ -58,14 +59,35 @@ if (!memActive()) return 0;
 const full = lines().reduce((s, l) => { const p = product(l.id); return p && !onSale(p) ? s + unitPrice(p) * l.qty : s; }, 0);
 return Math.round(full * memRules().percent) / 100;
 }
+// Member discount + points chosen, for the Place Order button.
+function acctDiscounts(){ const d = memDiscount(); return d + (window.acctUsePoints ? pointsUse(d).value : 0); }
+// Points that can be used on this bag: whole blocks (100 pts = $5), not more than the goods total.
+function pointsUse(afterMember){
+if (!ACCT || !memRules().on) return { blocks: 0, value: 0, pts: 0 };
+const r = memRules(), pts = ACCT.points || 0;
+const blocks = Math.min(Math.floor(pts / r.block), Math.floor(Math.max(0, itemsTotal() - afterMember) / r.blockValue));
+return { blocks, value: blocks * r.blockValue, pts: blocks * r.block };
+}
 const baseCheckout22 = renderCheckout;
 renderCheckout = function(){
-baseCheckout22(); fillCheckout();
-const d = memDiscount(); if (!d) return;
+baseCheckout22(); fillCheckout(); setTimeout(() => { if (typeof mainButton === "function") mainButton(); }, 0);
 const sums = $("sums"); if (!sums) return;
-const r = el("div", "sum memsum"); r.append(el("span", "", "⭐ Member " + memRules().percent + "% (full-price items)"), el("span", "", "−" + money(d)));
-const first = sums.querySelector(".sum"); if (first) first.after(r); else sums.appendChild(r);
-const g = $("grand"); if (g){ const m = g.textContent.match(/^([^\d]*)([\d.,]+)(.*)$/); if (m) g.textContent = money(Math.max(0, parseFloat(m[2].replace(/,/g, "")) - d)) + m[3]; }
+const d = memDiscount(), pu = pointsUse(d);
+if (!pu.blocks) window.acctUsePoints = false;
+const used = window.acctUsePoints ? pu.value : 0;
+const first = sums.querySelector(".sum");
+const addRow = (cls, k, v) => { const r = el("div", "sum " + cls); r.append(el("span", "", k), el("span", "", v)); (sums.querySelector(".memsum,.ptsum") || first) ? (sums.querySelector(".ptsum") || sums.querySelector(".memsum") || first).after(r) : sums.appendChild(r); };
+if (d) addRow("memsum", "⭐ Member " + memRules().percent + "% (full-price items)", "−" + money(d));
+if (used) addRow("ptsum", "🎁 " + pu.pts + " points", "−" + money(used));
+if (pu.blocks){
+const box = el("label", "ptuse");
+const c = el("input"); c.type = "checkbox"; c.checked = !!window.acctUsePoints;
+c.onchange = () => { window.acctUsePoints = c.checked; renderCheckout(); if (typeof mainButton === "function") mainButton(); };
+const t = el("span", "ptuset"); t.append(el("strong", "", "Use my points"), el("small", "", "You have " + (ACCT.points || 0) + " points. Use " + pu.pts + " for " + money(pu.value) + " off."));
+box.append(c, el("span", "acsw"), t);
+sums.appendChild(box);
+}
+const g = $("grand"); if (g && (d || used)){ const m = g.textContent.match(/^([^\d]*)([\d.,]+)(.*)$/); if (m) g.textContent = money(Math.max(0, parseFloat(m[2].replace(/,/g, "")) - d - used)) + m[3]; }
 };
 
 // ---------- Sheet frame (full-screen, Snipes-style) ----------
@@ -239,26 +261,30 @@ card.appendChild(el("div", "memkind", on ? "MEMBER" : "MEMBERSHIP"));
 card.appendChild(el("div", "memname", a ? [a.firstName, a.lastName].filter(Boolean).join(" ") : "Your name"));
 const foot = el("div", "memfoot");
 foot.appendChild(el("span", "", a && a.memberNo ? "No. " + String(a.memberNo).padStart(5, "0") : "Signed up"));
-foot.appendChild(el("span", "", on ? r.percent + "% OFF FULL PRICE" : "$" + r.threshold + " TO UNLOCK"));
+foot.appendChild(el("span", "", on ? r.percent + "% OFF FULL PRICE" : (a ? (a.points || 0) : 0) + " POINTS"));
 card.appendChild(foot);
 return card;
 }
 function memProgress(a){
-const r = memRules(), spent = a ? a.spent || 0 : 0, pct = Math.min(100, spent / r.threshold * 100);
+const r = memRules(), pts = a ? a.points || 0 : 0, on = a && a.status === "active";
 const box = el("div", "memprog");
-const top = el("div", "memprogtop"); top.append(el("strong", "", money(spent)), el("span", "", "of " + money(r.threshold)));
+const top = el("div", "memprogtop"); top.append(el("strong", "", String(pts)), el("span", "", "points"));
+const worth = Math.floor(pts / r.block) * r.blockValue;
+top.appendChild(el("em", "ptworth", worth ? "= " + money(worth) + " off" : ""));
+box.appendChild(top);
 const bar = el("div", "membar"), fill = el("i", ""); bar.appendChild(fill);
-requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = pct + "%"; }));
-box.append(top, bar);
-const left = Math.max(0, r.threshold - spent);
-box.appendChild(el("p", "memleft", a && a.status === "active" ? "You're a member. Enjoy " + r.percent + "% off full-price items." : left > 0 ? "Spend " + money(left) + " more to become a member." : "You've reached " + money(r.threshold) + "!"));
+const toNext = r.block - (pts % r.block);
+requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = ((pts % r.block) / r.block * 100) + "%"; }));
+box.appendChild(bar);
+box.appendChild(el("p", "memleft", toNext + " more points to your next " + money(r.blockValue) + " off."));
+box.appendChild(el("p", "memrule", on ? "⭐ You're a member: " + r.percent + "% off full-price items on every order." : "⭐ Spend " + money(r.threshold) + " or more on one order to become a member with " + r.percent + "% off full-price items."));
 return box;
 }
 function memTerms(){
 const m = shop.membership || {}, wrap = el("div", "memterms"), r = memRules();
 wrap.appendChild(el("h3", "memh", "Member benefits"));
 const ben = el("div", "membens");
-for (const [ic, t, s] of [["%", r.percent + "% off", "all full-price items"], ["$", "$" + r.threshold, "total purchases to join"], ["★", "Free", "to create an account"]]){
+for (const [ic, t, s] of [["%", r.percent + "% off", "for members, full-price items"], ["$", "$" + r.threshold, "on one order to become a member"], ["★", r.block + " pts", "= " + money(r.blockValue) + " off"]]){
 const b = el("div", "memben"); b.append(el("span", "memic", ic), el("strong", "", t), el("span", "", s)); ben.appendChild(b);
 }
 wrap.appendChild(ben);

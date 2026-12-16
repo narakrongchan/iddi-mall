@@ -1195,3 +1195,11 @@ html[lang=km] .memtitle,html[lang=km] .memh{line-height:1.5}
 .memberbtn.ismem .mavatar,.hbar .ismem .mavatar{box-shadow:0 0 0 2px #d43f21}
 html[lang=km] .acsheet .achead strong{font-size:22px}
 .acl,.actog{color:#0a0a0a}.acsheet label{color:#0a0a0a}
+/* Points */
+.ptuse{display:flex;align-items:flex-start;gap:12px;margin-top:12px;padding:14px;border:1.5px solid #0a0a0a;cursor:pointer;background:#fff}
+.ptuse input{position:absolute;opacity:0;width:1px;height:1px}
+.ptuse input:checked+.acsw{background:#d43f21}.ptuse input:checked+.acsw::after{transform:translateX(20px)}
+.ptuset{display:flex;flex-direction:column;gap:3px}.ptuset small{font-size:13px;color:#555}
+.ptsum span:first-child{color:#d43f21;font-weight:700}
+.memprogtop em{font-style:normal;margin-left:auto;font-weight:800;color:#d43f21}
+.memrule{margin:10px 0 0;padding-top:10px;border-top:1px solid #eee;font-size:14px;line-height:1.5}

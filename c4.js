@@ -7,7 +7,8 @@ if (p && p.inStock){ text = "Add to cart · " + money(unitPrice(p)); show = true
 }
 if (view === "checkout"){
 const df = delFee();
-text = "Place Order · " + money(itemsTotal() + (df || 0)) + (df === null ? " + delivery" : ""); show = true;
+const less = typeof acctDiscounts === "function" ? acctDiscounts() : 0;
+text = "Place Order · " + money(Math.max(0, itemsTotal() - less) + (df || 0)) + (df === null ? " + delivery" : ""); show = true;
 }
 if (inTelegram){
 if (show) tg.MainButton.setParams({ text, is_visible: true, is_active: true, color: view === "checkout" ? "#d32f2f" : "#111111" }); else tg.MainButton.hide();
@@ -55,7 +56,8 @@ address: ("[" + deliveryTag() + "] " + (address || (loc ? "Pinned on map (" + lo
 note: v("fNote").slice(0, 200), pay,
 ...(loc ? { loc: { lat: loc.lat, lng: loc.lng, label: loc.label } } : {}),
 ...(window.shopLang === "km" ? { lang: "km" } : {}),
-...(window.acctSession ? { session: window.acctSession } : {})
+...(window.acctSession ? { session: window.acctSession } : {}),
+...(window.acctUsePoints ? { usePoints: true } : {})
 };
 try { localStorage.setItem("shop-details", JSON.stringify({ name: order.name, phone: order.phone, email: order.email, address })); } catch {}
 if (inTelegram){

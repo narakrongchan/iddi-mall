@@ -103,6 +103,17 @@ function buildOrder(shop, raw, cardEnabled) {
   } };
 }
 
+// Discount lines: member 10%, points used, and any extra discount from staff.
+function discLines(shop, o, km) {
+  const md = typeof o.memberDisc === "number" ? o.memberDisc : 0, pd = o.pointsDisc || 0;
+  const other = round2((o.discount || 0) - md - pd);
+  let t = "";
+  if (md > 0) t += `${km ? "⭐ សមាជិក (ទំនិញតម្លៃពេញ)" : "⭐ Member discount (full-price items)"} — −${money(shop, md)}\n`;
+  if (pd > 0) t += `${km ? `🎁 ប្រើ ${o.pointsUsed} ពិន្ទុ` : `🎁 ${o.pointsUsed} points used`} — −${money(shop, pd)}\n`;
+  if (other > 0.004) t += `${km ? "បញ្ចុះតម្លៃ" : "Discount"} — −${money(shop, other)}\n`;
+  return t;
+}
+
 function lineCode(shop, l) {
   try { const p = (shop.products || []).find((x) => x.id === l.id); return p ? skuOf(p, l.opts) : ""; } catch { return ""; }
 }
@@ -117,7 +128,7 @@ function orderText(shop, o, forSeller) {
     return `<b>ការកម្មង់ #${o.id}</b> · ${STATUS_KM[o.status]}${o.paid ? " · 💳 បានបង់ប្រាក់" : ""}\n` +
       (when ? `🕒 ${when}\n` : "") +
       `\n${rows}\n` +
-      (o.discount ? `${o.memberDisc ? "⭐ សមាជិក 10% (ទំនិញតម្លៃពេញ)" : "បញ្ចុះតម្លៃ"} — −${money(shop, o.discount)}\n` : "") +
+      (o.discount ? discLines(shop, o, true) : "") +
       (pending ? `ថ្លៃដឹកជញ្ជូន — <i>នឹងបញ្ជាក់ជូន (អាស្រ័យលើទីតាំង)</i>\n<b>សរុប — ${money(shop, o.total)} + ថ្លៃដឹកជញ្ជូន</b>\n`
         : `ថ្លៃដឹកជញ្ជូន — ${money(shop, o.delivery)}\n<b>សរុប — ${money(shop, o.total)}</b>\n`) +
       `\nការបង់ប្រាក់៖ ${PAY_KM[o.pay]}\nដឹកជូន៖ ${esc(o.name)}, ${esc(o.address)}`;
@@ -125,7 +136,7 @@ function orderText(shop, o, forSeller) {
   let t = `<b>Order #${o.id}</b> · ${STATUS[o.status]}${o.paid ? " · 💳 Paid" : ""}\n` +
     (when ? `🕒 ${when}\n` : "") +
     `\n${rows}\n` +
-    (o.discount ? `${o.memberDisc ? "⭐ Member 10% (full-price items)" : "Discount"} — −${money(shop, o.discount)}\n` : "") +
+    (o.discount ? discLines(shop, o, false) : "") +
     (pending ? `Delivery — <i>to be confirmed (depends on location)</i>\n<b>Total — ${money(shop, o.total)} + delivery</b>\n`
       : `Delivery — ${money(shop, o.delivery)}\n<b>Total — ${money(shop, o.total)}</b>\n`) +
     `\nPayment: ${PAY_LABEL[o.pay]}\n`;
@@ -467,9 +478,13 @@ function makeApp(env) {
   // off full-price items. Sale items never get the extra member discount.
   // KV: acct:<email> · tg:<telegram id> → email · sess:<token> → email · memberNext · rlacct:<ip>
   const memberRules = (shop) => {
-    const m = shop.membership || {};
-    return { threshold: Number(m.threshold) || 250, percent: Number(m.percent) || 10, on: m.enabled !== false };
+    const m = shop.membership || {}, pv = m.pointValue || {};
+    return { threshold: Number(m.threshold) || 250, percent: Number(m.percent) || 10, on: m.enabled !== false,
+      perDollar: Number(m.pointsPerDollar) || 1, block: Number(pv.points) || 100, blockValue: Number(pv.value) || 5,
+      expireDays: Number(m.pointsExpireDays) || 365 };
   };
+  // Points run out when there has been no purchase for expireDays.
+  const livePoints = (shop, a) => a && a.points > 0 && !(a.pointsAt && Date.now() - Date.parse(a.pointsAt) > memberRules(shop).expireDays * 864e5) ? a.points : 0;
   const normEmail = (e) => String(e || "").trim().toLowerCase().slice(0, 120);
   const okEmail = (e) => /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(e);
   const getAcct = async (email) => email ? KV.get("acct:" + email, "json") : null;
@@ -515,7 +530,8 @@ function makeApp(env) {
     const r = memberRules(shop);
     return { email: a.email, firstName: a.firstName || "", lastName: a.lastName || "", phone: a.phone || "", news: !!a.news,
       status: a.status || "pending", spent: round2(a.spent || 0), threshold: r.threshold, percent: r.percent,
-      memberNo: a.memberNo || null, since: a.activeAt || null, telegram: !!a.tgId, joinedAt: a.joinedAt };
+      memberNo: a.memberNo || null, since: a.activeAt || null, telegram: !!a.tgId, joinedAt: a.joinedAt,
+      points: livePoints(shop, a), block: r.block, blockValue: r.blockValue, perDollar: r.perDollar, pointsAt: a.pointsAt || null };
   }
   async function acctOrders(a) {
     const out = [];
@@ -525,9 +541,11 @@ function makeApp(env) {
     }
     return out;
   }
-  async function activateIfDue(shop, a, lang) {
+  // Membership: one paid invoice of threshold ($250) or more (goods after discounts, no delivery).
+  async function activateIfDue(shop, a, lang, amt, orderId) {
     const r = memberRules(shop);
-    if (!r.on || isActive(a) || (a.spent || 0) < r.threshold) return false;
+    if (!r.on || isActive(a) || !(amt >= r.threshold)) return false;
+    a.memberOrder = orderId;
     a.status = "active";
     a.activeAt = new Date().toISOString();
     a.memberNo = Number(await KV.get("memberNext")) || 1;
@@ -537,7 +555,7 @@ function makeApp(env) {
     if (a.tgId) await say(a.tgId, lang === "km"
       ? `🎉 <b>សូមអបអរសាទរ!</b> អ្នកឥឡូវជាសមាជិក <b>${esc(shop.shopName)}</b> ហើយ (លេខ #${no})។\n⭐ អ្នកទទួលបានការបញ្ចុះតម្លៃ <b>${r.percent}%</b> លើទំនិញតម្លៃពេញ ក្នុងរាល់ការកម្មង់។\nទំនិញបញ្ចុះតម្លៃ (Sale) មិនទទួលបានការបញ្ចុះតម្លៃបន្ថែមទេ។`
       : `🎉 <b>Congratulations!</b> You're now an <b>${esc(shop.shopName)}</b> member (#${no}).\n⭐ You get <b>${r.percent}% off full-price items</b> on every order.\nSale items don't get an extra member discount.`).catch(() => {});
-    await notifyStaff((c) => say(c, `⭐ New member #${no}: ${esc([a.firstName, a.lastName].join(" "))} · ${esc(a.phone || "")} · ${esc(a.email)} (total spent ${money(shop, a.spent)})`));
+    await notifyStaff((c) => say(c, `⭐ New member #${no}: ${esc([a.firstName, a.lastName].join(" "))} · ${esc(a.phone || "")} · ${esc(a.email)} (order #${orderId}, ${money(shop, amt)})`));
     return true;
   }
   // Which account an order belongs to: the signed-in session, else the linked Telegram id.
@@ -548,39 +566,70 @@ function makeApp(env) {
     return email ? getAcct(email) : null;
   }
   // Member discount: percent off lines that are not on sale.
-  async function applyMember(shop, o, session) {
+  async function applyMember(shop, o, session, usePoints) {
     const a = await acctFor(session, o.customerId);
     if (!a) return;
     o.acct = a.email;
     a.orders = [...(a.orders || []).filter((x) => x !== o.id), o.id].slice(-100);
-    await putAcct(a);
-    if (!memberRules(shop).on || !isActive(a)) return;
-    o.member = a.memberNo || true;
-    const full = o.lines.filter((l) => !l.was).reduce((s, l) => s + l.price * l.qty, 0);
-    const d = round2(full * memberRules(shop).percent / 100);
-    if (d > 0) {
-      o.discount = d; o.memberDisc = true;
-      o.total = round2(o.items + (o.delivery || 0) - d);
+    const r = memberRules(shop);
+    let disc = 0;
+    if (r.on && isActive(a)) {
+      o.member = a.memberNo || true;
+      const full = o.lines.filter((l) => !l.was).reduce((s, l) => s + l.price * l.qty, 0);
+      const d = round2(full * r.percent / 100);
+      if (d > 0) { disc += d; o.memberDisc = d; }
     }
+    // Points: whole blocks (100 pts = $5), never more than the goods left to pay.
+    const pts = livePoints(shop, a);
+    if (r.on && usePoints && pts >= r.block) {
+      const room = Math.max(0, o.items - disc);
+      const blocks = Math.min(Math.floor(pts / r.block), Math.floor(room / r.blockValue));
+      if (blocks > 0) {
+        o.pointsUsed = blocks * r.block; o.pointsDisc = round2(blocks * r.blockValue);
+        a.points = pts - o.pointsUsed;
+        disc += o.pointsDisc;
+      }
+    }
+    await putAcct(a);
+    if (disc > 0) { o.discount = round2(disc); o.total = round2(o.items + (o.delivery || 0) - o.discount); }
   }
   // A paid order adds its goods total (after discounts, without delivery) once; a cancel takes it off.
+  // One invoice of $250+ makes the account a member; smaller invoices from non-members earn points.
   async function countSpend(shop, o, sign) {
     if (sign > 0 && o.counted) return;
-    if (sign < 0 && !o.counted) return;
     if (!o.acct && o.customerId) o.acct = await KV.get("tg:" + o.customerId);
     const a = await getAcct(o.acct);
     if (!a) return;
+    const r = memberRules(shop);
+    if (sign < 0) {
+      // Cancelled: give back points used on it, take back points earned and money counted.
+      if (o.pointsUsed && !o.pointsBack) { a.points = livePoints(shop, a) + o.pointsUsed; o.pointsBack = true; }
+      if (o.counted) {
+        a.spent = round2(Math.max(0, (a.spent || 0) - round2(Math.max(0, (o.items || 0) - (o.discount || 0)))));
+        if (o.pointsEarned) a.points = Math.max(0, (a.points || 0) - o.pointsEarned);
+        if (a.memberOrder === o.id && isActive(a)) { a.status = "pending"; a.memberNo = null; a.activeAt = null; a.memberOrder = null; }
+        o.counted = false;
+      }
+      await putAcct(a); await putOrder(o);
+      return;
+    }
     const amt = round2(Math.max(0, (o.items || 0) - (o.discount || 0)));
-    a.spent = round2(Math.max(0, (a.spent || 0) + sign * amt));
-    a.orders = (a.orders || []).filter((x) => x !== o.id);
-    if (sign > 0) a.orders.push(o.id);
-    o.counted = sign > 0;
+    a.spent = round2((a.spent || 0) + amt);
+    a.orders = [...(a.orders || []).filter((x) => x !== o.id), o.id].slice(-100);
+    o.counted = true;
+    let earned = 0;
+    const wasMember = isActive(a);
+    if (r.on && !wasMember && amt < r.threshold) {
+      earned = Math.floor(amt * r.perDollar);
+      if (earned > 0) { a.points = livePoints(shop, a) + earned; a.pointsAt = new Date().toISOString(); o.pointsEarned = earned; }
+    }
     await putAcct(a);
     await putOrder(o);
-    if (sign > 0 && !(await activateIfDue(shop, a, o.lang)) && !isActive(a) && a.tgId && memberRules(shop).on) {
-      const r = memberRules(shop), left = round2(r.threshold - a.spent);
-      if (left > 0) await say(a.tgId, tr(o, `⭐ Membership: ${money(shop, a.spent)} of ${money(shop, r.threshold)}. Only ${money(shop, left)} more to unlock ${r.percent}% off full-price items.`,
-        `⭐ សមាជិកភាព៖ ${money(shop, a.spent)} នៃ ${money(shop, r.threshold)}។ នៅសល់តែ ${money(shop, left)} ទៀត ដើម្បីទទួលបានការបញ្ចុះតម្លៃ ${r.percent}% លើទំនិញតម្លៃពេញ។`)).catch(() => {});
+    if (await activateIfDue(shop, a, o.lang, amt, o.id)) return;
+    if (earned > 0 && a.tgId) {
+      const bal = a.points, worth = Math.floor(bal / r.block) * r.blockValue;
+      await say(a.tgId, tr(o, `🎁 You earned <b>${earned} points</b> on order #${o.id}. Balance: <b>${bal} points</b>${worth ? ` (worth ${money(shop, worth)} off)` : ""}.\n${r.block} points = ${money(shop, r.blockValue)} off your next order. Spend ${money(shop, r.threshold)} on one order to become a member with ${r.percent}% off full-price items.`,
+        `🎁 អ្នកទទួលបាន <b>${earned} ពិន្ទុ</b> ពីការកម្មង់ #${o.id}។ សមតុល្យ៖ <b>${bal} ពិន្ទុ</b>${worth ? ` (ស្មើនឹងបញ្ចុះ ${money(shop, worth)})` : ""}។\n${r.block} ពិន្ទុ = បញ្ចុះ ${money(shop, r.blockValue)} លើការកម្មង់បន្ទាប់។ ទិញ ${money(shop, r.threshold)} ក្នុងការកម្មង់មួយ ដើម្បីក្លាយជាសមាជិក និងទទួលបានការបញ្ចុះ ${r.percent}% លើទំនិញតម្លៃពេញ។`)).catch(() => {});
     }
   }
   async function onAccountApi(body, ip) {
@@ -679,8 +728,8 @@ function makeApp(env) {
     } while (cursor);
     const act = all.filter(isActive).sort((x, y) => (x.memberNo || 0) - (y.memberNo || 0));
     const pend = all.filter((x) => !isActive(x)).sort((x, y) => (y.spent || 0) - (x.spent || 0));
-    const row = (x) => `• ${x.memberNo ? "#" + String(x.memberNo).padStart(5, "0") + " " : ""}${esc([x.firstName, x.lastName].join(" "))} · ${esc(x.phone || "")} · ${esc(x.email)} — ${money(shop, x.spent || 0)}`;
-    return `⭐ <b>Members</b> (${act.length})\n${act.slice(0, 50).map(row).join("\n") || "—"}\n\n📝 <b>Accounts, not yet ${money(shop, memberRules(shop).threshold)}</b> (${pend.length})\n${pend.slice(0, 50).map(row).join("\n") || "—"}`;
+    const row = (x) => `• ${x.memberNo ? "#" + String(x.memberNo).padStart(5, "0") + " " : ""}${esc([x.firstName, x.lastName].join(" "))} · ${esc(x.phone || "")} · ${esc(x.email)} — ${money(shop, x.spent || 0)}${livePoints(shop, x) ? ` · 🎁 ${livePoints(shop, x)} pts` : ""}`;
+    return `⭐ <b>Members</b> (${act.length})\n${act.slice(0, 50).map(row).join("\n") || "—"}\n\n📝 <b>Accounts (not members yet)</b> (${pend.length})\n${pend.slice(0, 50).map(row).join("\n") || "—"}`;
   }
 
 
@@ -877,8 +926,8 @@ function makeApp(env) {
     const res = buildOrder(shop, m.web_app_data.data, !!CARD);
     if (res.error) return say(chat, "⚠️ " + esc(res.error), { reply_markup: shopKeyboard() });
     const o = { id: await newOrderId(), ...res.order, source: "telegram", customerId: chat, username: m.from && m.from.username || "", createdAt: new Date().toISOString() };
-    let sess = null; try { sess = JSON.parse(m.web_app_data.data).session; } catch {}
-    await applyMember(shop, o, sess);
+    let raw = {}; try { raw = JSON.parse(m.web_app_data.data) || {}; } catch {}
+    await applyMember(shop, o, raw.session, raw.usePoints === true);
     await putOrder(o);
     await KV.put("cust:" + chat, String(o.id));
     await say(chat, tr(o, "🎉 Thanks! We got your order.", "🎉 អរគុណ! យើងបានទទួលការកម្មង់របស់អ្នកហើយ។") + "\n\n" + orderText(shop, o, false), { reply_markup: shopKeyboard() });
@@ -932,11 +981,12 @@ function makeApp(env) {
 
   async function setDiscount(shop, o, amt, where, user) {
     if (o.paid) return `Order #${o.id} is already paid — discount not changed.`;
-    if (amt > o.items) return `Discount can't be more than the items total (${money(shop, o.items)}).`;
-    o.discount = round2(amt);
-    o.memberDisc = false;
+    // Staff discount comes on top of the member discount and points already on the order.
+    const auto = round2((typeof o.memberDisc === "number" ? o.memberDisc : 0) + (o.pointsDisc || 0));
+    if (amt + auto > o.items) return `Discount can't be more than the items total (${money(shop, o.items)}).`;
+    o.discount = round2(amt + auto);
     o.total = round2(o.items + (o.delivery || 0) - o.discount);
-    addLog(o, o.discount ? `🏷 Discount −${money(shop, o.discount)}` : "🏷 Discount removed", user);
+    addLog(o, amt ? `🏷 Discount −${money(shop, amt)}` : "🏷 Discount removed", user);
     await putOrder(o);
     await refreshStaff(shop, o, where);
     if (o.customerId) {
@@ -1171,7 +1221,7 @@ function makeApp(env) {
     if (res.error) return { status: 400, data: { ok: false, error: res.error } };
     await KV.put(rlKey, String(used + 1), { expirationTtl: WEB_WINDOW });
     const o = { id: await newOrderId(), ...res.order, source: "web", customerId: null, createdAt: new Date().toISOString() };
-    await applyMember(shop, o, body.session);
+    await applyMember(shop, o, body.session, body.usePoints === true);
     await putOrder(o);
     await postToStaff(shop, o, "🌐 <b>New website order!</b>");
     return { status: 200, data: { ok: true, id: o.id, total: o.total, pay: o.pay, deliveryPending: o.delivery == null, bank: o.pay === "transfer" ? bankText(shop, false) : "" } };

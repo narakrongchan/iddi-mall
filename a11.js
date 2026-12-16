@@ -19,7 +19,8 @@ address: ("[" + deliveryTag() + "] " + (address || (loc ? "Pinned on map (" + lo
 note: v("fNote").slice(0, 200), pay: pay === "card" ? "cod" : pay,
 ...(loc ? { loc: { lat: loc.lat, lng: loc.lng, label: loc.label } } : {}),
 ...(window.shopLang === "km" ? { lang: "km" } : {}),
-...(window.acctSession ? { session: window.acctSession } : {})
+...(window.acctSession ? { session: window.acctSession } : {}),
+...(window.acctUsePoints ? { usePoints: true } : {})
 };
 }
 
