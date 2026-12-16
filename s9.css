@@ -1095,3 +1095,47 @@ html[lang=km] .habfact span{text-transform:none;letter-spacing:0}
 .bfsocl.s-tiktok{background:#000!important;box-shadow:inset 0 0 0 1.5px #333}
 .bfsocl.s-tiktok svg{filter:drop-shadow(-1.5px -1px 0 #25F4EE) drop-shadow(1.5px 1px 0 #FE2C55)}
 .bfsocl .kicon{box-shadow:none!important;border:0!important;padding:0!important;filter:none}
+/* ---- Membership (a22.js) ---- */
+.memsheet .mbody{max-width:620px}
+.memhero{text-align:center;padding:30px 0 18px;animation:abup .5s ease both}
+.memtitle{font-family:var(--display);font-size:clamp(34px,7vw,56px);text-transform:uppercase;line-height:1;margin:0 0 10px}
+.memintro{font-size:15px;line-height:1.65;color:#333;margin:0 auto;max-width:520px}
+.memcard{position:relative;overflow:hidden;aspect-ratio:1.586;max-width:400px;width:100%;margin:6px auto 22px;border-radius:16px!important;padding:22px 24px;color:#fff;display:flex;flex-direction:column;
+background:#0a0a0a;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2px,transparent 2px 18px),radial-gradient(circle at 85% 0%,rgba(255,255,255,.18),transparent 50%);box-shadow:0 18px 40px rgba(0,0,0,.28);animation:memcardin .8s cubic-bezier(.2,.8,.2,1) both}
+.memcard::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-100%);animation:trshine 4s ease-in-out 1s infinite}
+.memcard.on{background-color:#111;box-shadow:0 18px 40px rgba(212,63,33,.35),inset 0 0 0 2px #d43f21}
+@keyframes memcardin{from{opacity:0;transform:perspective(800px) rotateX(25deg) translateY(30px)}to{opacity:1;transform:none}}
+.memlogo{font:900 24px/1 var(--sans);letter-spacing:-.02em}
+.memkind{font-size:11px;font-weight:800;letter-spacing:.24em;color:#d43f21;margin-top:6px}
+.memname{margin-top:auto;font-size:20px;font-weight:700;letter-spacing:.02em}
+.memfoot{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:11px;font-weight:700;letter-spacing:.1em;color:#bdbdbd;text-transform:uppercase}
+.memprog{border:1.5px solid #0a0a0a;padding:16px 18px;margin-bottom:18px}
+.memprogtop{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.memprogtop strong{font-family:var(--display);font-size:30px;line-height:1}
+.memprogtop span{color:#666;font-weight:600}
+.membar{height:10px;background:#eee;overflow:hidden;border-radius:10px!important}
+.membar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0a0a0a,#d43f21);border-radius:10px!important;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.memleft{margin:10px 0 0;font-size:14px;font-weight:600}
+.memh{font-family:var(--display);font-size:28px;text-transform:uppercase;margin:6px 0 12px;line-height:1.1}
+.memform{display:flex;flex-direction:column;gap:12px;margin-bottom:22px}
+.memf{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700}
+.memf input{border:1.5px solid #cfcfcf;padding:12px 14px;font-size:16px;font-weight:500;background:#fff}
+.memf input:focus{outline:0;border-color:#0a0a0a}
+.memagree{display:flex;gap:10px;align-items:center;font-size:14px}
+.memagree input{width:20px;height:20px;accent-color:#0a0a0a}
+.memerr{color:#d43f21;font-weight:600;margin:0;min-height:0}
+.memgo{border-radius:30px!important}
+.memdone{background:#f5f5f5;padding:16px 18px;margin-bottom:22px}
+.memdone p{margin:0 0 10px;font-size:15px;line-height:1.6}
+.memedit{background:none;border:0;border-bottom:1.5px solid #0a0a0a;padding:2px 0;font-weight:800;cursor:pointer}
+.membens{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.memben{background:#0a0a0a;color:#fff;padding:14px 10px;text-align:center;display:flex;flex-direction:column;gap:3px;animation:abup .5s ease both}
+.memben:nth-child(2){background:#fff;color:#0a0a0a;border:1.5px solid #0a0a0a;animation-delay:.1s}.memben:nth-child(3){animation-delay:.2s}
+.memben strong{font-family:var(--display);font-size:24px;line-height:1.1}
+.memben span:last-child{font-size:12px;opacity:.8}
+.memic{font-size:18px;font-weight:900;color:#d43f21}
+.memtc{border-top:1px solid #eee;padding-top:10px}
+.memtc summary{cursor:pointer;font-weight:800;padding:6px 0}
+.memtc .pollist li{font-size:14px}
+.memsum span:first-child{color:#d43f21;font-weight:700}
+html[lang=km] .memtitle,html[lang=km] .memh{line-height:1.5}

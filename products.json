@@ -1782,5 +1782,22 @@
    ],
    "care": "Country/Region of Origin: Indonesia"
   }
- ]
+ ],
+ "membership": {
+  "enabled": true,
+  "threshold": 250,
+  "percent": 10,
+  "title": "ID Mall Membership",
+  "intro": "Sign up free with your Telegram account. Once your purchases reach $250, you become an ID Mall member and save 10% on full-price items, every time.",
+  "terms": [
+   "Sign-up is free and uses your Telegram account. One membership per person.",
+   "Your membership starts once your total paid purchases reach $250. Delivery fees are not counted.",
+   "Purchases are counted from paid orders placed in the ID Mall Telegram shop.",
+   "Members get 10% off all full-price items on every order.",
+   "Sale and promotional items get no extra member discount. If an order has both, the 10% applies only to the full-price items.",
+   "The member discount cannot be combined with other discounts or promotions.",
+   "Cancelled or refunded orders are removed from your total.",
+   "ID DISTRIBUTION & INVESTMENT Co., Ltd. may update these terms at any time."
+  ]
+ }
 }

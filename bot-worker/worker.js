@@ -3,6 +3,7 @@
 // WEBAPP_URL, optional BANK_DETAILS / PAYMENT_PROVIDER_TOKEN / REPORT_CHAT_ID, and the KV binding ORDERS.
 // Daily sales report: add a Cron trigger "0 15 * * *" (10 PM Cambodia time). It goes to REPORT_CHAT_ID,
 // or SELLER_CHAT_ID if that isn't set. Staff can also type /report in the order group or the seller chat.
+// Membership: /members lists members; the shop calls POST /api/member (Telegram initData) to sign up.
 const STATUS = { new: "🆕 New", confirmed: "✅ Confirmed", shipped: "🚚 On the way", delivered: "📦 Delivered", cancelled: "❌ Cancelled" };
 const PAY_LABEL = { cod: "Cash on delivery", transfer: "Bank transfer", card: "Card in Telegram" };
 // Khmer wording for customers who ordered with the shop set to ខ្មែរ (order.lang === "km").
@@ -116,7 +117,7 @@ function orderText(shop, o, forSeller) {
     return `<b>ការកម្មង់ #${o.id}</b> · ${STATUS_KM[o.status]}${o.paid ? " · 💳 បានបង់ប្រាក់" : ""}\n` +
       (when ? `🕒 ${when}\n` : "") +
       `\n${rows}\n` +
-      (o.discount ? `បញ្ចុះតម្លៃ — −${money(shop, o.discount)}\n` : "") +
+      (o.discount ? `${o.memberDisc ? "⭐ សមាជិក 10% (ទំនិញតម្លៃពេញ)" : "បញ្ចុះតម្លៃ"} — −${money(shop, o.discount)}\n` : "") +
       (pending ? `ថ្លៃដឹកជញ្ជូន — <i>នឹងបញ្ជាក់ជូន (អាស្រ័យលើទីតាំង)</i>\n<b>សរុប — ${money(shop, o.total)} + ថ្លៃដឹកជញ្ជូន</b>\n`
         : `ថ្លៃដឹកជញ្ជូន — ${money(shop, o.delivery)}\n<b>សរុប — ${money(shop, o.total)}</b>\n`) +
       `\nការបង់ប្រាក់៖ ${PAY_KM[o.pay]}\nដឹកជូន៖ ${esc(o.name)}, ${esc(o.address)}`;
@@ -124,12 +125,12 @@ function orderText(shop, o, forSeller) {
   let t = `<b>Order #${o.id}</b> · ${STATUS[o.status]}${o.paid ? " · 💳 Paid" : ""}\n` +
     (when ? `🕒 ${when}\n` : "") +
     `\n${rows}\n` +
-    (o.discount ? `Discount — −${money(shop, o.discount)}\n` : "") +
+    (o.discount ? `${o.memberDisc ? "⭐ Member 10% (full-price items)" : "Discount"} — −${money(shop, o.discount)}\n` : "") +
     (pending ? `Delivery — <i>to be confirmed (depends on location)</i>\n<b>Total — ${money(shop, o.total)} + delivery</b>\n`
       : `Delivery — ${money(shop, o.delivery)}\n<b>Total — ${money(shop, o.total)}</b>\n`) +
     `\nPayment: ${PAY_LABEL[o.pay]}\n`;
   if (forSeller) {
-    t += `\n👤 ${esc(o.name)}\n📞 ${esc(o.phone)}\n`;
+    t += `\n👤 ${esc(o.name)}${o.member ? " ⭐ <b>Member</b>" : ""}\n📞 ${esc(o.phone)}\n`;
     if (isKm(o)) t += `🇰🇭 Customer uses Khmer (bot replies to them in Khmer)\n`;
     if (o.email) t += `✉️ ${esc(o.email)}\n`;
     t += `🏠 ${esc(o.address)}\n`;
@@ -458,6 +459,128 @@ function makeApp(env) {
   const getOrder = async (id) => KV.get("order:" + id, "json");
   const putOrder = (o) => KV.put("order:" + o.id, JSON.stringify(o));
 
+  // ---------- Membership ----------
+  // Telegram customers sign up in the shop (Log In). Paid orders add to their total; once the total
+  // reaches shop.membership.threshold ($250) they become members and get percent (10%) off
+  // full-price items. Sale items never get the extra member discount.
+  const memberRules = (shop) => {
+    const m = shop.membership || {};
+    return { threshold: Number(m.threshold) || 250, percent: Number(m.percent) || 10, on: m.enabled !== false };
+  };
+  const getMember = async (id) => id ? KV.get("member:" + id, "json") : null;
+  const putMember = (mb) => KV.put("member:" + mb.id, JSON.stringify(mb));
+  const isActive = (mb) => !!mb && mb.status === "active";
+  function memberView(shop, mb) {
+    const r = memberRules(shop);
+    if (!mb) return { joined: false, status: "none", spent: 0, threshold: r.threshold, percent: r.percent };
+    return { joined: !!mb.joinedAt, status: mb.status, spent: round2(mb.spent || 0), threshold: r.threshold, percent: r.percent,
+      name: mb.name || "", phone: mb.phone || "", dob: mb.dob || "", email: mb.email || "", memberNo: mb.memberNo || null, since: mb.activeAt || null };
+  }
+  async function verifyInitData(initData) {
+    if (!initData || typeof initData !== "string" || !BOT_TOKEN) return null;
+    const params = new URLSearchParams(initData);
+    const hash = params.get("hash"); if (!hash) return null;
+    params.delete("hash");
+    const check = [...params.entries()].sort(([a], [b]) => a < b ? -1 : 1).map(([k, v]) => `${k}=${v}`).join("\n");
+    const enc = new TextEncoder();
+    const hmac = async (keyBytes, msg) => new Uint8Array(await crypto.subtle.sign("HMAC", await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]), enc.encode(msg)));
+    const secret = await hmac(enc.encode("WebAppData"), BOT_TOKEN);
+    const sig = [...await hmac(secret, check)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    if (sig !== hash) return null;
+    const authDate = Number(params.get("auth_date")) || 0;
+    if (Date.now() / 1000 - authDate > 7 * 86400) return null;
+    try { return JSON.parse(params.get("user") || "null"); } catch { return null; }
+  }
+  async function activateIfDue(shop, mb, lang) {
+    const r = memberRules(shop);
+    if (!r.on || isActive(mb) || !mb.joinedAt || (mb.spent || 0) < r.threshold) return false;
+    mb.status = "active";
+    mb.activeAt = new Date().toISOString();
+    mb.memberNo = Number(await KV.get("memberNext")) || 1;
+    await KV.put("memberNext", String(mb.memberNo + 1));
+    await putMember(mb);
+    const no = String(mb.memberNo).padStart(5, "0");
+    const km = lang === "km";
+    await say(mb.id, km
+      ? `🎉 <b>សូមអបអរសាទរ!</b> អ្នកឥឡូវជាសមាជិក <b>${esc(shop.shopName)}</b> ហើយ (លេខ #${no})។\n⭐ អ្នកទទួលបានការបញ្ចុះតម្លៃ <b>${r.percent}%</b> លើទំនិញតម្លៃពេញ ក្នុងរាល់ការកម្មង់។\nទំនិញបញ្ចុះតម្លៃ (Sale) មិនទទួលបានការបញ្ចុះតម្លៃបន្ថែមទេ។`
+      : `🎉 <b>Congratulations!</b> You're now an <b>${esc(shop.shopName)}</b> member (#${no}).\n⭐ You get <b>${r.percent}% off full-price items</b> on every order.\nSale items don't get an extra member discount.`).catch(() => {});
+    await notifyStaff((c) => say(c, `⭐ New member #${no}: ${esc(mb.name || "")} ${mb.phone ? "· " + esc(mb.phone) : ""} (total spent ${money(shop, mb.spent)})`));
+    return true;
+  }
+  // A paid order adds its goods total (after discounts, without delivery) once.
+  async function countSpend(shop, o, sign) {
+    if (!o.customerId) return;
+    if (sign > 0 && o.counted) return;
+    if (sign < 0 && !o.counted) return;
+    const amt = round2(Math.max(0, (o.items || 0) - (o.discount || 0)));
+    const mb = (await getMember(o.customerId)) || { id: o.customerId, status: "pending", spent: 0, orders: [] };
+    mb.spent = round2(Math.max(0, (mb.spent || 0) + sign * amt));
+    mb.orders = (mb.orders || []).filter((x) => x !== o.id);
+    if (sign > 0) mb.orders.push(o.id);
+    if (!mb.name && o.name) mb.name = o.name;
+    if (!mb.phone && o.phone) mb.phone = o.phone;
+    o.counted = sign > 0;
+    await putMember(mb);
+    await putOrder(o);
+    if (sign > 0 && !(await activateIfDue(shop, mb, o.lang)) && !isActive(mb) && o.customerId) {
+      const r = memberRules(shop);
+      if (!r.on) return;
+      const left = round2(r.threshold - mb.spent);
+      if (!mb.joinedAt && mb.spent >= r.threshold)
+        await say(o.customerId, tr(o, `⭐ Your purchases have reached ${money(shop, mb.spent)}. Sign up in the shop (Log In) to become a member and get ${r.percent}% off full-price items!`,
+          `⭐ ការទិញរបស់អ្នកបានដល់ ${money(shop, mb.spent)}។ សូមចុះឈ្មោះក្នុងហាង (ចូលគណនី) ដើម្បីក្លាយជាសមាជិក និងទទួលបានការបញ្ចុះតម្លៃ ${r.percent}% លើទំនិញតម្លៃពេញ!`)).catch(() => {});
+      else if (mb.joinedAt && left > 0)
+        await say(o.customerId, tr(o, `⭐ Membership: ${money(shop, mb.spent)} of ${money(shop, r.threshold)}. Only ${money(shop, left)} more to unlock ${r.percent}% off full-price items.`,
+          `⭐ សមាជិកភាព៖ ${money(shop, mb.spent)} នៃ ${money(shop, r.threshold)}។ នៅសល់តែ ${money(shop, left)} ទៀត ដើម្បីទទួលបានការបញ្ចុះតម្លៃ ${r.percent}% លើទំនិញតម្លៃពេញ។`)).catch(() => {});
+    }
+  }
+  // Member discount: percent off lines that are not on sale.
+  async function applyMember(shop, o) {
+    const r = memberRules(shop);
+    if (!r.on || !o.customerId) return;
+    const mb = await getMember(o.customerId);
+    if (!isActive(mb)) return;
+    o.member = mb.memberNo || true;
+    const full = o.lines.filter((l) => !l.was).reduce((s, l) => s + l.price * l.qty, 0);
+    const d = round2(full * r.percent / 100);
+    if (d > 0) {
+      o.discount = d; o.memberDisc = true;
+      o.total = round2(o.items + (o.delivery || 0) - d);
+    }
+  }
+  async function onMemberApi(body) {
+    const shop = await loadShop();
+    const u = await verifyInitData(body && body.initData);
+    if (!u || !u.id) return { status: 401, data: { ok: false, error: "Please open the shop inside Telegram to use membership." } };
+    let mb = await getMember(u.id);
+    if (body.action === "join") {
+      const str = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : "";
+      const name = str(body.name, 80), phone = str(body.phone, 30);
+      let dob = str(body.dob, 10); if (dob && !/^\d{4}-\d{2}-\d{2}$/.test(dob)) dob = "";
+      let email = str(body.email, 120); if (email && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) email = "";
+      if (!name || !/\d{6,}/.test(phone.replace(/\D/g, ""))) return { status: 400, data: { ok: false, error: body.lang === "km" ? "សូមបញ្ចូលឈ្មោះ និងលេខទូរស័ព្ទ។" : "Please enter your name and phone number." } };
+      const isNew = !mb || !mb.joinedAt;
+      mb = { ...(mb || { id: u.id, status: "pending", spent: 0, orders: [] }), name, phone, dob, email, username: u.username || "", joinedAt: (mb && mb.joinedAt) || new Date().toISOString() };
+      await putMember(mb);
+      if (isNew) await notifyStaff((c) => say(c, `📝 Membership sign-up: ${esc(name)} · ${esc(phone)}${u.username ? " · @" + esc(u.username) : ""} (spent so far ${money(shop, mb.spent || 0)})`));
+      await activateIfDue(shop, mb, body.lang);
+    }
+    return { status: 200, data: { ok: true, member: memberView(shop, mb) } };
+  }
+  async function membersText(shop) {
+    const all = [];
+    let cursor;
+    do {
+      const page = await KV.list({ prefix: "member:", cursor });
+      for (const k of page.keys) { const mb = await KV.get(k.name, "json"); if (mb && mb.joinedAt) all.push(mb); }
+      cursor = page.list_complete ? null : page.cursor;
+    } while (cursor);
+    const act = all.filter(isActive).sort((a, b) => (a.memberNo || 0) - (b.memberNo || 0));
+    const pend = all.filter((x) => !isActive(x)).sort((a, b) => (b.spent || 0) - (a.spent || 0));
+    const row = (x) => `• ${x.memberNo ? "#" + String(x.memberNo).padStart(5, "0") + " " : ""}${esc(x.name || "")} · ${esc(x.phone || "")}${x.username ? " · @" + esc(x.username) : ""} — ${money(shop, x.spent || 0)}`;
+    return `⭐ <b>Members</b> (${act.length})\n${act.slice(0, 60).map(row).join("\n") || "—"}\n\n📝 <b>Signed up, not yet ${money(shop, memberRules(shop).threshold)}</b> (${pend.length})\n${pend.slice(0, 60).map(row).join("\n") || "—"}`;
+  }
+
   async function newOrderId() {
     let id = Number(await KV.get("next")) || 1001;
     while (await KV.get("order:" + id)) id++;
@@ -563,6 +686,7 @@ function makeApp(env) {
       addLog(o, "💳 Paid by card", "Customer");
       await putOrder(o);
       await syncStock(o);
+      await countSpend(shop2, o, 1);
       await say(chat, tr(o, `💳 Payment received for order #${o.id}. Thank you! We're preparing it now.`, `💳 យើងបានទទួលការបង់ប្រាក់សម្រាប់ការកម្មង់ #${o.id}។ អរគុណ! យើងកំពុងរៀបចំទំនិញឥឡូវនេះ។`));
       await refreshStaff(shop2, o, null);
       await sendInvoiceToCustomer(shop2, o, "card");
@@ -621,6 +745,9 @@ function makeApp(env) {
       }
       return;
     }
+    if (cmd === "/members" && (STAFF_CHATS.includes(String(chat)) || String(m.from && m.from.id) === SELLER_CHAT_ID)) {
+      return say(chat, await membersText(await loadShop()));
+    }
     if (cmd === "/report" && (STAFF_CHATS.includes(String(chat)) || String(m.from && m.from.id) === SELLER_CHAT_ID)) {
       const r = reportRange(text.split(/\s+/).slice(1).join(" "), Date.now());
       if (!r) return say(chat, "📊 <b>Sales report</b>\n/report — today (since 10 PM yesterday)\n/report yesterday\n/report 2026-12-15 — that day\n/report month — this month so far\n/report lastmonth\n/report 2026-12 — that month");
@@ -647,6 +774,7 @@ function makeApp(env) {
     const res = buildOrder(shop, m.web_app_data.data, !!CARD);
     if (res.error) return say(chat, "⚠️ " + esc(res.error), { reply_markup: shopKeyboard() });
     const o = { id: await newOrderId(), ...res.order, source: "telegram", customerId: chat, username: m.from && m.from.username || "", createdAt: new Date().toISOString() };
+    await applyMember(shop, o);
     await putOrder(o);
     await KV.put("cust:" + chat, String(o.id));
     await say(chat, tr(o, "🎉 Thanks! We got your order.", "🎉 អរគុណ! យើងបានទទួលការកម្មង់របស់អ្នកហើយ។") + "\n\n" + orderText(shop, o, false), { reply_markup: shopKeyboard() });
@@ -702,6 +830,7 @@ function makeApp(env) {
     if (o.paid) return `Order #${o.id} is already paid — discount not changed.`;
     if (amt > o.items) return `Discount can't be more than the items total (${money(shop, o.items)}).`;
     o.discount = round2(amt);
+    o.memberDisc = false;
     o.total = round2(o.items + (o.delivery || 0) - o.discount);
     addLog(o, o.discount ? `🏷 Discount −${money(shop, o.discount)}` : "🏷 Discount removed", user);
     await putOrder(o);
@@ -791,6 +920,7 @@ function makeApp(env) {
     o.paidAt = new Date().toISOString();
     addLog(o, `💰 Payment received ${money(shop, o.total)}`, user);
     await syncStock(o);
+    await countSpend(shop, o, 1);
     await sendInvoiceToCustomer(shop, o, "paid");
     await refreshStaff(shop, o, where);
   }
@@ -891,6 +1021,7 @@ function makeApp(env) {
     addLog(o, STATUS[st], q.from);
     await putOrder(o);
     await syncStock(o);
+    if (st === "cancelled") await countSpend(shop, o, -1);
     await answer(`Order #${o.id}: ${STATUS[st]}`);
     if (st === "confirmed" && wasNew) {
       await sendInvoiceToCustomer(shop, o, "confirm");
@@ -941,7 +1072,7 @@ function makeApp(env) {
     return { status: 200, data: { ok: true, id: o.id, total: o.total, pay: o.pay, deliveryPending: o.delivery == null, bank: o.pay === "transfer" ? bankText(shop, false) : "" } };
   }
 
-  return { api, onUpdate, onWebOrder, onMessage, onCallback, dailyReport, sendReport };
+  return { api, onUpdate, onWebOrder, onMemberApi, onMessage, onCallback, dailyReport, sendReport };
 }
 
 export default {
@@ -963,6 +1094,17 @@ export default {
         console.log("Update failed: " + e.message);
       }
       return new Response("ok");
+    }
+    if (url.pathname === "/api/member") {
+      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+      if (request.method !== "POST") return json({ ok: false, error: "Use POST" }, 405, cors);
+      try {
+        const r = await app.onMemberApi(await request.json());
+        return json(r.data, r.status, cors);
+      } catch (e) {
+        console.log("Member API failed: " + e.message);
+        return json({ ok: false, error: "Membership is not available right now. Please try again." }, 500, cors);
+      }
     }
     if (url.pathname === "/api/order") {
       if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
