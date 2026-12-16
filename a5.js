@@ -61,7 +61,7 @@ renderPay();
 
 function payOptions(){
 const list = [];
-list.push({ v: "transfer", i: "🏦", t: "ABA / KHQR / Bank Transfer", d: "Full payment before delivery. Send us the payment receipt to confirm your order." });
+list.push({ v: "transfer", i: "🏦", t: "ABA / KHQR / Bank Transfer", d: "Full payment before delivery. After we confirm your order, our team sends you the ABA / KHQR payment QR code." });
 if (shop.allowCod) list.push({ v: "cod", i: "💵", t: "Cash on Delivery", d: "Pay in cash when your order arrives" });
 if (cardPayEnabled) list.push({ v: "card", t: "Card in Telegram", d: "Pay securely by card inside Telegram" });
 return list;

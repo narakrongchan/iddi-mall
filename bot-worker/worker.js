@@ -984,7 +984,7 @@ function makeApp(env) {
     } else if (o.pay === "transfer") {
       const details = bankText(shop);
       await say(chat, details ? payAsk(shop, o, details)
-        : tr(o, `🏦 We'll send you the bank details for <b>${money(shop, o.total)}</b> shortly.`, `🏦 យើងនឹងផ្ញើព័ត៌មានគណនីធនាគារសម្រាប់ <b>${money(shop, o.total)}</b> ឆាប់ៗនេះ។`));
+        : tr(o, `🏦 Our team will confirm your order and send you the ABA / KHQR payment QR code for <b>${money(shop, o.total)}</b> shortly.`, `🏦 ក្រុមការងាររបស់យើងនឹងបញ្ជាក់ការកម្មង់ ហើយផ្ញើ QR កូដ ABA / KHQR សម្រាប់បង់ប្រាក់ <b>${money(shop, o.total)}</b> ជូនអ្នកឆាប់ៗនេះ។`));
     }
     await postToStaff(shop, o, "🛒 <b>New order!</b>");
   }

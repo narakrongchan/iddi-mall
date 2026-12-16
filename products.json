@@ -13,11 +13,6 @@
  ],
  "deliveryNote": "Phnom Penh: 1–2 working days. Provinces: 2–3 working days. Delivery fee depends on your location.",
  "orderApi": "https://iddi-mall-bot.narakrongchan1717.workers.dev/api/order",
- "bank": {
-  "name": "ABA Bank",
-  "accountName": "YOUR NAME",
-  "accountNumber": "000 000 000"
- },
  "mapCenter": [
   11.5642621,
   104.8852017

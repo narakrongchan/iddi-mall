@@ -53,9 +53,9 @@ const card = el("div", "tcard");
 card.append(el("div", "ticon", "✓"), el("h2", "", "Thank you, " + order.name.split(" ")[0] + "!"),
 el("p", "tnum", "Order #" + res.id + " · " + money(res.total) + (res.deliveryPending ? " + delivery" : "")));
 card.appendChild(el("p", "", res.deliveryPending
-? "We'll call you on " + order.phone + " to confirm the delivery fee" + (res.pay === "transfer" ? " and the final total to transfer to the account below (reference #" + res.id + ")." : " for your location.")
+? "We'll call you on " + order.phone + " to confirm the delivery fee" + (res.pay === "transfer" ? " and final total, then send you the payment QR code (order #" + res.id + ")." : " for your location.")
 : res.pay === "transfer"
-? "Please transfer the total to the account below and add #" + res.id + " as the reference."
+? "Our team will confirm your order and send you the payment QR code (order #" + res.id + ")."
 : "We'll call you on " + order.phone + " to confirm your delivery."));
 if (res.pay === "transfer" && res.bank){
 card.appendChild(el("pre", "tbank", res.bank));
