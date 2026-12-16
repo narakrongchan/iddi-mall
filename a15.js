@@ -135,30 +135,7 @@ if (!v) continue; specs.append(el("dt", "", k), el("dd", "", v));
 sc.appendChild(specs);
 if (p.care){ const cw = el("div", "pdpcare"); p.care.split(/\n+/).filter(Boolean).forEach(line => cw.appendChild(el("p", "", line))); sc.appendChild(cw); }
 folds.appendChild(fold("Specs & Care", sc));
-// Reviews
-const revs = (p.reviews || []).filter(r => r && r.text);
-const rated = revs.filter(r => r.rating > 0);
-const avg = rated.length ? rated.reduce((a, r) => a + Number(r.rating), 0) / rated.length : 0;
-const rv = el("div", "");
-if (revs.length){
-if (avg){ const top = el("div", "pdprevtop"); top.append(el("strong", "", avg.toFixed(1)), stars(avg), el("span", "pdpmuted", revs.length + (revs.length === 1 ? " review" : " reviews"))); rv.appendChild(top); }
-for (const r of revs){
-const it = el("div", "pdprev");
-if (r.rating) it.appendChild(stars(r.rating));
-it.appendChild(el("p", "", r.text));
-if (r.name) it.appendChild(el("div", "pdpmuted", "— " + r.name));
-rv.appendChild(it);
-}
-} else rv.appendChild(el("p", "pdpmuted", "No reviews yet. Bought this item? We'd love to hear what you think."));
-if (tgUrl) rv.appendChild(askBtn("Send us your review"));
-folds.appendChild(fold("Reviews", rv, false, { count: revs.length, rating: avg }));
-// Q&A
-const qa = (p.qa || []).filter(x => x && x.q);
-const qv = el("div", "");
-if (qa.length) for (const x of qa){ const it = el("div", "pdpqa"); it.append(el("p", "pdpq", "Q: " + x.q)); if (x.a) it.append(el("p", "", "A: " + x.a)); qv.appendChild(it); }
-else qv.appendChild(el("p", "pdpmuted", "No questions yet."));
-if (tgUrl) qv.appendChild(askBtn("Ask a question"));
-folds.appendChild(fold("Q&A", qv, false, { count: qa.length }));
+// Reviews and Q&A sections removed at the owner's request (2026-12-16).
 // Delivery & Payment
 const del = [pol("Delivery") || shop.deliveryNote, pol("Payment"), pol("Return, Exchange & Refund")].filter(Boolean).join("\n").split("\n").map(l => l.replace(/^# /, "")).join("\n");
 if (del) folds.appendChild(fold("Delivery & Payment", del));
