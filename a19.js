@@ -82,3 +82,18 @@ const sync = () => { const i = Math.round(track.scrollLeft / Math.max(1, track.c
 track.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true });
 requestAnimationFrame(sync);
 };
+
+// Product Details fold: description, then "Benefits" / "What's New" and "Product Details" bullet lists.
+const baseProduct19c = renderProduct;
+renderProduct = function(){
+baseProduct19c();
+const p = product(current); if (!p) return;
+const body = $("product").querySelector(".pdpfold .pdpfoldbody"); if (!body) return;
+const list = (title, items) => {
+if (!items || !items.length) return;
+if (title) body.appendChild(el("div", "pdplisth", title));
+const ul = el("ul", "pdplist"); items.forEach(t => ul.appendChild(el("li", "", t))); body.appendChild(ul);
+};
+list(p.highlightsTitle || "Benefits", p.highlights);
+list("Product Details", p.details);
+};
