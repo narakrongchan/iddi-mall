@@ -969,3 +969,4 @@ html[lang=km] .shelf.deals .shelftitle,html[lang=km] .shelf .shelftitle,html[lan
 .trustclose::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-100%);animation:trshine 3.5s ease-in-out infinite}
 @keyframes trshine{60%,100%{transform:translateX(100%)}}
 html[lang=km] .abtitle,html[lang=km] .abh,html[lang=km] .abband h3,html[lang=km] .trusttitle,html[lang=km] .abclose,html[lang=km] .trustclose{line-height:1.5}
+html[lang=km] .abfact strong{line-height:1.6;font-size:20px}html[lang=km] .abfact span{text-transform:none;letter-spacing:0}
