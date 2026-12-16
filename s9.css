@@ -922,3 +922,50 @@ html[lang=km] .shelf.deals .shelftitle,html[lang=km] .shelf .shelftitle,html[lan
 .bfpolh{font-weight:700;color:#fff;margin:12px 0 6px}
 .bfpollist{margin:0;padding-left:18px;color:#bdbdbd;font-size:14px;line-height:1.6}
 .bfpollist li{margin:3px 0}
+/* ---- About Us page + home trust strip (a21.js) ---- */
+.aboutmodal{padding:0;align-items:stretch}
+.aboutsheet{max-width:none!important;width:100%;height:100%;max-height:none;border-radius:0!important;border:0!important}
+.aboutsheet .mhead{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #eee}
+.aboutsheet .mbody{max-width:960px;margin:0 auto;padding:0 18px 40px;gap:0}
+.abhero{padding:40px 0 26px;text-align:center;animation:abup .6s ease both}
+.abkicker{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#757575}
+.abtitle{font-family:var(--display);font-size:clamp(44px,9vw,86px);line-height:.95;text-transform:uppercase;margin:10px 0 12px;letter-spacing:.01em}
+.abtag{font-size:clamp(16px,2.4vw,20px);font-weight:700;margin:0 auto;max-width:620px}
+.abfacts{display:flex;justify-content:center;gap:10px;margin-top:22px;flex-wrap:wrap}
+.abfact{border:1.5px solid #0a0a0a;padding:10px 16px;min-width:120px;display:flex;flex-direction:column;align-items:center}
+.abfact strong{font-family:var(--display);font-size:24px;line-height:1.1;text-transform:uppercase}
+.abfact span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#555;text-align:center}
+.abintro{max-width:720px;margin:0 auto;padding:8px 0 10px}
+.abintro p{font-size:16px;line-height:1.7;color:#222;margin:0 0 14px}
+.abintro p:first-child{font-size:18px;font-weight:600;color:#0a0a0a}
+.abh{font-family:var(--display);font-size:clamp(26px,4.5vw,38px);text-transform:uppercase;margin:28px 0 14px;line-height:1.1}
+.abwhy{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.abcard{background:#f5f5f5;padding:18px 16px;display:flex;flex-direction:column;gap:6px;animation:abup .5s ease both;animation-delay:calc(var(--i)*80ms + .2s);transition:transform .2s,background .2s}
+.abcard:hover{transform:translateY(-3px);background:#ececec}
+.abcard strong{font-size:15px;font-weight:800}
+.abcard p{margin:0;font-size:13.5px;line-height:1.5;color:#444}
+.abicon,.trusticon{width:38px;height:38px;border-radius:50%;background:#0a0a0a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;margin-bottom:4px}
+.abband{background:#0a0a0a;color:#fff;padding:34px 24px;margin:30px 0 0;text-align:center}
+.abband h3{font-family:var(--display);font-size:clamp(28px,5vw,46px);text-transform:uppercase;margin:0 0 14px;line-height:1.05}
+.abband p{max-width:680px;margin:0 auto 12px;font-size:15.5px;line-height:1.7;color:#ddd}
+.abclose{text-align:center;font-family:var(--display);font-size:clamp(18px,3vw,26px);text-transform:uppercase;letter-spacing:.02em;margin:24px 0 6px;line-height:1.2}
+.abshop{display:block;margin:24px auto 0;background:#0a0a0a;color:#fff;border:0;border-radius:30px;padding:14px 34px;font-weight:800;font-size:15px;cursor:pointer}
+.aboutsheet .arow{max-width:none;width:100%;margin:0}
+@keyframes abup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.trust{margin:0 0 34px;padding:26px 0 0;border-top:1px solid #eee}
+.trusthead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.trusttitle{font-family:var(--display);font-size:clamp(26px,4.5vw,40px);text-transform:uppercase;margin:0;line-height:1.1}
+.trustsub{margin:4px 0 0;font-size:14px;font-weight:600;color:#555}
+.trustmore{background:none;border:0;border-bottom:1.5px solid #0a0a0a;padding:2px 0;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap;color:#0a0a0a}
+.trustrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(190px,1fr);gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.trustrow::-webkit-scrollbar{display:none}
+.trustcard{background:#f5f5f5;border:0;text-align:left;padding:18px 16px;display:flex;flex-direction:column;gap:5px;cursor:pointer;color:#0a0a0a;opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s ease,background .2s;transition-delay:calc(var(--i)*90ms)}
+.trust.in .trustcard{opacity:1;transform:none}
+.trustcard:hover{background:#ececec}
+.trust.in .trustcard:hover{transform:translateY(-3px)}
+.trustcard strong{font-size:15px;font-weight:800;line-height:1.25}
+.trusttxt{font-size:13px;line-height:1.45;color:#555}
+.trustclose{margin-top:14px;background:#0a0a0a;color:#fff;text-align:center;padding:12px;font-family:var(--display);font-size:clamp(15px,2.4vw,20px);text-transform:uppercase;letter-spacing:.03em;overflow:hidden;position:relative}
+.trustclose::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-100%);animation:trshine 3.5s ease-in-out infinite}
+@keyframes trshine{60%,100%{transform:translateX(100%)}}
+html[lang=km] .abtitle,html[lang=km] .abh,html[lang=km] .abband h3,html[lang=km] .trusttitle,html[lang=km] .abclose,html[lang=km] .trustclose{line-height:1.5}

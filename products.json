@@ -72,8 +72,51 @@
    }
   ],
   "email": "iddistribution17@gmail.com",
-  "about": "ID Mall is the online shop of ID Lifestyle, the official distributor of NIKE, Under Armour and On in Cambodia. Order here in Telegram and our team confirms every order with you.",
-  "instagram": "underarmourkh"
+  "about": "ID DISTRIBUTION & INVESTMENT Co., Ltd. is a locally registered Cambodian company established in 2022 and an official distributor of Nike and Under Armour in Cambodia.",
+  "instagram": "underarmourkh",
+  "aboutPage": {
+   "title": "About Us",
+   "tagline": "Authentic Products. Trusted Distributor. Proudly Cambodian.",
+   "intro": [
+    "ID DISTRIBUTION & INVESTMENT Co., Ltd. is a locally registered Cambodian company established in 2022 and an official distributor of Nike and Under Armour in Cambodia.",
+    "We are committed to bringing world-class sportswear, footwear and accessories to Cambodian customers. All our products are 100% authentic, officially imported through authorized distribution channels, ensuring quality, authenticity and customer confidence.",
+    "Our mission is to inspire an active and healthy lifestyle by providing genuine international brands, exceptional customer service and a reliable shopping experience, both online and in-store."
+   ],
+   "whyTitle": "Why Shop With Us?",
+   "why": [
+    {
+     "icon": "✓",
+     "title": "100% Authentic Products",
+     "text": "Genuine Nike and Under Armour products."
+    },
+    {
+     "icon": "★",
+     "title": "Official Distributor",
+     "text": "Products imported through authorized distribution channels."
+    },
+    {
+     "icon": "🇰🇭",
+     "title": "Registered Cambodian Company",
+     "text": "Established in 2022."
+    },
+    {
+     "icon": "🔒",
+     "title": "Shop With Confidence",
+     "text": "Secure payments and reliable customer service."
+    },
+    {
+     "icon": "♥",
+     "title": "Support Local Business",
+     "text": "Your purchase contributes to local employment and Cambodia's economic growth."
+    }
+   ],
+   "localTitle": "Shop Authentic. Support Local.",
+   "local": [
+    "When you shop with us, you are not only choosing genuine international brands but also supporting a Cambodian business, creating local employment opportunities and contributing to the growth of our local economy.",
+    "We sincerely appreciate your trust and support. Together, let's build a stronger Cambodian business community."
+   ],
+   "closing": "Global Brands. Local Commitment. Authentic Experiences."
+  }
  },
  "banners": [
   {
