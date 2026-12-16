@@ -301,418 +301,1266 @@
  ],
  "products": [
   {
-   "id": "bb-ball",
-   "name": "Indoor/Outdoor Basketball",
+   "id": "ib6200-381",
+   "name": "Brazil The Nike Polo",
+   "subtitle": "Men's Nike Dri-FIT Football Polo",
    "brand": "NIKE",
-   "category": "Basketball",
-   "subcategory": "Equipment",
-   "gender": "Unisex",
-   "price": 25,
+   "category": "Football/Soccer",
+   "subcategory": "Apparel",
+   "gender": "Men",
+   "price": 94.99,
    "images": [
-    "https://images.unsplash.com/photo-1595795279832-13f0df36fbb9?w=800&h=1000&fit=crop&auto=format&q=80"
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/9c37bd55-fe54-4c48-a9fc-d1e7d9c955ba/CBF+THE+NIKE+POLO+DF+2.0.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/2fc0db51-9df0-4eb4-a860-a818f70c08c7/CBF+THE+NIKE+POLO+DF+2.0.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/d889110b-61ff-469c-bf7c-cc6d3c2be83d/CBF+THE+NIKE+POLO+DF+2.0.png"
    ],
+   "style": "IB6200",
+   "colorCode": "381",
+   "colorName": "Geode Teal/Lt Photo Blue/Midwest Gold",
+   "emoji": "👕",
+   "description": "This isn't your average polo. It's The Nike Polo. Every detail, from its innovative, sweat-wicking fabric to the Brazil details, has been thoughtfully crafted to meet the needs of the everyday you. The result is a classic-fit, street-ready style that looks at home on the course, the pitch and everywhere else.",
+   "inStock": true,
+   "stock": 10,
+   "sku": "IB6200-381",
+   "discountPrice": 80.0,
    "options": {
     "Size": [
-     "5",
-     "6",
-     "7"
+     "XS",
+     "S",
+     "M",
+     "L",
+     "XL",
+     "2XL"
     ]
    },
-   "emoji": "🏀",
-   "description": "Sample product — replace it with your real item in the admin page.",
-   "inStock": true,
-   "stock": 5,
-   "discountPrice": 19,
-   "bestSeller": true,
-   "sku": "NK-1001"
+   "variants": [
+    {
+     "opts": {
+      "Size": "XS"
+     },
+     "sku": "IB6200-381-XS"
+    },
+    {
+     "opts": {
+      "Size": "S"
+     },
+     "sku": "IB6200-381-S"
+    },
+    {
+     "opts": {
+      "Size": "M"
+     },
+     "sku": "IB6200-381-M"
+    },
+    {
+     "opts": {
+      "Size": "L"
+     },
+     "sku": "IB6200-381-L"
+    },
+    {
+     "opts": {
+      "Size": "XL"
+     },
+     "sku": "IB6200-381-XL"
+    },
+    {
+     "opts": {
+      "Size": "2XL"
+     },
+     "sku": "IB6200-381-2XL"
+    }
+   ],
+   "isNew": true,
+   "bestSeller": true
   },
   {
-   "id": "fs-ball",
-   "name": "Match Soccer Ball",
+   "id": "ih7965-236",
+   "name": "Nike Varsity Elite",
+   "subtitle": "Backpack",
    "brand": "NIKE",
    "category": "Football/Soccer",
    "subcategory": "Equipment",
    "gender": "Unisex",
-   "price": 22,
-   "images": [
-    "https://images.unsplash.com/photo-1575361204480-aadea25e6e68?w=800&h=1000&fit=crop&auto=format&q=80"
-   ],
-   "options": {
-    "Size": [
-     "4",
-     "5"
-    ]
-   },
-   "emoji": "⚽",
-   "description": "Sample product — replace it with your real item in the admin page.",
+   "price": 117.99,
+   "images": [],
+   "style": "IH7965",
+   "colorCode": "236",
+   "colorName": "Cream Ii/Black/Black",
+   "emoji": "🎒",
+   "description": "Nike Varsity Elite Backpack.",
    "inStock": true,
    "stock": 5,
-   "bestSeller": true,
-   "sku": "NK-1002"
+   "sku": "IH7965-236",
+   "discountPrice": 100.0
   },
   {
-   "id": "g-polo",
-   "name": "Golf Polo Shirt",
-   "brand": "Under Armour",
-   "category": "Golf",
-   "subcategory": "Apparel",
-   "gender": "Men",
-   "price": 28,
-   "images": [
-    "https://images.unsplash.com/photo-1611374243147-44a702c2d44c?w=800&h=1000&fit=crop&auto=format&q=80"
-   ],
-   "options": {
-    "Size": [
-     "M",
-     "L",
-     "XL"
-    ]
-   },
-   "emoji": "⛳",
-   "description": "Sample product — replace it with your real item in the admin page.",
-   "inStock": true,
-   "stock": 5,
-   "isNew": true,
-   "sku": "UA-1003"
-  },
-  {
-   "id": "g-balls",
-   "name": "Golf Balls (12 pack)",
-   "brand": "",
-   "category": "Golf",
-   "subcategory": "Equipment",
-   "gender": "Unisex",
-   "price": 30,
-   "images": [
-    "https://images.unsplash.com/photo-1562204320-31975a5e09ce?w=800&h=1000&fit=crop&auto=format&q=80"
-   ],
-   "options": {},
-   "emoji": "⛳",
-   "description": "Sample product — replace it with your real item in the admin page.",
-   "inStock": true,
-   "stock": 5,
-   "discountPrice": 24,
-   "sku": "IDM-1004"
-  },
-  {
-   "id": "wt-mat",
-   "name": "Yoga Mat",
-   "brand": "",
-   "category": "Women's Training",
-   "subcategory": "Equipment",
-   "gender": "Women",
-   "price": 18,
-   "images": [
-    "https://images.unsplash.com/photo-1763004871583-4183d64096b1?w=800&h=1000&fit=crop&auto=format&q=80"
-   ],
-   "options": {},
-   "emoji": "🧘",
-   "description": "Sample product — replace it with your real item in the admin page.",
-   "inStock": true,
-   "stock": 5,
-   "isNew": true,
-   "sku": "IDM-1005"
-  },
-  {
-   "id": "mt-dumbbells",
-   "name": "Hex Dumbbells (pair)",
-   "brand": "",
-   "category": "Men's Training",
-   "subcategory": "Equipment",
-   "gender": "Men",
-   "price": 45,
-   "images": [
-    "https://images.unsplash.com/photo-1638536532686-d610adfc8e5c?w=800&h=1000&fit=crop&auto=format&q=80"
-   ],
-   "options": {
-    "Weight": [
-     "5 kg",
-     "10 kg"
-    ]
-   },
-   "emoji": "🏋️",
-   "description": "Sample product — replace it with your real item in the admin page.",
-   "inStock": true,
-   "stock": 5,
-   "sku": "IDM-1006"
-  },
-  {
-   "id": "ya-football-kit",
-   "name": "Kids Football Kit",
+   "id": "ib0238-012",
+   "name": "Nike Par",
+   "subtitle": "Men's Dri-FIT Golf Polo",
    "brand": "NIKE",
-   "category": "Young Athletes",
-   "subcategory": "Apparel",
-   "gender": "Kids",
-   "price": 16,
-   "images": [
-    "https://images.unsplash.com/photo-1629901925121-8a141c2a42f4?w=800&h=1000&fit=crop&auto=format&q=80"
-   ],
-   "options": {
-    "Size": [
-     "6Y",
-     "8Y",
-     "10Y"
-    ]
-   },
-   "emoji": "⚽",
-   "description": "Sample product — replace it with your real item in the admin page.",
-   "inStock": true,
-   "stock": 5,
-   "isNew": true,
-   "sku": "NK-1007"
-  },
-  {
-   "id": "m-chino-shorts",
-   "name": "Running Shorts",
-   "brand": "On",
-   "category": "Running",
+   "category": "Golf",
    "subcategory": "Apparel",
    "gender": "Men",
-   "price": 14,
+   "price": 98.99,
    "images": [
-    "https://images.unsplash.com/photo-1621496503717-095a410e1566?w=800&h=1000&fit=crop&auto=format&q=80"
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/00c167da-174d-4527-aa0b-25b25f459194/AS+M+NK+DF+PAR+POLO+SS+HEATHER.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/3eecba00-2843-428f-9487-c26af32591fa/AS+M+NK+DF+PAR+POLO+SS+HEATHER.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/a768a4da-49ed-417c-a4d4-9afd862b668b/AS+M+NK+DF+PAR+POLO+SS+HEATHER.png"
    ],
-   "options": {
-    "Size": [
-     "30",
-     "32",
-     "34"
-    ]
-   },
-   "emoji": "🩳",
-   "description": "Sample product — replace it with your real item in the admin page.",
+   "style": "IB0238",
+   "colorCode": "012",
+   "colorName": "Wolf Grey/Wolf Grey",
+   "emoji": "👕",
+   "description": "Made from stretchy, brushed knit fabric that feels super-soft to the touch, this sweat-wicking polo helps you stay dry through 18 holes.",
    "inStock": true,
-   "stock": 5,
-   "isNew": true,
-   "sku": "ON-1008"
-  },
-  {
-   "id": "w-silk-blouse",
-   "name": "Silk Blouse",
-   "brand": "",
-   "category": "Sportswear",
-   "subcategory": "Apparel",
-   "price": 18,
-   "images": [
-    "https://images.unsplash.com/photo-1608234807905-4466023792f5?w=800&h=1000&fit=crop&auto=format&q=80"
-   ],
+   "stock": 12,
+   "sku": "IB0238-012",
    "options": {
     "Size": [
+     "XS",
      "S",
      "M",
-     "L"
+     "L",
+     "XL",
+     "2XL"
     ]
    },
-   "emoji": "👚",
-   "description": "Sample product — replace it with your real item in the admin page.",
-   "inStock": true,
-   "stock": 5,
-   "gender": "Women",
-   "sku": "IDM-1009"
+   "variants": [
+    {
+     "opts": {
+      "Size": "XS"
+     },
+     "sku": "IB0238-012-XS"
+    },
+    {
+     "opts": {
+      "Size": "S"
+     },
+     "sku": "IB0238-012-S"
+    },
+    {
+     "opts": {
+      "Size": "M"
+     },
+     "sku": "IB0238-012-M"
+    },
+    {
+     "opts": {
+      "Size": "L"
+     },
+     "sku": "IB0238-012-L"
+    },
+    {
+     "opts": {
+      "Size": "XL"
+     },
+     "sku": "IB0238-012-XL"
+    },
+    {
+     "opts": {
+      "Size": "2XL"
+     },
+     "sku": "IB0238-012-2XL"
+    }
+   ],
+   "isNew": true,
+   "bestSeller": true
   },
   {
-   "id": "w-wide-pants",
-   "name": "Wide-Leg Pants",
-   "brand": "Under Armour",
-   "category": "Women's Training",
+   "id": "ib0238-641",
+   "name": "Nike Par",
+   "subtitle": "Men's Dri-FIT Golf Polo",
+   "brand": "NIKE",
+   "category": "Golf",
    "subcategory": "Apparel",
-   "price": 22,
+   "gender": "Men",
+   "price": 98.99,
    "images": [
-    "https://images.unsplash.com/photo-1687825515654-23620796760c?w=800&h=1000&fit=crop&auto=format&q=80"
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/b18ce37b-9e60-43e5-929a-00ed2fc82b54/AS+M+NK+DF+PAR+POLO+SS+HEATHER.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/af8c3bfc-6d50-44e3-b0fb-57ff0d94d446/AS+M+NK+DF+PAR+POLO+SS+HEATHER.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/673220a6-5bde-43cd-834b-e396b0147038/AS+M+NK+DF+PAR+POLO+SS+HEATHER.png"
    ],
+   "style": "IB0238",
+   "colorCode": "641",
+   "colorName": "Peony/Peony",
+   "emoji": "👕",
+   "description": "Made from stretchy, brushed knit fabric that feels super-soft to the touch, this sweat-wicking polo helps you stay dry through 18 holes.",
+   "inStock": true,
+   "stock": 9,
+   "sku": "IB0238-641",
    "options": {
     "Size": [
+     "XS",
      "S",
      "M",
-     "L"
+     "L",
+     "XL",
+     "2XL"
     ]
    },
-   "emoji": "👖",
-   "description": "Sample product — replace it with your real item in the admin page.",
-   "inStock": true,
-   "stock": 5,
-   "gender": "Women",
+   "variants": [
+    {
+     "opts": {
+      "Size": "XS"
+     },
+     "sku": "IB0238-641-XS"
+    },
+    {
+     "opts": {
+      "Size": "S"
+     },
+     "sku": "IB0238-641-S"
+    },
+    {
+     "opts": {
+      "Size": "M"
+     },
+     "sku": "IB0238-641-M"
+    },
+    {
+     "opts": {
+      "Size": "L"
+     },
+     "sku": "IB0238-641-L"
+    },
+    {
+     "opts": {
+      "Size": "XL"
+     },
+     "sku": "IB0238-641-XL"
+    },
+    {
+     "opts": {
+      "Size": "2XL"
+     },
+     "sku": "IB0238-641-2XL"
+    }
+   ],
    "isNew": true,
-   "sku": "UA-1010"
+   "bestSeller": true
   },
   {
-   "id": "m-basic-tee",
-   "name": "Basic Cotton T-Shirt",
-   "brand": "Under Armour",
+   "id": "fb7959-010",
+   "name": "Nike Pro",
+   "subtitle": "Men's Dri-FIT Fitness Shorts",
+   "brand": "NIKE",
    "category": "Men's Training",
    "subcategory": "Apparel",
-   "price": 9,
+   "gender": "Men",
+   "price": 31.99,
    "images": [
-    "https://images.unsplash.com/photo-1622445275463-afa2ab738c34?w=800&h=1000&fit=crop&auto=format&q=80"
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/e0de70fe-1f30-4a41-bdcd-f93cafda2254/AS+M+NP+DF+SHORT.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/5291b121-a8d2-4d0a-956a-4c2ecd069c37/AS+M+NP+DF+SHORT.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/e10e1142-03c4-4947-a843-fa899179e7fe/AS+M+NP+DF+SHORT.png"
    ],
-   "options": {
-    "Size": [
-     "M",
-     "L",
-     "XL"
-    ]
-   },
+   "style": "FB7959",
+   "colorCode": "010",
+   "colorName": "Black/White",
    "emoji": "👕",
-   "description": "Sample product — replace it with your real item in the admin page.",
+   "description": "The Nike Pro collection is about feeling confident in trying your best. These shorts have a smooth and stretchy feel that's made to perform for all your favourite sports and exercises.",
    "inStock": true,
    "stock": 5,
-   "discountPrice": 7,
-   "gender": "Men",
-   "bestSeller": true,
-   "sku": "UA-1011"
-  },
-  {
-   "id": "m-oxford-shirt",
-   "name": "Oxford Shirt",
-   "brand": "",
-   "category": "Sportswear",
-   "subcategory": "Apparel",
-   "price": 19,
-   "images": [
-    "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=800&h=1000&fit=crop&auto=format&q=80"
-   ],
+   "sku": "FB7959-010",
    "options": {
     "Size": [
+     "XS",
+     "S",
      "M",
      "L",
-     "XL"
+     "XL",
+     "2XL"
     ]
    },
-   "emoji": "👔",
-   "description": "Sample product — replace it with your real item in the admin page.",
-   "inStock": true,
-   "stock": 5,
-   "gender": "Men",
-   "sku": "IDM-1012"
+   "variants": [
+    {
+     "opts": {
+      "Size": "XS"
+     },
+     "sku": "FB7959-010-XS"
+    },
+    {
+     "opts": {
+      "Size": "S"
+     },
+     "sku": "FB7959-010-S"
+    },
+    {
+     "opts": {
+      "Size": "M"
+     },
+     "sku": "FB7959-010-M"
+    },
+    {
+     "opts": {
+      "Size": "L"
+     },
+     "sku": "FB7959-010-L"
+    },
+    {
+     "opts": {
+      "Size": "XL"
+     },
+     "sku": "FB7959-010-XL"
+    },
+    {
+     "opts": {
+      "Size": "2XL"
+     },
+     "sku": "FB7959-010-2XL"
+    }
+   ],
+   "isNew": true,
+   "bestSeller": true
   },
   {
-   "id": "m-slim-jeans",
-   "name": "Slim Fit Jeans",
-   "brand": "",
-   "category": "Sportswear",
+   "id": "fb7959-382",
+   "name": "Nike Pro",
+   "subtitle": "Men's Dri-FIT Fitness Shorts",
+   "brand": "NIKE",
+   "category": "Men's Training",
    "subcategory": "Apparel",
-   "price": 25,
-   "images": [
-    "https://images.unsplash.com/photo-1542272604-787c3835535d?w=800&h=1000&fit=crop&auto=format&q=80"
-   ],
-   "options": {
-    "Size": [
-     "30",
-     "32",
-     "34"
-    ]
-   },
-   "emoji": "👖",
-   "description": "Sample product — replace it with your real item in the admin page.",
-   "inStock": true,
-   "stock": 5,
    "gender": "Men",
-   "sku": "IDM-1013"
-  },
-  {
-   "id": "k-boys-set",
-   "name": "Boys T-Shirt & Shorts Set",
-   "brand": "",
-   "category": "Young Athletes",
-   "subcategory": "Apparel",
-   "price": 12,
+   "price": 31.99,
    "images": [
-    "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=800&h=1000&fit=crop&auto=format&q=80"
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/c7f15a6f-dfa8-4da5-9f35-7986b206fa97/AS+M+NP+DF+SHORT.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/b1ec1693-a5a5-45c4-af7e-964c0e05ea7f/AS+M+NP+DF+SHORT.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/63b2b270-bc69-401e-92be-e22ec79866b4/AS+M+NP+DF+SHORT.png"
    ],
+   "style": "FB7959",
+   "colorCode": "382",
+   "colorName": "Mineral Slate/Black",
+   "emoji": "👕",
+   "description": "The Nike Pro collection is about feeling confident in trying your best. These shorts have a smooth and stretchy feel that's made to perform for all your favourite sports and exercises.",
+   "inStock": true,
+   "stock": 2,
+   "sku": "FB7959-382",
    "options": {
     "Size": [
-     "4Y",
-     "6Y",
-     "8Y"
+     "XS",
+     "S",
+     "M",
+     "L",
+     "XL",
+     "2XL"
     ]
    },
-   "emoji": "🩳",
-   "description": "Sample product — replace it with your real item in the admin page.",
-   "inStock": true,
-   "stock": 5,
-   "gender": "Kids",
-   "sku": "IDM-1014"
-  },
-  {
-   "id": "s-white-sneakers",
-   "name": "White Sneakers",
-   "brand": "On",
-   "category": "Sportswear",
-   "subcategory": "Footwear",
-   "price": 29,
-   "images": [
-    "https://images.unsplash.com/photo-1561282109-3a8f490997cc?w=800&h=1000&fit=crop&crop=entropy&auto=format&q=80"
+   "variants": [
+    {
+     "opts": {
+      "Size": "XS"
+     },
+     "sku": "FB7959-382-XS"
+    },
+    {
+     "opts": {
+      "Size": "S"
+     },
+     "sku": "FB7959-382-S"
+    },
+    {
+     "opts": {
+      "Size": "M"
+     },
+     "sku": "FB7959-382-M"
+    },
+    {
+     "opts": {
+      "Size": "L"
+     },
+     "sku": "FB7959-382-L"
+    },
+    {
+     "opts": {
+      "Size": "XL"
+     },
+     "sku": "FB7959-382-XL"
+    },
+    {
+     "opts": {
+      "Size": "2XL"
+     },
+     "sku": "FB7959-382-2XL"
+    }
    ],
-   "options": {
-    "Size": [
-     "38",
-     "40",
-     "42"
-    ]
-   },
-   "emoji": "👟",
-   "description": "Sample product — replace it with your real item in the admin page.",
-   "inStock": true,
-   "stock": 5,
-   "discountPrice": 24,
-   "gender": "Unisex",
-   "bestSeller": true,
-   "sku": "ON-1015"
+   "isNew": true,
+   "bestSeller": true
   },
   {
-   "id": "b-tote",
-   "name": "Leather Tote Bag",
-   "brand": "",
-   "category": "Sportswear",
-   "subcategory": "Equipment",
-   "price": 35,
-   "images": [
-    "https://images.unsplash.com/photo-1598532163257-ae3c6b2524b6?w=800&h=1000&fit=crop&auto=format&q=80"
-   ],
-   "options": {},
-   "emoji": "👜",
-   "description": "Sample product — replace it with your real item in the admin page.",
-   "inStock": true,
-   "stock": 5,
-   "gender": "Women",
-   "sku": "IDM-1016"
-  },
-  {
-   "id": "b-backpack",
-   "name": "Everyday Backpack",
-   "brand": "Under Armour",
+   "id": "ih7849-491",
+   "name": "Nike Brasilia",
+   "subtitle": "Training Duffel Bag (Medium, 60L)",
+   "brand": "NIKE",
    "category": "Training",
    "subcategory": "Equipment",
-   "price": 21,
-   "images": [
-    "https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?w=800&h=1000&fit=crop&auto=format&q=80"
-   ],
-   "options": {},
-   "emoji": "🎒",
-   "description": "Sample product — replace it with your real item in the admin page.",
-   "inStock": true,
-   "stock": 5,
    "gender": "Unisex",
-   "bestSeller": true,
-   "sku": "UA-1017"
+   "price": 67.99,
+   "images": [
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/4bef1cc0-f607-4205-8959-8a1c77426306/NK+BRSLA+M+DUFF+-+X+AOP+SU26.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/15d76129-8884-4381-bdf2-3b42a484a491/NK+BRSLA+M+DUFF+-+X+AOP+SU26.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/1448e9db-5c9d-48e3-9d2f-aebe1a637487/NK+BRSLA+M+DUFF+-+X+AOP+SU26.png"
+   ],
+   "style": "IH7849",
+   "colorCode": "491",
+   "colorName": "Diffused Blue/Black/Black",
+   "emoji": "🎒",
+   "description": "Hit the gym with all your gear. The main compartment of this duffel bag has plenty of space for all the essentials you need to squeeze in a workout. The front pocket helps you keep must-have items like your phone, wallet or keys close at hand while the coated bottom helps protect your stuff from scrapes, spills and bumps.",
+   "inStock": true,
+   "stock": 6,
+   "sku": "IH7849-491",
+   "isNew": true,
+   "bestSeller": true
   },
   {
-   "id": "a-sunglasses",
-   "name": "Sport Sunglasses",
-   "brand": "",
-   "category": "Running",
+   "id": "sx7667-010",
+   "name": "Nike Everyday Cushioned",
+   "subtitle": "Training Ankle Socks (3 Pairs)",
+   "brand": "NIKE",
+   "category": "Men's Training",
    "subcategory": "Equipment",
-   "price": 11,
+   "gender": "Men",
+   "price": 21.99,
    "images": [
-    "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=800&h=1000&fit=crop&auto=format&q=80"
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/a868b225-7777-43ea-9761-2e79739bac56/U+NK+EVERYDAY+CSH+ANKL+3PR+132.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/74d0b920-e5e3-4435-8b65-1daf0655aeee/U+NK+EVERYDAY+CSH+ANKL+3PR+132.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/59081906-0ae6-40cf-b0e0-e2eac190603d/U+NK+EVERYDAY+CSH+ANKL+3PR+132.png"
    ],
-   "options": {},
-   "emoji": "🕶️",
-   "description": "Sample product — replace it with your real item in the admin page.",
+   "style": "SX7667",
+   "colorCode": "010",
+   "colorName": "Black/White",
+   "emoji": "🎒",
+   "description": "Power through your workout with the Nike Everyday Cushioned Socks. The thick terry sole gives you extra comfort for foot drills and lifts, while a ribbed arch band wraps your midfoot for a supportive feel.",
+   "inStock": true,
+   "stock": 7,
+   "sku": "SX7667-010",
+   "options": {
+    "Size": [
+     "XS",
+     "S",
+     "M"
+    ]
+   },
+   "variants": [
+    {
+     "opts": {
+      "Size": "XS"
+     },
+     "sku": "SX7667-010-XS"
+    },
+    {
+     "opts": {
+      "Size": "S"
+     },
+     "sku": "SX7667-010-S"
+    },
+    {
+     "opts": {
+      "Size": "M"
+     },
+     "sku": "SX7667-010-M"
+    }
+   ],
+   "isNew": true
+  },
+  {
+   "id": "fv5285-302",
+   "name": "Nike Promina",
+   "subtitle": "Men's Walking Shoes",
+   "brand": "NIKE",
+   "category": "Men's Training",
+   "subcategory": "Footwear",
+   "gender": "Men",
+   "price": 91.99,
+   "images": [
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/4b2a522b-7e09-4a7d-a92d-b2f59bc9b308/M+NIKE+PROMINA.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/7d138349-d36c-4bc5-96ba-3aadc6730711/M+NIKE+PROMINA.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/ccbf3bf4-15d1-4c31-9aaf-8cc01e971ea8/M+NIKE+PROMINA.png"
+   ],
+   "style": "FV5285",
+   "colorCode": "302",
+   "colorName": "Mineral Slate/Vast Grey-Black",
+   "emoji": "👟",
+   "description": "The Nike Promina makes every walk a soft ride. Its tall foam stack is combined with a grooved rocker on the outsole, providing high cushioning for all-day comfort.",
+   "inStock": true,
+   "stock": 2,
+   "sku": "FV5285-302",
+   "options": {
+    "Size": [
+     "7",
+     "8",
+     "8.5",
+     "9",
+     "9.5",
+     "10",
+     "10.5",
+     "11"
+    ]
+   },
+   "variants": [
+    {
+     "opts": {
+      "Size": "7"
+     },
+     "sku": "FV5285-302-7"
+    },
+    {
+     "opts": {
+      "Size": "8"
+     },
+     "sku": "FV5285-302-8"
+    },
+    {
+     "opts": {
+      "Size": "8.5"
+     },
+     "sku": "FV5285-302-8.5"
+    },
+    {
+     "opts": {
+      "Size": "9"
+     },
+     "sku": "FV5285-302-9"
+    },
+    {
+     "opts": {
+      "Size": "9.5"
+     },
+     "sku": "FV5285-302-9.5"
+    },
+    {
+     "opts": {
+      "Size": "10"
+     },
+     "sku": "FV5285-302-10"
+    },
+    {
+     "opts": {
+      "Size": "10.5"
+     },
+     "sku": "FV5285-302-10.5"
+    },
+    {
+     "opts": {
+      "Size": "11"
+     },
+     "sku": "FV5285-302-11"
+    }
+   ],
+   "isNew": true
+  },
+  {
+   "id": "ii7405-002",
+   "name": "Nike Free Metcon 7",
+   "subtitle": "Men's Training Shoes",
+   "brand": "NIKE",
+   "category": "Men's Training",
+   "subcategory": "Footwear",
+   "gender": "Men",
+   "price": 177.99,
+   "images": [
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/04ef3665-a665-427a-a201-60846bde72aa/NIKE+FREE+METCON+7.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/3378ed60-bf74-4c16-8ea6-9781e7a5427e/NIKE+FREE+METCON+7.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/3c605a22-0d4f-4294-b7cc-7d028dfb0645/NIKE+FREE+METCON+7.png"
+   ],
+   "style": "II7405",
+   "colorCode": "002",
+   "colorName": "Black/White-Photon Dust-Anthracite",
+   "emoji": "👟",
+   "description": "Flex your performance in the Free Metcon 7. Our most versatile training shoe gets updated with enhanced midfoot containment while still keeping our famed Nike Free technology. The flexible forefoot and stable heel easily let you switch from dynamic to strength-based movements.",
+   "inStock": true,
+   "stock": 3,
+   "sku": "II7405-002",
+   "options": {
+    "Size": [
+     "7",
+     "8",
+     "8.5",
+     "9",
+     "9.5",
+     "10",
+     "10.5",
+     "11"
+    ]
+   },
+   "variants": [
+    {
+     "opts": {
+      "Size": "7"
+     },
+     "sku": "II7405-002-7"
+    },
+    {
+     "opts": {
+      "Size": "8"
+     },
+     "sku": "II7405-002-8"
+    },
+    {
+     "opts": {
+      "Size": "8.5"
+     },
+     "sku": "II7405-002-8.5"
+    },
+    {
+     "opts": {
+      "Size": "9"
+     },
+     "sku": "II7405-002-9"
+    },
+    {
+     "opts": {
+      "Size": "9.5"
+     },
+     "sku": "II7405-002-9.5"
+    },
+    {
+     "opts": {
+      "Size": "10"
+     },
+     "sku": "II7405-002-10"
+    },
+    {
+     "opts": {
+      "Size": "10.5"
+     },
+     "sku": "II7405-002-10.5"
+    },
+    {
+     "opts": {
+      "Size": "11"
+     },
+     "sku": "II7405-002-11"
+    }
+   ],
+   "bestSeller": true
+  },
+  {
+   "id": "fv6040-300",
+   "name": "Nike Zoom Rival Fly 4",
+   "subtitle": "Road Racing Shoes",
+   "brand": "NIKE",
+   "category": "Men's Training",
+   "subcategory": "Footwear",
+   "gender": "Men",
+   "price": 141.99,
+   "images": [
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/7595a262-2dd5-4bb4-999f-cb3daf491d12/NIKE+AIR+ZOOM+RIVAL+FLY+4.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/ff51ab9a-2326-491a-beab-d1c34f41dbea/NIKE+AIR+ZOOM+RIVAL+FLY+4.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/7ee9e9c2-9484-4e4e-bf9a-ab0b9bbc31c1/NIKE+AIR+ZOOM+RIVAL+FLY+4.png"
+   ],
+   "style": "FV6040",
+   "colorCode": "300",
+   "colorName": "Barely Green/Black Spruce-Sapphire",
+   "emoji": "👟",
+   "description": "Nike Zoom Rival Fly 4 Road Racing Shoes.",
+   "inStock": true,
+   "stock": 1,
+   "sku": "FV6040-300",
+   "options": {
+    "Size": [
+     "7",
+     "8",
+     "8.5",
+     "9",
+     "9.5",
+     "10",
+     "10.5",
+     "11"
+    ]
+   },
+   "variants": [
+    {
+     "opts": {
+      "Size": "7"
+     },
+     "sku": "FV6040-300-7"
+    },
+    {
+     "opts": {
+      "Size": "8"
+     },
+     "sku": "FV6040-300-8"
+    },
+    {
+     "opts": {
+      "Size": "8.5"
+     },
+     "sku": "FV6040-300-8.5"
+    },
+    {
+     "opts": {
+      "Size": "9"
+     },
+     "sku": "FV6040-300-9"
+    },
+    {
+     "opts": {
+      "Size": "9.5"
+     },
+     "sku": "FV6040-300-9.5"
+    },
+    {
+     "opts": {
+      "Size": "10"
+     },
+     "sku": "FV6040-300-10"
+    },
+    {
+     "opts": {
+      "Size": "10.5"
+     },
+     "sku": "FV6040-300-10.5"
+    },
+    {
+     "opts": {
+      "Size": "11"
+     },
+     "sku": "FV6040-300-11"
+    }
+   ],
+   "isNew": true,
+   "bestSeller": true
+  },
+  {
+   "id": "hj1102-107",
+   "name": "Nike Structure 26",
+   "subtitle": "Men's Road Running Shoes",
+   "brand": "NIKE",
+   "category": "Men's Training",
+   "subcategory": "Footwear",
+   "gender": "Men",
+   "price": 185.99,
+   "images": [
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/7b92b9c5-88b9-4052-881c-c564bd04c833/NIKE+STRUCTURE+26.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/0d985185-c661-4bd6-80b3-08fff6505356/NIKE+STRUCTURE+26.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/60acd833-4b02-4c31-9212-d4d7b1e8853c/NIKE+STRUCTURE+26.png"
+   ],
+   "style": "HJ1102",
+   "colorCode": "107",
+   "colorName": "White/Black-Hydrogen Blue-Total Orange",
+   "emoji": "👟",
+   "description": "Nike Structure 26 Men's Road Running Shoes.",
    "inStock": true,
    "stock": 5,
-   "gender": "Unisex",
-   "sku": "IDM-1018"
+   "sku": "HJ1102-107",
+   "options": {
+    "Size": [
+     "7",
+     "8",
+     "8.5",
+     "9",
+     "9.5",
+     "10",
+     "10.5",
+     "11"
+    ]
+   },
+   "variants": [
+    {
+     "opts": {
+      "Size": "7"
+     },
+     "sku": "HJ1102-107-7"
+    },
+    {
+     "opts": {
+      "Size": "8"
+     },
+     "sku": "HJ1102-107-8"
+    },
+    {
+     "opts": {
+      "Size": "8.5"
+     },
+     "sku": "HJ1102-107-8.5"
+    },
+    {
+     "opts": {
+      "Size": "9"
+     },
+     "sku": "HJ1102-107-9"
+    },
+    {
+     "opts": {
+      "Size": "9.5"
+     },
+     "sku": "HJ1102-107-9.5"
+    },
+    {
+     "opts": {
+      "Size": "10"
+     },
+     "sku": "HJ1102-107-10"
+    },
+    {
+     "opts": {
+      "Size": "10.5"
+     },
+     "sku": "HJ1102-107-10.5"
+    },
+    {
+     "opts": {
+      "Size": "11"
+     },
+     "sku": "HJ1102-107-11"
+    }
+   ],
+   "bestSeller": true
+  },
+  {
+   "id": "hj5377-503",
+   "name": "Nike Swift",
+   "subtitle": "Women's Dri-FIT Mid-Rise 2-in-1 Running Shorts",
+   "brand": "NIKE",
+   "category": "Running",
+   "subcategory": "Apparel",
+   "gender": "Women",
+   "price": 71.99,
+   "images": [
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/a82e0c54-37d9-416c-8b57-088e27afab41/AS+W+NK+SWIFT+DF+MR+2N1+SHRT.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/ba709f89-6dea-4d87-ac9d-2ab0b4c847a4/AS+W+NK+SWIFT+DF+MR+2N1+SHRT.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/b9dd6a78-8a2e-4a3c-a43f-25a7723b7eb5/AS+W+NK+SWIFT+DF+MR+2N1+SHRT.png"
+   ],
+   "style": "HJ5377",
+   "colorCode": "503",
+   "colorName": "Lt Magenta/Lt Magenta/Reflective Silv",
+   "emoji": "👕",
+   "description": "Using insights from runners like you, we prioritised functionality to refresh our Swift essentials. These lightweight, sweat-wicking shorts have two layers of fabric, a tight inner layer and a loose outer one, for comfort and coverage. Plenty of pocket options let you stay focused on your pace and nothing else.",
+   "inStock": true,
+   "stock": 6,
+   "sku": "HJ5377-503",
+   "options": {
+    "Size": [
+     "XS",
+     "S",
+     "M",
+     "L"
+    ]
+   },
+   "variants": [
+    {
+     "opts": {
+      "Size": "XS"
+     },
+     "sku": "HJ5377-503-XS"
+    },
+    {
+     "opts": {
+      "Size": "S"
+     },
+     "sku": "HJ5377-503-S"
+    },
+    {
+     "opts": {
+      "Size": "M"
+     },
+     "sku": "HJ5377-503-M"
+    },
+    {
+     "opts": {
+      "Size": "L"
+     },
+     "sku": "HJ5377-503-L"
+    }
+   ],
+   "bestSeller": true
+  },
+  {
+   "id": "hj5377-010",
+   "name": "Nike Swift",
+   "subtitle": "Women's Dri-FIT Mid-Rise 2-in-1 Running Shorts",
+   "brand": "NIKE",
+   "category": "Running",
+   "subcategory": "Apparel",
+   "gender": "Women",
+   "price": 72.99,
+   "images": [
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/b637aa2f-7224-4a2e-84a1-12c20d153360/AS+W+NK+SWIFT+DF+MR+2N1+SHRT.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/69ac0467-a484-44ba-b9c9-f577f1926bf1/AS+W+NK+SWIFT+DF+MR+2N1+SHRT.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/1c3afc02-6fad-4608-88a5-a90c5570c903/AS+W+NK+SWIFT+DF+MR+2N1+SHRT.png"
+   ],
+   "style": "HJ5377",
+   "colorCode": "010",
+   "colorName": "Black/Reflective Silv",
+   "emoji": "👕",
+   "description": "Using insights from runners like you, we prioritised functionality to refresh our Swift essentials. These lightweight, sweat-wicking shorts have two layers of fabric, a tight inner layer and a loose outer one, for comfort and coverage. Plenty of pocket options let you stay focused on your pace and nothing else.",
+   "inStock": true,
+   "stock": 6,
+   "sku": "HJ5377-010",
+   "options": {
+    "Size": [
+     "XS",
+     "S",
+     "M",
+     "L"
+    ]
+   },
+   "variants": [
+    {
+     "opts": {
+      "Size": "XS"
+     },
+     "sku": "HJ5377-010-XS"
+    },
+    {
+     "opts": {
+      "Size": "S"
+     },
+     "sku": "HJ5377-010-S"
+    },
+    {
+     "opts": {
+      "Size": "M"
+     },
+     "sku": "HJ5377-010-M"
+    },
+    {
+     "opts": {
+      "Size": "L"
+     },
+     "sku": "HJ5377-010-L"
+    }
+   ],
+   "isNew": true,
+   "bestSeller": true
+  },
+  {
+   "id": "hj1101-113",
+   "name": "Nike Structure 26",
+   "subtitle": "Women's Road Running Shoes",
+   "brand": "NIKE",
+   "category": "Running",
+   "subcategory": "Footwear",
+   "gender": "Women",
+   "price": 185.99,
+   "images": [
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/878ed9dd-1ab5-44ec-a200-6c59073e14cb/W+NIKE+STRUCTURE+26.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/9f03cd35-ebc8-48d1-bb53-f65bcc09c328/W+NIKE+STRUCTURE+26.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/28917f91-702c-4d27-b5b8-86446905d093/W+NIKE+STRUCTURE+26.png"
+   ],
+   "style": "HJ1101",
+   "colorCode": "113",
+   "colorName": "Chalk/Tattoo-Lt Magenta-Orange Pulse",
+   "emoji": "👟",
+   "description": "Nike Structure 26 Women's Road Running Shoes.",
+   "inStock": true,
+   "stock": 2,
+   "sku": "HJ1101-113",
+   "discountPrice": 150.0,
+   "options": {
+    "Size": [
+     "5.5",
+     "6",
+     "6.5",
+     "7",
+     "8",
+     "8.5"
+    ]
+   },
+   "variants": [
+    {
+     "opts": {
+      "Size": "5.5"
+     },
+     "sku": "HJ1101-113-5.5"
+    },
+    {
+     "opts": {
+      "Size": "6"
+     },
+     "sku": "HJ1101-113-6"
+    },
+    {
+     "opts": {
+      "Size": "6.5"
+     },
+     "sku": "HJ1101-113-6.5"
+    },
+    {
+     "opts": {
+      "Size": "7"
+     },
+     "sku": "HJ1101-113-7"
+    },
+    {
+     "opts": {
+      "Size": "8"
+     },
+     "sku": "HJ1101-113-8"
+    },
+    {
+     "opts": {
+      "Size": "8.5"
+     },
+     "sku": "HJ1101-113-8.5"
+    }
+   ]
+  },
+  {
+   "id": "ar5005-063",
+   "name": "Nike Sportswear",
+   "subtitle": "Men's T-Shirt",
+   "brand": "NIKE",
+   "category": "Sportswear",
+   "subcategory": "Apparel",
+   "gender": "Men",
+   "price": 39.99,
+   "images": [],
+   "style": "AR5005",
+   "colorCode": "063",
+   "colorName": "Dk Grey Heather/Black/White",
+   "emoji": "👕",
+   "description": "Nike Sportswear Men's T-Shirt.",
+   "inStock": true,
+   "stock": 1,
+   "sku": "AR5005-063",
+   "discountPrice": 25.0,
+   "options": {
+    "Size": [
+     "XS",
+     "S",
+     "M",
+     "L",
+     "XL",
+     "2XL"
+    ]
+   },
+   "variants": [
+    {
+     "opts": {
+      "Size": "XS"
+     },
+     "sku": "AR5005-063-XS"
+    },
+    {
+     "opts": {
+      "Size": "S"
+     },
+     "sku": "AR5005-063-S"
+    },
+    {
+     "opts": {
+      "Size": "M"
+     },
+     "sku": "AR5005-063-M"
+    },
+    {
+     "opts": {
+      "Size": "L"
+     },
+     "sku": "AR5005-063-L"
+    },
+    {
+     "opts": {
+      "Size": "XL"
+     },
+     "sku": "AR5005-063-XL"
+    },
+    {
+     "opts": {
+      "Size": "2XL"
+     },
+     "sku": "AR5005-063-2XL"
+    }
+   ],
+   "bestSeller": true
+  },
+  {
+   "id": "bq4632-115",
+   "name": "Nike Offcourt",
+   "subtitle": "Women's Slides",
+   "brand": "NIKE",
+   "category": "Sportswear",
+   "subcategory": "Footwear",
+   "gender": "Women",
+   "price": 49.99,
+   "images": [
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/e5dcad04-bc2e-4410-9d28-4ec1bfec6205/WMNS+NIKE+OFFCOURT+SLIDE.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/82c0f26a-8d37-4d5f-856e-47c067efadd3/WMNS+NIKE+OFFCOURT+SLIDE.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/060228bf-c9de-4965-9dd9-e9affc1888b9/WMNS+NIKE+OFFCOURT+SLIDE.png"
+   ],
+   "style": "BQ4632",
+   "colorCode": "115",
+   "colorName": "Chalk/White",
+   "emoji": "👟",
+   "description": "Featuring Revive Foam, a super-soft foam designed to help you relax and recharge, the Nike Offcourt Slide delivers unrelenting comfort. Dual-layered foam and soft jersey lining on the strap give a full-foot feel, while the Air Force 1 pivot-circle outsole and block lettering nod to heritage hoops.",
+   "inStock": true,
+   "stock": 1,
+   "sku": "BQ4632-115",
+   "options": {
+    "Size": [
+     "6",
+     "7",
+     "8",
+     "9"
+    ]
+   },
+   "variants": [
+    {
+     "opts": {
+      "Size": "6"
+     },
+     "sku": "BQ4632-115-6"
+    },
+    {
+     "opts": {
+      "Size": "7"
+     },
+     "sku": "BQ4632-115-7"
+    },
+    {
+     "opts": {
+      "Size": "8"
+     },
+     "sku": "BQ4632-115-8"
+    },
+    {
+     "opts": {
+      "Size": "9"
+     },
+     "sku": "BQ4632-115-9"
+    }
+   ],
+   "bestSeller": true
+  },
+  {
+   "id": "fq1830-015",
+   "name": "Nike MC Trainer 3",
+   "subtitle": "Women's Workout Shoes",
+   "brand": "NIKE",
+   "category": "Women's Training",
+   "subcategory": "Footwear",
+   "gender": "Women",
+   "price": 99.99,
+   "images": [],
+   "style": "FQ1830",
+   "colorCode": "015",
+   "colorName": "Steam/Spruce Aura-Barely Green",
+   "emoji": "👟",
+   "description": "Nike MC Trainer 3 Women's Workout Shoes.",
+   "inStock": true,
+   "stock": 3,
+   "sku": "FQ1830-015",
+   "options": {
+    "Size": [
+     "5.5",
+     "6",
+     "6.5",
+     "7",
+     "8",
+     "8.5"
+    ]
+   },
+   "variants": [
+    {
+     "opts": {
+      "Size": "5.5"
+     },
+     "sku": "FQ1830-015-5.5"
+    },
+    {
+     "opts": {
+      "Size": "6"
+     },
+     "sku": "FQ1830-015-6"
+    },
+    {
+     "opts": {
+      "Size": "6.5"
+     },
+     "sku": "FQ1830-015-6.5"
+    },
+    {
+     "opts": {
+      "Size": "7"
+     },
+     "sku": "FQ1830-015-7"
+    },
+    {
+     "opts": {
+      "Size": "8"
+     },
+     "sku": "FQ1830-015-8"
+    },
+    {
+     "opts": {
+      "Size": "8.5"
+     },
+     "sku": "FQ1830-015-8.5"
+    }
+   ],
+   "bestSeller": true
+  },
+  {
+   "id": "fv6343-111",
+   "name": "Nike Promina",
+   "subtitle": "Women's Walking Shoes",
+   "brand": "NIKE",
+   "category": "Women's Training",
+   "subcategory": "Footwear",
+   "gender": "Women",
+   "price": 91.99,
+   "images": [
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/b6550484-10e7-4c8e-9ec0-9711b382a3ab/W+NIKE+PROMINA.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/75a3f18d-6dc1-4743-b7cb-4a8acfbebb03/W+NIKE+PROMINA.png",
+    "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/4d132060-a443-4272-a839-0313c532076d/W+NIKE+PROMINA.png"
+   ],
+   "style": "FV6343",
+   "colorCode": "111",
+   "colorName": "Summit White/Steam",
+   "emoji": "👟",
+   "description": "The Nike Promina makes every walk a soft ride. Its tall foam stack is combined with a grooved rocker on the outsole, providing high cushioning for all-day comfort.",
+   "inStock": true,
+   "stock": 5,
+   "sku": "FV6343-111",
+   "options": {
+    "Size": [
+     "5.5",
+     "6",
+     "6.5",
+     "7",
+     "8",
+     "8.5"
+    ]
+   },
+   "variants": [
+    {
+     "opts": {
+      "Size": "5.5"
+     },
+     "sku": "FV6343-111-5.5"
+    },
+    {
+     "opts": {
+      "Size": "6"
+     },
+     "sku": "FV6343-111-6"
+    },
+    {
+     "opts": {
+      "Size": "6.5"
+     },
+     "sku": "FV6343-111-6.5"
+    },
+    {
+     "opts": {
+      "Size": "7"
+     },
+     "sku": "FV6343-111-7"
+    },
+    {
+     "opts": {
+      "Size": "8"
+     },
+     "sku": "FV6343-111-8"
+    },
+    {
+     "opts": {
+      "Size": "8.5"
+     },
+     "sku": "FV6343-111-8.5"
+    }
+   ]
   }
  ]
 }
