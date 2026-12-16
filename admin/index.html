@@ -98,8 +98,11 @@ input[type=password]{margin-bottom:0}
     </div>
     <div id="tab-photos">
     <div class="card" id="pick">
-      <div class="row"><input type="search" id="q" placeholder="Search product name…" style="flex:1">
-      <select id="filter" style="width:auto"><option value="all">All products</option><option value="none">No photo yet</option></select></div>
+      <div class="row"><input type="search" id="q" placeholder="Search name or code, e.g. IB6200-381" style="flex:1;min-width:220px">
+      <select id="fCat" style="width:auto" aria-label="Category"><option value="">All categories</option></select>
+      <select id="fSub" style="width:auto" aria-label="Type"><option value="">All types</option></select>
+      <select id="filter" style="width:auto"><option value="all">All products</option><option value="none">No photo yet</option><option value="sale">On sale</option><option value="out">Sold out</option></select></div>
+      <div class="muted" id="count" style="margin-top:6px"></div>
       <div class="row" style="margin-top:10px"><button class="btn" id="newBtn" type="button">+ Add new product</button><button class="btn gray" id="impBtn" type="button">⬆ Import from Excel</button></div>
       <div class="cat imp" id="impForm" hidden style="margin-top:10px">
         <h3 style="margin:0 0 6px">Import products from Excel</h3>
@@ -315,7 +318,7 @@ async function load(){
   me = j.me || null; teamReady = !!j.teamReady; applyRole();
   renderCats(); renderBans(); renderBrands(); renderHome();
   $("login").hidden = true; $("app").hidden = false; $("logout").hidden = false;
-  renderList();
+  fillFilters(); renderList();
 }
 
 function thumb(p){
@@ -326,17 +329,36 @@ function thumb(p){
   return t;
 }
 
+function fillFilters(){
+  const keep = $("fCat").value, used = new Set(products.map(p => p.category));
+  $("fCat").innerHTML = '<option value="">All categories</option>';
+  categories.filter(c => c.orig).forEach(c => { const o = document.createElement("option"); o.value = c.orig; o.textContent = c.orig + " (" + products.filter(p => p.category === c.orig).length + ")"; if (!used.has(c.orig)) o.disabled = true; $("fCat").appendChild(o); });
+  $("fCat").value = keep; fillSubFilter();
+}
+function fillSubFilter(){
+  const keep = $("fSub").value, cat = $("fCat").value;
+  const subs = [...new Set(products.filter(p => !cat || p.category === cat).map(p => p.subcategory).filter(Boolean))].sort();
+  $("fSub").innerHTML = '<option value="">All types</option>' ; subs.forEach(n => { const o = document.createElement("option"); o.value = o.textContent = n; $("fSub").appendChild(o); });
+  $("fSub").value = subs.includes(keep) ? keep : "";
+}
+const codeOf = p => (p.sku || p.id || "").toUpperCase();
+const norm = t => t.toLowerCase().replace(/[\s_-]+/g, "");
 function renderList(){
-  const q = $("q").value.trim().toLowerCase(), f = $("filter").value;
+  const q = $("q").value.trim().toLowerCase(), nq = norm(q), f = $("filter").value, cat = $("fCat").value, sub = $("fSub").value;
   const list = $("list"); list.innerHTML = "";
-  products.filter(p => (!q || (p.name + " " + p.brand).toLowerCase().includes(q)) && (f === "all" || !p.images.length))
-    .forEach(p => {
+  const shown = products.filter(p => (!q || (p.name + " " + p.brand + " " + (p.gender || "")).toLowerCase().includes(q) || (nq && norm(codeOf(p) + " " + p.id).includes(nq)))
+      && (!cat || p.category === cat) && (!sub || p.subcategory === sub)
+      && (f === "all" || (f === "none" && !p.images.length) || (f === "sale" && p.discountPrice) || (f === "out" && (p.inStock === false || p.stock === 0))))
+    .sort((a, b) => (a.category || "").localeCompare(b.category || "") || (a.subcategory || "").localeCompare(b.subcategory || "") || a.name.localeCompare(b.name) || codeOf(a).localeCompare(codeOf(b)));
+  $("count").textContent = shown.length + " of " + products.length + " products";
+  shown.forEach(p => {
       const b = document.createElement("button"); b.className = "item"; b.type = "button";
       b.appendChild(thumb(p));
       const d = document.createElement("div");
       const n = document.createElement("div"); n.textContent = p.name; n.style.fontWeight = "600";
       const m = document.createElement("div"); m.className = "meta";
-      m.textContent = p.brand + " · " + p.category + " · ";
+      const code = document.createElement("b"); code.textContent = codeOf(p); code.style.color = "#1c1e21";
+      m.append(code, " · " + [p.brand, p.category + (p.subcategory ? " › " + p.subcategory : ""), p.gender].filter(Boolean).join(" · ") + " · ");
       const c = document.createElement("span"); c.textContent = p.images.length ? p.images.length + " photo(s)" : "no photo"; if (!p.images.length) c.className = "nophoto";
       m.appendChild(c); d.append(n, m); b.appendChild(d);
       b.onclick = () => openProduct(p.id);
@@ -344,7 +366,8 @@ function renderList(){
     });
   if (!list.children.length) list.innerHTML = '<p class="muted">No products found.</p>';
 }
-$("q").oninput = renderList; $("filter").onchange = renderList;
+$("q").oninput = renderList; $("filter").onchange = renderList; $("fSub").onchange = renderList;
+$("fCat").onchange = () => { fillSubFilter(); renderList(); };
 
 function openProduct(id){
   current = products.find(p => p.id === id);
