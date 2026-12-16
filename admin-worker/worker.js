@@ -3,7 +3,10 @@
 // that hosts the IDDI Mall site.
 // Secrets (Cloudflare → Worker → Settings → Variables and Secrets):
 //   ADMIN_PASSWORD  password your team types on narakrongchan.github.io/iddi-mall/admin
-//   GITHUB_TOKEN    fine-grained GitHub token, repo my-shop, Contents: read & write
+//   GITHUB_TOKEN    fine-grained GitHub token, repo iddi-mall, Contents: read & write
+// KV binding (Settings → Bindings): TEAM → any KV namespace (e.g. iddi-mall-ORDERS).
+//   Needed for team log-ins. Without it only the owner can sign in, with ADMIN_PASSWORD.
+//   Owner signs in with user name "owner" + ADMIN_PASSWORD and adds team members in the Team tab.
 import { WorkerEntrypoint } from "cloudflare:workers";
 
 const REPO = "narakrongchan/iddi-mall";
@@ -32,6 +35,10 @@ const b64ToUtf8 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/
 const utf8ToB64 = s => { const bytes = new TextEncoder().encode(s); let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(bin); };
 
 async function gh(env, path, init) {
+  // Every change saved to GitHub says who made it, e.g. "Admin (Dara): edit product".
+  if (env.WHO && init && typeof init.body === "string") {
+    try { const b = JSON.parse(init.body); if (b.message) { b.message = b.message.replace(/^Admin:/, "Admin (" + env.WHO + "):"); init = { ...init, body: JSON.stringify(b) }; } } catch {}
+  }
   const res = await fetch("https://api.github.com/repos/" + REPO + path, {
     ...init,
     headers: { "Authorization": "Bearer " + env.GITHUB_TOKEN, "Accept": "application/vnd.github+json", "User-Agent": "iddi-mall-admin", "X-GitHub-Api-Version": "2022-11-28", ...(init && init.headers) },
@@ -228,6 +235,146 @@ const findProduct = (data, id) => {
   return p;
 };
 
+// ---------- Team log-ins ----------
+const ROLES = { products: "Products only", full: "Everything except Team" };
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+async function hashPw(pw, salt) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+  return b64(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(salt), iterations: 100000 }, key, 256));
+}
+const cleanUser = v => String(v || "").trim().toLowerCase();
+const okUser = u => /^[a-z0-9._-]{3,30}$/.test(u) && u !== "owner";
+function checkNewPassword(p) {
+  p = String(p || "");
+  if (p.length < 8 || !/[a-zA-Z]/.test(p) || !/[0-9]/.test(p)) throw new Error("Password needs at least 8 characters, with letters and numbers");
+  return p;
+}
+const randomToken = () => { const a = new Uint8Array(24); crypto.getRandomValues(a); return Array.from(a, x => x.toString(16).padStart(2, "0")).join(""); };
+const SESSION_TTL = 7 * 24 * 3600;
+
+// Who is calling: { user, name, role } or null.
+async function whoIs(env, token) {
+  if (!token) return null;
+  if (env.TEAM && /^[0-9a-f]{48}$/.test(token)) {
+    const s = await env.TEAM.get("admsess:" + token, "json");
+    if (!s) return null;
+    if (s.user === "owner") return { user: "owner", name: "Owner", role: "owner" };
+    const m = await env.TEAM.get("staff:" + s.user, "json");
+    if (!m || m.ver !== s.ver) return null;
+    return { user: s.user, name: m.name, role: m.role };
+  }
+  // The owner password itself still works (older admin pages, or no TEAM binding yet).
+  if (await sameSecret(token, env.ADMIN_PASSWORD)) return { user: "owner", name: "Owner", role: "owner" };
+  return null;
+}
+async function tooManyTries(env, ip) {
+  if (!env.TEAM) return false;
+  const k = "rladm:" + ip, n = Number(await env.TEAM.get(k)) || 0;
+  if (n >= 10) return true;
+  await env.TEAM.put(k, String(n + 1), { expirationTtl: 900 });
+  return false;
+}
+async function teamList(env) {
+  const out = [];
+  let cursor;
+  do {
+    const r = await env.TEAM.list({ prefix: "staff:", cursor });
+    for (const k of r.keys) { const m = await env.TEAM.get(k.name, "json"); if (m) out.push({ user: k.name.slice(6), name: m.name, role: m.role, added: m.added }); }
+    cursor = r.list_complete ? null : r.cursor;
+  } while (cursor);
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+// ---------- Excel import ----------
+const TYPE_ALIASES = { shoes: "footwear", shoe: "footwear", clothing: "apparel", clothes: "apparel", accessories: "equipment", accessory: "equipment" };
+const EMOJI = { Footwear: "👟", Apparel: "👕", Equipment: "🎒" };
+const yn = v => { const t = String(v == null ? "" : v).trim().toLowerCase(); return ["y", "yes", "true", "1", "x"].includes(t) ? true : ["n", "no", "false", "0"].includes(t) ? false : undefined; };
+const blank = v => v == null || String(v).trim() === "";
+
+function findCategory(d, sport) {
+  const t = String(sport || "").trim().toLowerCase();
+  if (!t) return null;
+  const cats = (d.categories || []).map(c => typeof c === "string" ? { name: c, subcategories: [] } : c);
+  return cats.find(c => c.name.toLowerCase() === t) || cats.find(c => c.name.toLowerCase().split("/").map(x => x.trim()).includes(t)) || null;
+}
+
+// Turn one spreadsheet row into a new or updated product. Empty cells keep what the product already has.
+function importRow(d, r, seen) {
+  let style = clean(r.style, 40).toUpperCase().replace(/\s+/g, "");
+  if (!style) throw new Error("Style Code is empty");
+  let cc = clean(r.colorCode, 10).toUpperCase();
+  if (/^\d{1,2}$/.test(cc)) cc = cc.padStart(3, "0"); // Excel turns 008 into 8
+  const m = /^(.+?)-([0-9A-Z]{3})$/.exec(style);
+  if (m && cc && cc !== m[2]) throw new Error("Style Code " + style + " already ends with colour " + m[2] + " but Color Code says " + cc);
+  if (m) { style = m[1]; cc = m[2]; }
+  const id = (style + (cc ? "-" + cc : "")).toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
+  if (!id) throw new Error("Style Code is not valid");
+  if (seen.has(id)) throw new Error("Same Style Code + Color Code as row " + seen.get(id));
+  const old = (d.products || []).find(p => p.id === id);
+  const p = old ? JSON.parse(JSON.stringify(old)) : { id, name: "", brand: "", category: "", subcategory: "", price: 0, images: [], options: {}, emoji: "📦", description: "", inStock: true };
+  const need = (v, what) => { if (!old && blank(v)) throw new Error(what + " is empty"); return !blank(v); };
+
+  if (need(r.name, "Product Name")) p.name = clean(r.name, 120);
+  if (need(r.brand, "Brand")) {
+    const b = (d.brands || []).map(x => x.name || x).find(n => n.toLowerCase() === String(r.brand).trim().toLowerCase());
+    if (!b) throw new Error("Unknown brand \"" + clean(r.brand, 40) + "\" (add it in the Brands tab first)");
+    p.brand = b;
+  }
+  if (need(r.gender, "Gender")) {
+    const g = GENDERS.find(x => x.toLowerCase() === String(r.gender).trim().toLowerCase());
+    if (!g) throw new Error("Gender must be Women, Men, Kids or Unisex");
+    p.gender = g;
+  }
+  if (need(r.sport, "Sport")) {
+    const c = findCategory(d, r.sport);
+    if (!c) throw new Error("Unknown sport \"" + clean(r.sport, 40) + "\"");
+    p.category = c.name;
+    if (blank(r.type) && p.subcategory && !(c.subcategories || []).includes(p.subcategory)) p.subcategory = "";
+  }
+  if (need(r.type, "Type")) {
+    const c = findCategory(d, p.category) || { subcategories: [] };
+    let t = String(r.type).trim().toLowerCase(); t = TYPE_ALIASES[t] || t;
+    const s = (c.subcategories || []).find(x => x.toLowerCase() === t);
+    if (!s) throw new Error("Type must be one of " + (c.subcategories || []).join(", ") + " for " + p.category);
+    p.subcategory = s; p.emoji = EMOJI[s] || p.emoji || "📦";
+  }
+  if (!blank(r.colorName)) p.colorName = clean(r.colorName, 100);
+  if (cc) { p.style = style; p.colorCode = cc; }
+  if (need(r.price, "Price")) {
+    const v = money(String(r.price).replace(/[$,\s]/g, ""));
+    if (!v) throw new Error("Price must be a number above 0");
+    p.price = v;
+  }
+  if (!blank(r.sale)) {
+    const t = String(r.sale).trim();
+    if (["0", "-", "none", "no"].includes(t.toLowerCase())) delete p.discountPrice;
+    else { const v = money(t.replace(/[$,\s]/g, "")); if (!v) throw new Error("Sale Price must be a number"); if (v >= p.price) throw new Error("Sale Price must be lower than Price"); p.discountPrice = v; }
+  } else if (p.discountPrice >= p.price) delete p.discountPrice;
+  if (!blank(r.stock)) {
+    const q = Number(String(r.stock).trim());
+    if (!Number.isInteger(q) || q < 0 || q > 99999) throw new Error("Stock must be a whole number from 0");
+    p.stock = q; p.inStock = q > 0;
+  }
+  if (!blank(r.description)) p.description = String(r.description).replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").trim().slice(0, 2000);
+  for (const [k, f] of [["isNew", "isNew"], ["bestSeller", "bestSeller"]]) { const v = yn(r[k]); if (v === true) p[f] = true; else if (v === false) delete p[f]; }
+  const code = (style + (cc ? "-" + cc : "")).toUpperCase();
+  p.sku = code;
+  if (!blank(r.sizes)) {
+    const list = [...new Set(String(r.sizes).split(/[,;\n]+/).map(s => clean(s, 20)).filter(Boolean))].slice(0, 40);
+    p.options = p.options && typeof p.options === "object" ? p.options : {};
+    if (list.length && !(list.length === 1 && /^(misc|one size|os|-)$/i.test(list[0]))) {
+      p.options.Size = list;
+      p.variants = list.map(s => ({ opts: { Size: s }, sku: code + "-" + s.replace(/\s+/g, "") }));
+    } else { delete p.options.Size; delete p.variants; }
+  } else if (!old) throw new Error("Sizes is empty (write MISC if it has no sizes)");
+  if (!blank(r.photos)) {
+    const links = String(r.photos).split(/[\s,]+/).filter(x => /^https:\/\/[^\s"<>]+$/.test(x)).slice(0, 12);
+    if (!links.length) throw new Error("Photo Links must start with https://");
+    p.images = links;
+  }
+  return { p, old };
+}
+
 // Called only by the shop bot through a service binding (not reachable from the internet):
 // lowers stock when an order is confirmed/paid and puts it back when it's cancelled.
 export class StockService extends WorkerEntrypoint {
@@ -255,11 +402,96 @@ export default {
     const url = new URL(request.url);
     try {
       if (!env.ADMIN_PASSWORD || !env.GITHUB_TOKEN) return json({ error: "Admin service is not set up yet (missing secrets)." }, 500, origin);
-      const auth = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-      if (!auth || !(await sameSecret(auth, env.ADMIN_PASSWORD))) {
-        await new Promise(r => setTimeout(r, 800));
-        return json({ error: "Wrong password" }, 401, origin);
+
+      // Sign in with a user name + password. Returns a token for the other requests.
+      if (request.method === "POST" && url.pathname === "/login") {
+        const ip = request.headers.get("CF-Connecting-IP") || "x";
+        if (await tooManyTries(env, ip)) return json({ error: "Too many tries. Please wait 15 minutes." }, 429, origin);
+        const b = await request.json().catch(() => ({}));
+        const user = cleanUser(b.user) || "owner", pw = String(b.password || "");
+        let me = null, ver = 0;
+        if (user === "owner") { if (pw && await sameSecret(pw, env.ADMIN_PASSWORD)) me = { user: "owner", name: "Owner", role: "owner" }; }
+        else if (env.TEAM) {
+          const m = await env.TEAM.get("staff:" + user, "json");
+          if (m && await sameSecret(await hashPw(pw, m.salt), m.hash)) { me = { user, name: m.name, role: m.role }; ver = m.ver; }
+        }
+        if (!me) { await new Promise(r => setTimeout(r, 800)); return json({ error: env.TEAM || user === "owner" ? "Wrong user name or password" : "Team log-ins are not set up yet. Ask the owner." }, 401, origin); }
+        if (!env.TEAM) return json({ ok: true, token: pw, me, teamReady: false }, 200, origin);
+        const token = randomToken();
+        await env.TEAM.put("admsess:" + token, JSON.stringify({ user, ver }), { expirationTtl: SESSION_TTL });
+        return json({ ok: true, token, me, teamReady: true }, 200, origin);
       }
+
+      const auth = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+      const me = await whoIs(env, auth);
+      if (!me) {
+        await new Promise(r => setTimeout(r, 800));
+        return json({ error: "Please sign in again" }, 401, origin);
+      }
+      if (me.role !== "owner") env = Object.assign(Object.create(env), { WHO: me.name.replace(/[()\n]/g, "").slice(0, 40) });
+      const ownerOnly = () => { if (me.role !== "owner") throw Object.assign(new Error("Only the owner can do this"), { status: 403 }); };
+      const fullOnly = () => { if (me.role === "products") throw Object.assign(new Error("Your account can only change products"), { status: 403 }); };
+
+      if (request.method === "POST" && url.pathname === "/logout") {
+        if (env.TEAM && /^[0-9a-f]{48}$/.test(auth)) await env.TEAM.delete("admsess:" + auth);
+        return json({ ok: true }, 200, origin);
+      }
+
+      // Team members (owner only).
+      if (url.pathname.startsWith("/team")) {
+        ownerOnly();
+        if (!env.TEAM) return json({ error: "Team log-ins need the TEAM KV binding on the iddi-mall-admin worker." }, 400, origin);
+        const b = request.method === "POST" ? await request.json() : {};
+        if (url.pathname === "/team/add") {
+          const user = cleanUser(b.user), name = clean(b.name, 40);
+          if (!okUser(user)) throw new Error("User name: 3–30 letters or numbers, no spaces");
+          if (!name) throw new Error("Write the person's name");
+          if (await env.TEAM.get("staff:" + user)) throw new Error("That user name is taken");
+          const salt = randomToken().slice(0, 16);
+          await env.TEAM.put("staff:" + user, JSON.stringify({ name, role: ROLES[b.role] ? b.role : "products", salt, hash: await hashPw(checkNewPassword(b.password), salt), ver: 1, added: new Date().toISOString().slice(0, 10) }));
+        } else if (url.pathname === "/team/update") {
+          const user = cleanUser(b.user), m = await env.TEAM.get("staff:" + user, "json");
+          if (!m) throw new Error("Not found");
+          if (b.password) { m.salt = randomToken().slice(0, 16); m.hash = await hashPw(checkNewPassword(b.password), m.salt); m.ver = (m.ver || 1) + 1; }
+          if (ROLES[b.role]) m.role = b.role;
+          if (b.name) m.name = clean(b.name, 40) || m.name;
+          await env.TEAM.put("staff:" + user, JSON.stringify(m));
+        } else if (url.pathname === "/team/remove") {
+          await env.TEAM.delete("staff:" + cleanUser(b.user));
+        } else if (url.pathname !== "/team") return json({ error: "Not found" }, 404, origin);
+        return json({ ok: true, team: await teamList(env), roles: ROLES }, 200, origin);
+      }
+
+      // Add or update many products from the Excel sheet. dryRun = check only.
+      if (request.method === "POST" && url.pathname === "/products/import") {
+        const b = await request.json();
+        const rows = Array.isArray(b.rows) ? b.rows.slice(0, 2000) : [];
+        if (!rows.length) return json({ error: "No product rows found" }, 400, origin);
+        const run = d => {
+          const seen = new Map(), results = [];
+          let added = 0, updated = 0;
+          rows.forEach((r, i) => {
+            const rowNo = Number(r && r.row) || i + 2;
+            try {
+              const { p, old } = importRow(d, r || {}, seen);
+              seen.set(p.id, rowNo);
+              if (old) { Object.keys(old).forEach(k => delete old[k]); Object.assign(old, p); updated++; }
+              else { d.products.unshift(p); added++; }
+              results.push({ row: rowNo, id: p.id, name: p.name, action: old ? "update" : "add" });
+            } catch (e) { results.push({ row: rowNo, action: "error", error: e.message }); }
+          });
+          return { added, updated, errors: results.filter(x => x.action === "error").length, results };
+        };
+        if (b.dryRun) { const { data } = await readProducts(env); return json({ ok: true, ...run(data) }, 200, origin); }
+        let summary;
+        await updateProducts(env, "Admin: import products from Excel", d => {
+          summary = run(d);
+          if (!summary.added && !summary.updated) throw new Error("No rows could be imported. Fix the errors and try again.");
+        });
+        return json({ ok: true, ...summary }, 200, origin);
+      }
+
+      if (!["/products", "/photo", "/photo/remove", "/photo/first"].includes(url.pathname) && !url.pathname.startsWith("/product/")) fullOnly();
 
       if (request.method === "GET" && url.pathname === "/products") {
         const { data } = await readProducts(env);
@@ -269,6 +501,7 @@ export default {
           banners: data.banners || [],
           home: { ticker: data.ticker || [], promo: data.promo || null, posters: data.posters || [], postersTitle: data.postersTitle || "", reviews: data.reviews || [] },
           brands: (data.brands || []).map(b => typeof b === "string" ? { name: b } : b),
+          me, teamReady: !!env.TEAM,
           extra: Object.fromEntries(data.products.map(p => [p.id, { price: p.price, discountPrice: p.discountPrice, inStock: p.inStock !== false, ...(typeof p.stock === "number" ? { stock: p.stock } : {}), description: p.description || "", sku: p.sku || "", condition: p.condition || "", gender: p.gender || "", sizes: ((p.options || {}).Size || []).join(", "), bestSeller: !!p.bestSeller, isNew: !!p.isNew, sizeFit: p.sizeFit || "", care: p.care || "",
             reviewsText: (p.reviews || []).map(r => [r.name || "", r.rating || "", r.text].join(" | ")).join("\n"), qaText: (p.qa || []).map(x => x.q + (x.a ? " | " + x.a : "")).join("\n") }])),
         }, 200, origin);
@@ -466,7 +699,7 @@ export default {
 
       return json({ error: "Not found" }, 404, origin);
     } catch (e) {
-      return json({ error: e.message || String(e) }, 500, origin);
+      return json({ error: e.message || String(e) }, e.status || 500, origin);
     }
   },
 };

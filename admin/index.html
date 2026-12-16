@@ -63,15 +63,26 @@ input[type=text],input[type=date],input[type=number],textarea{width:100%;padding
 textarea{resize:vertical;min-height:70px}
 .danger{background:#fdecea;color:#c62828}
 .savebar{position:sticky;bottom:0;background:#f4f5f7;padding:10px 0}
+#tabs[hidden]{display:none}
+#who{font-size:13px;opacity:.9;margin-right:8px}
+.imp table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.imp td,.imp th{border-bottom:1px solid #e3e5ea;padding:6px 4px;text-align:left;vertical-align:top}
+.tag{display:inline-block;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:600}
+.tag.add{background:#e8f5e9;color:#2e7d32}.tag.update{background:#e3f2fd;color:#1565c0}.tag.error{background:#fdecea;color:#c62828}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.member{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid #e3e5ea;border-radius:10px;padding:10px;margin-bottom:8px;background:#fafbfc}
+.member .nm{flex:1;min-width:140px}
+input[type=password]{margin-bottom:0}
 </style>
 </head>
 <body>
-<header><h1>ID Mall Admin</h1><button id="logout" hidden>Log out</button></header>
+<header><h1>ID Mall Admin</h1><div><span id="who"></span><button id="logout" hidden>Log out</button></div></header>
 <main>
   <section class="card" id="login">
     <h2 style="margin-top:0">Sign in</h2>
     <p class="muted">For ID Mall staff only.</p>
-    <form id="loginForm"><input type="password" id="pw" placeholder="Admin password" autocomplete="current-password" required>
+    <form id="loginForm"><input type="search" id="user" placeholder="User name" autocomplete="username" autocapitalize="none" spellcheck="false" required style="margin-bottom:8px">
+    <input type="password" id="pw" placeholder="Password" autocomplete="current-password" required>
     <div style="margin-top:10px"><button class="btn" type="submit">Sign in</button></div></form>
     <div class="err" id="loginErr"></div>
   </section>
@@ -83,12 +94,21 @@ textarea{resize:vertical;min-height:70px}
       <button type="button" data-tab="bans" aria-pressed="false">Banners</button>
       <button type="button" data-tab="brands" aria-pressed="false">Brands</button>
       <button type="button" data-tab="home" aria-pressed="false">Home page</button>
+      <button type="button" data-tab="team" aria-pressed="false" hidden>Team</button>
     </div>
     <div id="tab-photos">
     <div class="card" id="pick">
       <div class="row"><input type="search" id="q" placeholder="Search product name…" style="flex:1">
       <select id="filter" style="width:auto"><option value="all">All products</option><option value="none">No photo yet</option></select></div>
-      <div style="margin-top:10px"><button class="btn" id="newBtn" type="button">+ Add new product</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="newBtn" type="button">+ Add new product</button><button class="btn gray" id="impBtn" type="button">⬆ Import from Excel</button></div>
+      <div class="cat imp" id="impForm" hidden style="margin-top:10px">
+        <h3 style="margin:0 0 6px">Import products from Excel</h3>
+        <p class="muted" style="margin:0 0 8px">One row per colour. A row whose <b>Style Code + Color Code</b> already exists updates that product; empty cells keep what it has now. New codes become new products. Write <b>0</b> in Sale Price to end a sale. <a href="ID-Mall-product-upload-template.xlsx" download>Download the Excel template</a></p>
+        <input type="file" id="impFile" accept=".xlsx,.csv">
+        <div id="impMsg"></div>
+        <div id="impOut"></div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="impGo" type="button" hidden>Import</button><button class="btn gray" id="impClose" type="button">Close</button></div>
+      </div>
       <div class="cat" id="newForm" hidden style="margin-top:10px">
         <h3 style="margin:0 0 8px">New product</h3>
         <label class="field"><span>Name</span><input type="text" id="nName" maxlength="120"></label>
@@ -218,6 +238,25 @@ textarea{resize:vertical;min-height:70px}
       </div>
       <div class="savebar"><button class="btn" id="saveHome" type="button">Save home page</button><div id="homeMsg"></div></div>
     </div>
+    <div id="tab-team" hidden>
+      <div class="card">
+        <h2 style="margin-top:0">Team</h2>
+        <p class="muted">Give each person their own user name and password. Every change in the shop's history shows who made it. <b>Products only</b> = products, photos and Excel import. <b>Everything except Team</b> = also categories, banners, brands and home page.</p>
+        <div id="teamList"></div>
+        <div id="teamNote"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Add a team member</h3>
+        <div class="grid2">
+          <label class="field"><span>Name (shown in the history)</span><input type="text" id="tName" maxlength="40"></label>
+          <label class="field"><span>User name (for signing in)</span><input type="text" id="tUser" maxlength="30" autocapitalize="none" spellcheck="false" placeholder="e.g. dara"></label>
+          <label class="field"><span>Password (8+ characters, letters and numbers)</span><input type="text" id="tPw" maxlength="100" autocomplete="off"></label>
+          <label class="field"><span>Can change</span><select id="tRole"><option value="products">Products only</option><option value="full">Everything except Team</option></select></label>
+        </div>
+        <button class="btn" id="tAdd" type="button">Add</button>
+        <div id="teamMsg"></div>
+      </div>
+    </div>
   </section>
   <input type="file" id="pickOne" accept="image/*" hidden>
 </main>
@@ -225,26 +264,45 @@ textarea{resize:vertical;min-height:70px}
 const API = "https://iddi-mall-admin.narakrongchan1717.workers.dev";
 const $ = id => document.getElementById(id);
 let home = {};
-let pw = sessionStorage.getItem("npAdminPw") || "", products = [], current = null, categories = [], banners = [], brands = [];
+sessionStorage.removeItem("npAdminPw");
+let pw = sessionStorage.getItem("idAdminTok") || "", me = null, products = [], current = null, categories = [], banners = [], brands = [];
 const localPreview = {};
 
 const srcOf = s => localPreview[s] || (/^https?:/.test(s) ? s : "../" + s.replace(/^\//, ""));
 async function api(path, body){
   const r = await fetch(API + path, { method: body ? "POST" : "GET", headers: { "Authorization": "Bearer " + pw, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({ error: "Server error " + r.status }));
-  if (r.status === 401) { logout(); throw new Error("Wrong password"); }
+  if (r.status === 401) { logout(); throw new Error(j.error || "Please sign in again"); }
   if (!r.ok) throw new Error(j.error || ("Error " + r.status));
   return j;
 }
-function logout(){ pw = ""; sessionStorage.removeItem("npAdminPw"); $("app").hidden = true; $("logout").hidden = true; $("login").hidden = false; }
-$("logout").onclick = logout;
+function logout(){ pw = ""; me = null; sessionStorage.removeItem("idAdminTok"); $("app").hidden = true; $("logout").hidden = true; $("who").textContent = ""; $("login").hidden = false; }
+$("logout").onclick = () => { if (pw) fetch(API + "/logout", { method: "POST", headers: { "Authorization": "Bearer " + pw } }).catch(() => {}); logout(); };
 
 $("loginForm").onsubmit = async e => {
   e.preventDefault(); $("loginErr").textContent = "";
-  pw = $("pw").value;
-  try { await load(); sessionStorage.setItem("npAdminPw", pw); }
-  catch (err) { $("loginErr").textContent = err.message; }
+  try {
+    const r = await fetch(API + "/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user: $("user").value.trim(), password: $("pw").value }) });
+    const j = await r.json().catch(() => ({ error: "Server error " + r.status }));
+    if (!r.ok) {
+      // Older admin service (before team log-ins): the owner signs in with the password alone.
+      const old = await fetch(API + "/products", { headers: { "Authorization": "Bearer " + $("pw").value } }).catch(() => null);
+      if (old && old.ok && !(await old.clone().json()).me) j.token = $("pw").value; else throw new Error(j.error || "Error " + r.status);
+    }
+    pw = j.token; sessionStorage.setItem("idAdminTok", pw); $("pw").value = "";
+    await load();
+  } catch (err) { $("loginErr").textContent = err.message; }
 };
+function applyRole(){
+  const role = me ? me.role : "owner";
+  $("who").textContent = me ? "Signed in as " + me.name : "";
+  const allowed = role === "products" ? ["photos"] : role === "full" ? ["photos", "cats", "bans", "brands", "home"] : ["photos", "cats", "bans", "brands", "home", "team"];
+  document.querySelectorAll("#tabs button").forEach(b => b.hidden = !allowed.includes(b.dataset.tab));
+  $("tabs").hidden = allowed.length < 2;
+  const on = document.querySelector("#tabs button[aria-pressed=true]");
+  if (!on || !allowed.includes(on.dataset.tab)) document.querySelector("#tabs button[data-tab=photos]").click();
+  if (role === "owner") loadTeam();
+}
 
 async function load(){
   const j = await api("/products");
@@ -254,6 +312,7 @@ async function load(){
   products.forEach(p => Object.assign(p, (j.extra || {})[p.id] || {}));
   brands = (j.brands || []).map(b => ({ ...b, orig: b.name }));
   home = JSON.parse(JSON.stringify(j.home || {}));
+  me = j.me || null; teamReady = !!j.teamReady; applyRole();
   renderCats(); renderBans(); renderBrands(); renderHome();
   $("login").hidden = true; $("app").hidden = false; $("logout").hidden = false;
   renderList();
@@ -355,7 +414,7 @@ $("upload").onclick = async () => {
 // ---------- Tabs ----------
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-  ["photos", "cats", "bans", "brands", "home"].forEach(t => $("tab-" + t).hidden = t !== b.dataset.tab);
+  ["photos", "cats", "bans", "brands", "home", "team"].forEach(t => $("tab-" + t).hidden = t !== b.dataset.tab);
   window.scrollTo(0, 0);
 });
 const savedCats = () => categories.filter(c => c.orig);
@@ -740,6 +799,148 @@ $("saveBrands").onclick = async () => {
     msgFor($("brandMsg"), "Saved! The shop updates in about 1–2 minutes.", true);
   } catch (e) { msgFor($("brandMsg"), e.message); }
   $("saveBrands").disabled = false;
+};
+
+// ---------- Team ----------
+let teamReady = false, team = [];
+async function loadTeam(){
+  if (!teamReady) { $("teamNote").innerHTML = '<p class="err">Team log-ins are not switched on yet: the iddi-mall-admin worker needs a KV binding called TEAM.</p>'; renderTeam(); return; }
+  try { const j = await api("/team"); team = j.team; $("teamNote").textContent = ""; renderTeam(); } catch (e) { $("teamNote").innerHTML = ""; msgFor($("teamNote"), e.message); }
+}
+function renderTeam(){
+  const box = $("teamList"); box.innerHTML = "";
+  const roleSel = (m) => select([["products", "Products only"], ["full", "Everything except Team"]], m.role, async v => { await teamCall("/team/update", { user: m.user, role: v }, "Saved."); });
+  const own = document.createElement("div"); own.className = "member";
+  own.innerHTML = '<div class="nm"><b>Owner</b><div class="muted">user name: owner · password: the admin password</div></div>';
+  box.appendChild(own);
+  team.forEach(m => {
+    const d = document.createElement("div"); d.className = "member";
+    const n = document.createElement("div"); n.className = "nm";
+    const b = document.createElement("b"); b.textContent = m.name; const u = document.createElement("div"); u.className = "muted"; u.textContent = "user name: " + m.user + (m.added ? " · added " + m.added : "");
+    n.append(b, u);
+    const sel = roleSel(m); sel.style.width = "auto";
+    d.append(n, sel,
+      mini("New password", async () => { const p = prompt("New password for " + m.name + " (8+ characters, letters and numbers). They will be signed out."); if (p) await teamCall("/team/update", { user: m.user, password: p }, "Password changed. Tell " + m.name + " the new password."); }),
+      mini("Remove", async () => { if (confirm("Remove " + m.name + "? They can no longer sign in.")) await teamCall("/team/remove", { user: m.user }, m.name + " removed."); }, true));
+    box.appendChild(d);
+  });
+}
+async function teamCall(path, body, okText){
+  msgFor($("teamMsg"), "Saving…");
+  try { const j = await api(path, body); team = j.team; renderTeam(); msgFor($("teamMsg"), okText, true); return true; }
+  catch (e) { msgFor($("teamMsg"), e.message); return false; }
+}
+$("tAdd").onclick = async () => {
+  const name = $("tName").value.trim(), user = $("tUser").value.trim(), password = $("tPw").value;
+  if (await teamCall("/team/add", { name, user, password, role: $("tRole").value }, name + " added. They sign in with user name “" + user.toLowerCase() + "” and the password you set.")) { $("tName").value = $("tUser").value = $("tPw").value = ""; }
+};
+
+// ---------- Excel import ----------
+// Reads .xlsx (a zip of XML files) in the browser, without any library.
+async function unzip(buf){
+  const v = new DataView(buf), files = {};
+  let e = buf.byteLength - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("This is not an Excel (.xlsx) file");
+  let p = v.getUint32(e + 16, true); const n = v.getUint16(e + 10, true);
+  for (let i = 0; i < n; i++) {
+    const method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true), nlen = v.getUint16(p + 28, true), xlen = v.getUint16(p + 30, true), clen = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(new Uint8Array(buf, p + 46, nlen));
+    files[name] = { method, csize, off };
+    p += 46 + nlen + xlen + clen;
+  }
+  return async name => {
+    const f = files[name]; if (!f) return null;
+    const start = f.off + 30 + v.getUint16(f.off + 26, true) + v.getUint16(f.off + 28, true);
+    const raw = new Uint8Array(buf, start, f.csize);
+    if (f.method === 0) return new TextDecoder().decode(raw);
+    const out = new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return await new Response(out).text();
+  };
+}
+const xml = t => new DOMParser().parseFromString(t, "application/xml");
+const colNo = ref => { let n = 0; for (const ch of ref.replace(/\d+/g, "")) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+async function readXlsx(buf){
+  const get = await unzip(buf);
+  const wb = xml(await get("xl/workbook.xml")), rels = xml(await get("xl/_rels/workbook.xml.rels") || "<r/>");
+  const sheets = [...wb.getElementsByTagName("sheet")];
+  const sheet = sheets.find(s => /product/i.test(s.getAttribute("name"))) || sheets[0];
+  const rid = sheet.getAttribute("r:id") || sheet.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+  const rel = [...rels.getElementsByTagName("Relationship")].find(r => r.getAttribute("Id") === rid);
+  let target = rel ? rel.getAttribute("Target") : "worksheets/sheet1.xml";
+  target = target.startsWith("/") ? target.slice(1) : "xl/" + target;
+  const ssText = await get("xl/sharedStrings.xml");
+  const shared = ssText ? [...xml(ssText).getElementsByTagName("si")].map(si => [...si.getElementsByTagName("t")].map(t => t.textContent).join("")) : [];
+  const rows = [];
+  for (const r of xml(await get(target)).getElementsByTagName("row")) {
+    const row = [];
+    for (const c of r.getElementsByTagName("c")) {
+      const t = c.getAttribute("t"), vEl = c.getElementsByTagName("v")[0];
+      let val = t === "inlineStr" ? [...c.getElementsByTagName("t")].map(x => x.textContent).join("") : vEl ? vEl.textContent : "";
+      if (t === "s") val = shared[Number(val)] || "";
+      if (t === "b") val = val === "1" ? "Y" : "N";
+      row[colNo(c.getAttribute("r"))] = val;
+    }
+    rows.push({ n: Number(r.getAttribute("r")) || rows.length + 1, cells: row });
+  }
+  return rows;
+}
+function readCsv(text){
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true; else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push({ n: rows.length + 1, cells: row }); row = []; cell = ""; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push({ n: rows.length + 1, cells: row }); }
+  return rows;
+}
+const HEADERS = [["style", /^style/], ["name", /^product name|^name/], ["brand", /^brand/], ["gender", /^gender/], ["sport", /^sport|^category/], ["type", /^type|^sub ?category/],
+  ["colorCode", /^colou?r code/], ["colorName", /^colou?r name|^colou?r$/], ["sizes", /^size/], ["price", /^price/], ["sale", /^sale/], ["stock", /^stock|^qty/],
+  ["description", /^desc/], ["isNew", /^new/], ["bestSeller", /^best/], ["photos", /^photo/]];
+function toProducts(rows){
+  const h = rows.findIndex(r => r.cells.some(c => /^style/i.test(String(c || "").trim())));
+  if (h < 0) throw new Error("Could not find the header row (it needs a “Style Code” column). Please use the template.");
+  const map = rows[h].cells.map(c => { const t = String(c || "").toLowerCase().replace(/[*()]/g, "").trim(); const m = HEADERS.find(([, re]) => re.test(t)); return m ? m[0] : null; });
+  return rows.slice(h + 1).map(r => { const o = { row: r.n }; map.forEach((k, i) => { if (k && r.cells[i] != null && String(r.cells[i]).trim() !== "") o[k] = String(r.cells[i]).trim(); }); return o; })
+    .filter(o => Object.keys(o).length > 1 && !/^example/i.test(o.style || ""));
+}
+let impRows = [];
+$("impBtn").onclick = () => { $("impForm").hidden = false; $("impBtn").hidden = true; $("impFile").value = ""; $("impOut").innerHTML = ""; $("impMsg").textContent = ""; $("impGo").hidden = true; };
+$("impClose").onclick = () => { $("impForm").hidden = true; $("impBtn").hidden = false; };
+$("impFile").onchange = async () => {
+  const f = $("impFile").files[0]; if (!f) return;
+  $("impOut").innerHTML = ""; $("impGo").hidden = true; msgFor($("impMsg"), "Checking the file…");
+  try {
+    const rows = /\.csv$/i.test(f.name) ? readCsv(await f.text()) : await readXlsx(await f.arrayBuffer());
+    impRows = toProducts(rows);
+    if (!impRows.length) throw new Error("No product rows found under the header row.");
+    const j = await api("/products/import", { rows: impRows, dryRun: true });
+    showImport(j, false);
+  } catch (e) { msgFor($("impMsg"), e.message); }
+};
+function showImport(j, done){
+  const ok = j.added + j.updated;
+  msgFor($("impMsg"), done ? "Done! " + j.added + " added, " + j.updated + " updated" + (j.errors ? ", " + j.errors + " row(s) skipped" : "") + ". The shop updates in about 1–2 minutes." : (ok ? "Ready: " + j.added + " new, " + j.updated + " to update" + (j.errors ? ". " + j.errors + " row(s) have a problem and will be skipped — fix them in Excel and import again." : ".") : "Every row has a problem. Fix them in Excel and choose the file again."), done || (ok && !j.errors));
+  const t = document.createElement("table");
+  t.innerHTML = "<tr><th>Row</th><th></th><th>Product</th></tr>";
+  [...j.results].sort((a, b) => (a.action === "error" ? 0 : 1) - (b.action === "error" ? 0 : 1) || a.row - b.row).forEach(r => {
+    const tr = document.createElement("tr");
+    const label = { add: "New", update: "Update", error: "Problem" }[r.action];
+    tr.innerHTML = '<td></td><td><span class="tag ' + r.action + '"></span></td><td></td>';
+    tr.children[0].textContent = r.row; tr.querySelector(".tag").textContent = label;
+    tr.children[2].textContent = r.action === "error" ? r.error : r.name + " (" + r.id.toUpperCase() + ")";
+    t.appendChild(tr);
+  });
+  $("impOut").innerHTML = ""; $("impOut").appendChild(t);
+  $("impGo").hidden = done || !ok; $("impGo").textContent = "Import " + ok + " product" + (ok === 1 ? "" : "s");
+}
+$("impGo").onclick = async () => {
+  $("impGo").disabled = true; msgFor($("impMsg"), "Importing…");
+  try { const j = await api("/products/import", { rows: impRows }); showImport(j, true); await load(); }
+  catch (e) { msgFor($("impMsg"), e.message); }
+  $("impGo").disabled = false;
 };
 
 if (pw) load().catch(() => logout());
