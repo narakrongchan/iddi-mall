@@ -648,3 +648,4 @@ header#top{overflow-x:clip}
 .revtitle{margin-left:2px;margin-bottom:6px}
 .reviews .revavg{text-align:left}
 @media (min-width:700px){.shelf.deals .shelftitle,.natitle,.postertitle,.storetitle,.revtitle{font-size:46px!important}}
+.natag,.pdptag{color:#d43f21!important;font-weight:800!important}
