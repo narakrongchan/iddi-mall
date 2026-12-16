@@ -15,6 +15,24 @@
 <link rel="stylesheet" href="s9.css?v=84">
 </head>
 <body>
+<div id="splash" aria-hidden="true"><style>
+#splash{position:fixed;inset:0;z-index:9999;background:#0a0a0a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .5s ease,visibility .5s}
+#splash.out{opacity:0;visibility:hidden}
+#splash .spw{display:flex;gap:.12em;font:900 clamp(44px,12vw,96px)/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.03em}
+#splash .spw span{display:inline-block;opacity:0;transform:translateY(40%);animation:spin_l .6s cubic-bezier(.2,.8,.2,1) forwards}
+#splash .spw span:nth-child(2){animation-delay:.08s}#splash .spw span:nth-child(4){animation-delay:.24s}#splash .spw span:nth-child(5){animation-delay:.32s}#splash .spw span:nth-child(6){animation-delay:.4s}#splash .spw span:nth-child(7){animation-delay:.48s}
+#splash .spgap{width:.25em}
+#splash .spbar{width:min(220px,50vw);height:3px;background:rgba(255,255,255,.15);overflow:hidden;position:relative}
+#splash .spbar::after{content:"";position:absolute;inset:0;width:40%;background:#d43f21;animation:spin_b 1s ease-in-out infinite}
+#splash .spt{font:700 11px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#9a9a9a;opacity:0;animation:spin_f .6s .6s forwards}
+@keyframes spin_l{to{opacity:1;transform:none}}
+@keyframes spin_b{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@keyframes spin_f{to{opacity:1}}
+</style><div class="spw"><span>I</span><span>D</span><span class="spgap"></span><span>M</span><span>A</span><span>L</span><span>L</span></div><div class="spbar"></div><div class="spt">Nike · Under Armour · Official Distributor</div><script>
+(function(){var t0=Date.now(),done=false;function hide(){if(done)return;done=true;var s=document.getElementById("splash");if(!s)return;s.classList.add("out");setTimeout(function(){s.remove()},600);}
+function check(){var g=document.getElementById("grid");if(g&&!g.querySelector(".empty")&&g.children.length&&Date.now()-t0>900)hide();else if(!done)setTimeout(check,120);}
+window.addEventListener("DOMContentLoaded",check);setTimeout(hide,7000);})();
+</script></div>
 <header id="top">
   <h1 id="shopName">Shop</h1>
   <div class="chips" id="chips"></div>
