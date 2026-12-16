@@ -863,3 +863,11 @@ body:has(#product:not([hidden])) .bfoot{padding-bottom:120px}
  .pdpthumbs{flex-direction:column;flex:0 0 64px;padding:0;max-height:640px;overflow-y:auto}
  .pdpone .pdpmain{flex:1;min-width:0;border-radius:8px}
 }
+/* Whole photo always visible: never taller than the screen, centred, no cropping */
+.pdpimg{background:#f5f5f5}
+.pdpimg img{object-fit:contain!important;object-position:center}
+@media (min-width:700px){
+ .pdpone .pdpimg,.pdptrack .pdpimg:only-child{aspect-ratio:auto!important;height:min(calc(100vh - 140px),720px);width:100%}
+ .pdpthumbs{max-height:min(calc(100vh - 140px),720px)}
+}
+@media (max-width:699px){.pdpone .pdpimg{aspect-ratio:1/1;max-height:70vh}}
