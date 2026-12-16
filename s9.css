@@ -709,3 +709,8 @@ header#top{overflow-x:clip}
 .saletag.cardtag{top:8px;left:6px;width:104px}
 .saletag.pdptagbig{top:10px;left:8px;width:170px}
 @media (max-width:699px){.saletag.cardtag{width:80px}.saletag.pdptagbig{width:130px}}
+/* NEW ribbon: black + gold (premium) */
+.ribbon span{background:linear-gradient(135deg,#2b2b2b 0%,#0b0b0b 48%,transparent 48.5%)!important}
+.ribbon span::after{background:linear-gradient(90deg,#b8862b,#f3d27a,#c99a3a);-webkit-background-clip:text;background-clip:text;color:transparent!important;font-weight:700!important}
+.ribbon::before{border-left-color:#8a6a24!important}
+.ribbon::after{border-top-color:#8a6a24!important}
