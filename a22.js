@@ -1,20 +1,56 @@
-// Membership: sign up from "Log In", progress to $250, member card, 10% off full-price items at checkout.
-// The bot worker keeps the records (POST /api/member with Telegram initData).
-let MEM = null;
-try { MEM = JSON.parse(localStorage.getItem("member") || "null"); } catch {}
+// Accounts + membership: Log In / Create Account / Forgot Password / My Account.
+// Accounts live in the bot worker (POST /api/account). Passwords are hashed there; the shop only keeps a session token.
+// Membership: paid orders add up; at $250 the account becomes a member with 10% off full-price items (never on sale items).
+const ACCT_KEY = "acctSess";
+let ACCT = null, ACCT_ORDERS = [];
+window.acctSession = (() => { try { return localStorage.getItem(ACCT_KEY) || sessionStorage.getItem(ACCT_KEY) || null; } catch { return null; } })();
+try { ACCT = JSON.parse(localStorage.getItem("acctCache") || "null"); } catch {}
+if (!window.acctSession && !inTelegram) ACCT = null;
+
 function memRules(){ const m = shop.membership || {}; return { on: m.enabled !== false, threshold: Number(m.threshold) || 250, percent: Number(m.percent) || 10 }; }
-function memApi(){ return shop.orderApi ? shop.orderApi.replace(/\/api\/order$/, "/api/member") : ""; }
-function memActive(){ return !!(MEM && MEM.status === "active" && memRules().on); }
-async function memCall(body){
-const url = memApi();
-if (!url || !inTelegram || !tg.initData) throw new Error("Please open the shop inside Telegram to use membership.");
-const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ initData: tg.initData, lang: document.documentElement.lang === "km" ? "km" : "en", ...body }) });
-const j = await r.json().catch(() => ({}));
-if (!r.ok || !j.ok) throw new Error(j.error || "Membership is not available right now.");
-MEM = j.member; try { localStorage.setItem("member", JSON.stringify(MEM)); } catch {}
-return MEM;
+function acctApi(){ return shop.orderApi ? shop.orderApi.replace(/\/api\/order$/, "/api/account") : ""; }
+function memActive(){ return !!(ACCT && ACCT.status === "active" && memRules().on); }
+const isKmUI = () => document.documentElement.lang === "km";
+function saveSession(token, remember){
+window.acctSession = token || null;
+try { localStorage.removeItem(ACCT_KEY); sessionStorage.removeItem(ACCT_KEY); if (token) (remember ? localStorage : sessionStorage).setItem(ACCT_KEY, token); } catch {}
 }
-function memRefresh(){ if (!shop){ setTimeout(memRefresh, 500); return; } if (inTelegram && tg.initData && memApi()) memCall({ action: "get" }).then(() => { if (typeof renderCheckout === "function" && $("lines")) renderCheckout(); }).catch(() => {}); }
+function setAcct(a, orders){
+ACCT = a || null; if (orders) ACCT_ORDERS = orders;
+try { if (ACCT) localStorage.setItem("acctCache", JSON.stringify(ACCT)); else localStorage.removeItem("acctCache"); } catch {}
+acctButton(); fillCheckout();
+if (typeof renderCheckout === "function" && $("lines") && view === "checkout") renderCheckout();
+}
+async function acctCall(body){
+const url = acctApi();
+if (!url) throw new Error("Accounts are not available right now.");
+const payload = { lang: isKmUI() ? "km" : "en", session: window.acctSession || undefined, ...(inTelegram && tg.initData ? { initData: tg.initData } : {}), ...body };
+const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+const j = await r.json().catch(() => ({}));
+if (!r.ok || !j.ok){ const e = new Error(j.error || "Something went wrong. Please try again."); e.status = r.status; throw e; }
+return j;
+}
+async function acctRefresh(){
+if (!shop){ setTimeout(acctRefresh, 400); return; }
+if (!window.acctSession && !(inTelegram && tg.initData)) { setAcct(null); return; }
+try { const j = await acctCall({ action: "me" }); setAcct(j.account, j.orders); }
+catch (e){ if (e.status === 401){ saveSession(null); setAcct(null); } }
+}
+
+// Header button: "Log In" or the first name.
+function acctButton(){
+const b = $("memberBtn"); if (!b) return;
+const lab = b.querySelector(".mlabel2");
+if (lab) lab.textContent = ACCT ? (ACCT.firstName || "Account") : "Log In";
+b.classList.toggle("isin", !!ACCT); b.classList.toggle("ismem", memActive());
+b.onclick = () => openMember();
+}
+// Checkout: fill name / phone / email from the account.
+function fillCheckout(){
+if (!ACCT) return;
+const set = (id, v) => { const i = $(id); if (i && !i.value && v) i.value = v; };
+set("fName", [ACCT.firstName, ACCT.lastName].filter(Boolean).join(" ")); set("fPhone", ACCT.phone); set("fEmail", ACCT.email);
+}
 
 // Member discount estimate in the bag (the bot applies the real one).
 function memDiscount(){
@@ -24,44 +60,205 @@ return Math.round(full * memRules().percent) / 100;
 }
 const baseCheckout22 = renderCheckout;
 renderCheckout = function(){
-baseCheckout22();
+baseCheckout22(); fillCheckout();
 const d = memDiscount(); if (!d) return;
 const sums = $("sums"); if (!sums) return;
 const r = el("div", "sum memsum"); r.append(el("span", "", "⭐ Member " + memRules().percent + "% (full-price items)"), el("span", "", "−" + money(d)));
-const rows = sums.querySelectorAll(".sum"); (rows[0] || sums.firstChild) ? rows[0].after(r) : sums.appendChild(r);
-const g = $("grand"); if (g){ const m = g.textContent.match(/^([^\d]*)([\d.,]+)(.*)$/); if (m){ const v = parseFloat(m[2].replace(/,/g, "")) - d; g.textContent = money(Math.max(0, v)) + m[3]; } }
+const first = sums.querySelector(".sum"); if (first) first.after(r); else sums.appendChild(r);
+const g = $("grand"); if (g){ const m = g.textContent.match(/^([^\d]*)([\d.,]+)(.*)$/); if (m) g.textContent = money(Math.max(0, parseFloat(m[2].replace(/,/g, "")) - d)) + m[3]; }
 };
 
-function memCard(mb){
-const r = memRules(), card = el("div", "memcard" + (mb && mb.status === "active" ? " on" : ""));
+// ---------- Sheet frame (full-screen, Snipes-style) ----------
+function acctSheet(title){
+const old = $("memberModal"); if (old) old.remove();
+const m = el("div", "modal aboutmodal"); m.id = "memberModal";
+const sh = el("div", "sheet msheet aboutsheet acsheet"); sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true");
+const head = el("div", "mhead achead"); head.appendChild(el("strong", "", title));
+const x = el("button", "mclose", "✕"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.onclick = () => m.remove();
+head.appendChild(x); sh.appendChild(head);
+const body = el("div", "mbody acbody"), foot = el("div", "acfoot");
+sh.append(body, foot); m.appendChild(sh);
+m.onclick = e => { if (e.target === m) m.remove(); };
+document.body.appendChild(m);
+return { m, sh, body, foot, close: () => m.remove() };
+}
+function acField(form, label, name, type, opts = {}){
+const w = el("label", "acf");
+const top = el("span", "acl"); top.appendChild(el("span", "", label + (opts.req ? "*" : "")));
+if (opts.extra) top.appendChild(opts.extra);
+w.appendChild(top);
+const box = el("span", "acbox");
+const i = el("input"); i.name = name; i.type = type; if (opts.req) i.required = true; if (opts.value) i.value = opts.value;
+if (opts.auto) i.autocomplete = opts.auto; if (type === "tel") i.inputMode = "tel";
+box.appendChild(i);
+if (type === "password"){
+const eye = el("button", "aceye"); eye.type = "button"; eye.setAttribute("aria-label", "Show password");
+eye.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 5C6.5 5 2.7 9.1 1.5 12c1.2 2.9 5 7 10.5 7s9.3-4.1 10.5-7C21.3 9.1 17.5 5 12 5zm0 11.2A4.2 4.2 0 1 1 12 7.8a4.2 4.2 0 0 1 0 8.4zm0-6.4a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z"/></svg>';
+eye.onclick = () => { i.type = i.type === "password" ? "text" : "password"; eye.classList.toggle("on", i.type === "text"); };
+box.appendChild(eye);
+}
+w.appendChild(box); form.appendChild(w);
+return i;
+}
+function acToggle(form, label, on, sub){
+const w = el("label", "actog");
+const c = el("input"); c.type = "checkbox"; c.checked = !!on;
+const sw = el("span", "acsw");
+const txt = el("span", "actogt"); txt.appendChild(el("span", "", label)); if (sub) txt.appendChild(el("small", "", sub));
+w.append(c, sw, txt); form.appendChild(w);
+return c;
+}
+const acErr = form => { const p = el("p", "acerr"); p.setAttribute("role", "alert"); form.appendChild(p); return p; };
+function busy(btn, on, text){ btn.disabled = on; if (on){ btn.dataset.t = btn.textContent; btn.textContent = "…"; } else btn.textContent = text || btn.dataset.t || btn.textContent; }
+function acLinks(foot, items){
+const p = el("p", "aclinks");
+items.forEach((it, i) => {
+if (i) p.appendChild(el("span", "acsep", "|"));
+if (it.text) p.appendChild(el("span", "", it.text));
+if (it.link){ const a = el("button", "aclink", it.link); a.type = "button"; a.onclick = it.go; p.appendChild(a); }
+});
+foot.appendChild(p);
+}
+function trackOrder(){
+if (ACCT){ openMember("orders"); return; }
+if (botName()) openUrl("https://t.me/" + botName());
+}
+function needServer(body){
+if (acctApi()) return false;
+body.appendChild(el("p", "mnote", "Accounts are not available right now. Please contact us on Telegram."));
+return true;
+}
+
+// ---------- Log In ----------
+function openLogin(prefill){
+const S = acctSheet("Log In");
+if (needServer(S.body)) return;
+const f = el("form", "acform"); f.noValidate = true;
+const em = acField(f, "Email", "email", "email", { auto: "email", value: prefill || "" });
+const pw = acField(f, "Password", "password", "password", { auto: "current-password" });
+const row = el("div", "acrow");
+const rem = acToggle(row, "Remember me", true);
+const fg = el("button", "aclink", "Forgot Password"); fg.type = "button"; fg.onclick = () => openForgot(em.value.trim());
+row.appendChild(fg); f.appendChild(row);
+const err = acErr(f);
+S.body.appendChild(f);
+const go = el("button", "acgo", "LOG IN"); go.type = "button";
+const ready = () => { go.classList.toggle("ready", !!(em.value.trim() && pw.value)); };
+em.oninput = pw.oninput = ready; ready();
+go.onclick = async () => {
+err.textContent = "";
+if (!em.value.trim() || !pw.value){ err.textContent = isKmUI() ? "សូមបញ្ចូលអ៊ីមែល និងពាក្យសម្ងាត់។" : "Please enter your email and password."; return; }
+busy(go, true);
+try { const j = await acctCall({ action: "login", email: em.value.trim(), password: pw.value, remember: rem.checked }); saveSession(j.session, rem.checked); setAcct(j.account, j.orders); openMember(); }
+catch (e){ err.textContent = e.message; busy(go, false); }
+};
+f.onsubmit = e => { e.preventDefault(); go.click(); };
+S.foot.appendChild(go);
+acLinks(S.foot, [{ text: "Don't have an account?", link: "Create Account", go: openRegister }, { link: "Track Order", go: trackOrder }]);
+setTimeout(() => (prefill ? pw : em).focus(), 50);
+}
+
+// ---------- Create Account ----------
+function openRegister(){
+const S = acctSheet("Create Account");
+if (needServer(S.body)) return;
+const u = (inTelegram && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
+const f = el("form", "acform"); f.noValidate = true;
+const fn = acField(f, "First Name", "firstName", "text", { req: true, auto: "given-name", value: u.first_name || "" });
+const ln = acField(f, "Last Name", "lastName", "text", { req: true, auto: "family-name", value: u.last_name || "" });
+const ph = acField(f, "Phone", "phone", "tel", { req: true, auto: "tel" });
+const em = acField(f, "Email", "email", "email", { req: true, auto: "email" });
+const reqBtn = el("button", "aclink acreq", "Requirements"); reqBtn.type = "button";
+const pw = acField(f, "Password", "password", "password", { req: true, auto: "new-password", extra: reqBtn });
+const hint = el("ul", "achint"); hint.hidden = true;
+const rules = [["len", "At least 8 characters"], ["let", "At least 1 letter"], ["num", "At least 1 number"]];
+for (const [k, t] of rules){ const li = el("li", "", t); li.dataset.k = k; hint.appendChild(li); }
+pw.closest(".acf").appendChild(hint);
+reqBtn.onclick = e => { e.preventDefault(); hint.hidden = !hint.hidden; };
+pw.oninput = () => {
+const v = pw.value, okk = { len: v.length >= 8, let: /[A-Za-z]/.test(v), num: /\d/.test(v) };
+hint.querySelectorAll("li").forEach(li => li.classList.toggle("ok", okk[li.dataset.k]));
+if (v && !Object.values(okk).every(Boolean)) hint.hidden = false;
+};
+const news = acToggle(f, "Sign Up for ID Mall News", true, "Receive updates about new releases, promotions, events, and more.");
+f.appendChild(el("p", "acprivacy", "ID Mall does not share or sell personal information."));
+const err = acErr(f);
+S.body.appendChild(f);
+const go = el("button", "acgo ready", "CREATE ACCOUNT"); go.type = "button";
+go.onclick = async () => {
+err.textContent = "";
+busy(go, true);
+try {
+const j = await acctCall({ action: "register", firstName: fn.value, lastName: ln.value, phone: ph.value, email: em.value, password: pw.value, news: news.checked });
+saveSession(j.session, true); setAcct(j.account, j.orders); openMember("welcome");
+} catch (e){ err.textContent = e.message; busy(go, false); }
+};
+f.onsubmit = e => { e.preventDefault(); go.click(); };
+S.foot.appendChild(go);
+acLinks(S.foot, [{ text: "Already have an account?", link: "Log In", go: () => openLogin(em.value.trim()) }]);
+setTimeout(() => (fn.value ? ph : fn).focus(), 50);
+}
+
+// ---------- Forgot Password ----------
+function openForgot(prefill){
+const S = acctSheet("Forgot Password");
+if (needServer(S.body)) return;
+const f = el("form", "acform"); f.noValidate = true;
+f.appendChild(el("p", "acnote", "Enter your account email. If your account is linked to Telegram, we'll send a 6-digit code to your Telegram chat with our bot. If not, our team will contact you."));
+const em = acField(f, "Email", "email", "email", { req: true, auto: "email", value: prefill || "" });
+const step2 = el("div", "acstep2"); step2.hidden = true; f.appendChild(step2);
+const code = acField(step2, "Code", "code", "text", { req: true, auto: "one-time-code" }); code.inputMode = "numeric"; code.maxLength = 6;
+const pw = acField(step2, "New Password", "password", "password", { req: true, auto: "new-password" });
+step2.appendChild(el("p", "acnote small", "At least 8 characters, with letters and numbers."));
+const err = acErr(f);
+S.body.appendChild(f);
+const go = el("button", "acgo ready", "SEND CODE"); go.type = "button";
+go.onclick = async () => {
+err.textContent = "";
+if (step2.hidden){
+if (!em.value.trim()){ err.textContent = isKmUI() ? "សូមបញ្ចូលអ៊ីមែល។" : "Please enter your email."; return; }
+busy(go, true);
+try { await acctCall({ action: "forgot", email: em.value.trim() }); step2.hidden = false; em.readOnly = true; busy(go, false, "RESET PASSWORD"); code.focus(); }
+catch (e){ err.textContent = e.message; busy(go, false); }
+return;
+}
+busy(go, true);
+try { const j = await acctCall({ action: "reset", email: em.value.trim(), code: code.value.trim(), password: pw.value }); saveSession(j.session, true); setAcct(j.account, j.orders); openMember(); }
+catch (e){ err.textContent = e.message; busy(go, false); }
+};
+f.onsubmit = e => { e.preventDefault(); go.click(); };
+S.foot.appendChild(go);
+acLinks(S.foot, [{ text: "Remembered it?", link: "Log In", go: () => openLogin(em.value.trim()) }]);
+}
+
+// ---------- My Account (member card, progress, orders, details) ----------
+function memCard(a){
+const r = memRules(), on = a && a.status === "active", card = el("div", "memcard" + (on ? " on" : ""));
 card.appendChild(el("div", "memlogo", "ID MALL"));
-card.appendChild(el("div", "memkind", mb && mb.status === "active" ? "MEMBER" : "MEMBERSHIP"));
-const nm = (mb && mb.name) || (memberUser() ? [memberUser().first_name, memberUser().last_name].filter(Boolean).join(" ") : "");
-card.appendChild(el("div", "memname", nm || "Your name"));
+card.appendChild(el("div", "memkind", on ? "MEMBER" : "MEMBERSHIP"));
+card.appendChild(el("div", "memname", a ? [a.firstName, a.lastName].filter(Boolean).join(" ") : "Your name"));
 const foot = el("div", "memfoot");
-foot.appendChild(el("span", "", mb && mb.memberNo ? "No. " + String(mb.memberNo).padStart(5, "0") : (mb && mb.joined ? "Signed up" : "Not signed up")));
-foot.appendChild(el("span", "", mb && mb.status === "active" ? r.percent + "% OFF FULL PRICE" : "$" + r.threshold + " TO UNLOCK"));
+foot.appendChild(el("span", "", a && a.memberNo ? "No. " + String(a.memberNo).padStart(5, "0") : "Signed up"));
+foot.appendChild(el("span", "", on ? r.percent + "% OFF FULL PRICE" : "$" + r.threshold + " TO UNLOCK"));
 card.appendChild(foot);
 return card;
 }
-function memProgress(mb){
-const r = memRules(), spent = mb ? mb.spent || 0 : 0, pct = Math.min(100, spent / r.threshold * 100);
+function memProgress(a){
+const r = memRules(), spent = a ? a.spent || 0 : 0, pct = Math.min(100, spent / r.threshold * 100);
 const box = el("div", "memprog");
-const top = el("div", "memprogtop");
-top.append(el("strong", "", money(spent)), el("span", "", "of " + money(r.threshold)));
+const top = el("div", "memprogtop"); top.append(el("strong", "", money(spent)), el("span", "", "of " + money(r.threshold)));
 const bar = el("div", "membar"), fill = el("i", ""); bar.appendChild(fill);
 requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = pct + "%"; }));
 box.append(top, bar);
 const left = Math.max(0, r.threshold - spent);
-box.appendChild(el("p", "memleft", mb && mb.status === "active" ? "You're a member. Enjoy " + r.percent + "% off full-price items." : left > 0 ? "Spend " + money(left) + " more to become a member." : "You've reached " + money(r.threshold) + "!"));
+box.appendChild(el("p", "memleft", a && a.status === "active" ? "You're a member. Enjoy " + r.percent + "% off full-price items." : left > 0 ? "Spend " + money(left) + " more to become a member." : "You've reached " + money(r.threshold) + "!"));
 return box;
 }
 function memTerms(){
-const m = shop.membership || {}, wrap = el("div", "memterms");
-const r = memRules();
+const m = shop.membership || {}, wrap = el("div", "memterms"), r = memRules();
 wrap.appendChild(el("h3", "memh", "Member benefits"));
 const ben = el("div", "membens");
-for (const [ic, t, s] of [["%", r.percent + "% off", "all full-price items"], ["$", "$" + r.threshold, "total purchases to join"], ["★", "Free", "sign up with Telegram"]]){
+for (const [ic, t, s] of [["%", r.percent + "% off", "all full-price items"], ["$", "$" + r.threshold, "total purchases to join"], ["★", "Free", "to create an account"]]){
 const b = el("div", "memben"); b.append(el("span", "memic", ic), el("strong", "", t), el("span", "", s)); ben.appendChild(b);
 }
 wrap.appendChild(ben);
@@ -72,63 +269,56 @@ wrap.appendChild(d);
 }
 return wrap;
 }
-function memForm(body, sh){
-const f = el("form", "memform");
-f.appendChild(el("h3", "memh", "Sign up"));
-const u = memberUser() || {};
-const fld = (label, name, type, val, req) => { const l = el("label", "memf"); l.appendChild(el("span", "", label + (req ? " *" : ""))); const i = el("input"); i.name = name; i.type = type; i.value = val || ""; if (req) i.required = true; if (type === "tel") i.inputMode = "tel"; l.appendChild(i); f.appendChild(l); return i; };
-fld("Full name", "name", "text", (MEM && MEM.name) || [u.first_name, u.last_name].filter(Boolean).join(" "), true);
-fld("Phone number", "phone", "tel", (MEM && MEM.phone) || "", true);
-fld("Birthday", "dob", "date", (MEM && MEM.dob) || "", false);
-fld("Email", "email", "email", (MEM && MEM.email) || "", false);
-const ag = el("label", "memagree"); const cb = el("input"); cb.type = "checkbox"; cb.required = true; ag.append(cb, el("span", "", "I agree to the membership terms")); f.appendChild(ag);
-const err = el("p", "memerr"); f.appendChild(err);
-const go = el("button", "fmain memgo", "Join ID Mall Membership"); go.type = "submit"; f.appendChild(go);
-f.onsubmit = async e => {
-e.preventDefault(); err.textContent = ""; go.disabled = true; go.textContent = "…";
-const v = Object.fromEntries(new FormData(f).entries());
-try { await memCall({ action: "join", name: v.name, phone: v.phone, dob: v.dob, email: v.email }); openMember(memberUser()); }
-catch (x){ err.textContent = x.message; go.disabled = false; go.textContent = "Join ID Mall Membership"; }
-};
-return f;
+const ST = { new: "New", confirmed: "Confirmed", shipped: "On the way", delivered: "Delivered", cancelled: "Cancelled" };
+function ordersBlock(){
+const w = el("div", "acorders"); w.id = "acOrders";
+w.appendChild(el("h3", "memh", "My orders"));
+if (!ACCT_ORDERS.length){ w.appendChild(el("p", "acnote", "No orders yet. Orders you place while logged in show here.")); return w; }
+for (const o of ACCT_ORDERS){
+const r = el("div", "acord");
+const d = o.at ? new Date(o.at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+const left = el("div", ""); left.append(el("strong", "", "#" + o.id), el("span", "", d + " · " + o.items + (o.items === 1 ? " item" : " items")));
+const right = el("div", "acordr"); right.append(el("strong", "", money(o.total)), el("span", "acst st-" + o.status, (ST[o.status] || o.status) + (o.paid ? " · Paid" : "")));
+r.append(left, right); w.appendChild(r);
 }
-openMember = function(u){
-const old = $("memberModal"); if (old) old.remove();
-const m = el("div", "modal aboutmodal"); m.id = "memberModal";
-const sh = el("div", "sheet msheet aboutsheet memsheet"); sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true");
-const head = el("div", "mhead"); head.appendChild(el("strong", "", u ? "My membership" : "Log In"));
-const x = el("button", "mclose", "✕"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.onclick = () => m.remove();
-head.appendChild(x); sh.appendChild(head);
-const body = el("div", "mbody");
+return w;
+}
+function detailsBlock(){
+const w = el("div", "acdetails");
+w.appendChild(el("h3", "memh", "My details"));
+const f = el("form", "acform"); f.noValidate = true;
+const fn = acField(f, "First Name", "firstName", "text", { value: ACCT.firstName });
+const ln = acField(f, "Last Name", "lastName", "text", { value: ACCT.lastName });
+const ph = acField(f, "Phone", "phone", "tel", { value: ACCT.phone });
+const em = acField(f, "Email", "email", "email", { value: ACCT.email }); em.readOnly = true;
+const news = acToggle(f, "Sign Up for ID Mall News", ACCT.news);
+const err = acErr(f);
+const save = el("button", "acgo ready acsave", "SAVE"); save.type = "button";
+save.onclick = async () => {
+err.textContent = ""; busy(save, true);
+try { const j = await acctCall({ action: "update", firstName: fn.value, lastName: ln.value, phone: ph.value, news: news.checked }); setAcct(j.account, j.orders); busy(save, false, "SAVED ✓"); setTimeout(() => { save.textContent = "SAVE"; }, 1500); }
+catch (e){ err.textContent = e.message; busy(save, false); }
+};
+f.appendChild(save); w.appendChild(f);
+return w;
+}
+openMember = function(focus){
+if (typeof focus !== "string") focus = "";
+if (!ACCT) return openLogin();
+const S = acctSheet("My Account");
 const hero = el("div", "memhero");
-hero.appendChild(el("h2", "memtitle", (shop.membership && shop.membership.title) || "ID Mall Membership"));
-if (shop.membership && shop.membership.intro) hero.appendChild(el("p", "memintro", shop.membership.intro));
-body.appendChild(hero);
-body.appendChild(memCard(u ? MEM : null));
-if (u){
-body.appendChild(memProgress(MEM));
-if (!MEM || !MEM.joined) body.appendChild(memForm(body, sh));
-else {
-const info = el("div", "memdone");
-info.appendChild(el("p", "", MEM.status === "active" ? "⭐ Your " + memRules().percent + "% member discount is applied automatically to full-price items when you order in Telegram." : "✓ You're signed up. Every paid order counts toward your membership."));
-const ed = el("button", "memedit", "Edit my details"); ed.type = "button";
-ed.onclick = () => { info.replaceWith(memForm(body, sh)); };
-info.appendChild(ed); body.appendChild(info);
-}
-} else {
-body.appendChild(el("p", "mnote", "Membership uses your Telegram account. Open ID Mall in our Telegram bot to sign up and track your purchases: no password needed."));
-if (botName()){ const go = el("button", "fmain", "Open in Telegram"); go.type = "button"; go.onclick = () => openUrl("https://t.me/" + botName()); body.appendChild(go); }
-}
-body.appendChild(memTerms());
-sh.appendChild(body); m.appendChild(sh);
-m.onclick = e => { if (e.target === m) m.remove(); };
-document.body.appendChild(m); x.focus();
-if (u && memApi()) memCall({ action: "get" }).then(mb => {
-if (!document.body.contains(m)) return;
-const nc = memCard(mb), oc = body.querySelector(".memcard"); if (oc) oc.replaceWith(nc);
-const np = memProgress(mb), op = body.querySelector(".memprog"); if (op) op.replaceWith(np);
-if (mb.joined && body.querySelector(".memform") && !body.querySelector(".memdone")) openMember(u);
-}).catch(() => {});
+hero.appendChild(el("h2", "memtitle", (focus === "welcome" ? "Welcome, " : "Hi, ") + (ACCT.firstName || "")));
+hero.appendChild(el("p", "memintro", (shop.membership && shop.membership.intro) || ""));
+S.body.append(hero, memCard(ACCT), memProgress(ACCT), ordersBlock(), memTerms(), detailsBlock());
+const out = el("button", "acgo acout", "LOG OUT"); out.type = "button";
+out.onclick = async () => { busy(out, true); try { await acctCall({ action: "logout" }); } catch {} saveSession(null); setAcct(null); S.close(); };
+S.foot.appendChild(out);
+if (focus === "orders") setTimeout(() => $("acOrders") && $("acOrders").scrollIntoView({ behavior: "smooth" }), 200);
+acctCall({ action: "me" }).then(j => { setAcct(j.account, j.orders); if (!document.body.contains(S.m)) return;
+const oc = S.body.querySelector(".memcard"); if (oc) oc.replaceWith(memCard(ACCT));
+const op = S.body.querySelector(".memprog"); if (op) op.replaceWith(memProgress(ACCT));
+const oo = $("acOrders"); if (oo) oo.replaceWith(ordersBlock());
+}).catch(e => { if (e.status === 401){ saveSession(null); setAcct(null); S.close(); openLogin(); } });
 };
-document.addEventListener("DOMContentLoaded", () => setTimeout(memRefresh, 800));
-if (document.readyState !== "loading") setTimeout(memRefresh, 800);
+document.addEventListener("DOMContentLoaded", () => setTimeout(() => { acctButton(); acctRefresh(); }, 700));
+if (document.readyState !== "loading") setTimeout(() => { acctButton(); acctRefresh(); }, 700);

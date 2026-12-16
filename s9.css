@@ -1139,3 +1139,59 @@ background:#0a0a0a;background-image:repeating-linear-gradient(135deg,rgba(255,25
 .memtc .pollist li{font-size:14px}
 .memsum span:first-child{color:#d43f21;font-weight:700}
 html[lang=km] .memtitle,html[lang=km] .memh{line-height:1.5}
+/* ---- Accounts: Log In / Create Account (a22.js), Snipes-style ---- */
+.acsheet{display:flex;flex-direction:column;background:#f7f7f7!important}
+.acsheet .achead{justify-content:center;position:sticky;top:0;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.06);border:0;min-height:64px}
+.acsheet .achead strong{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.acsheet .achead .mclose{position:absolute;right:14px;top:50%;transform:translateY(-50%);border:0!important;background:none;font-size:26px;color:#0a0a0a}
+.acsheet .acbody{flex:1;width:100%;max-width:620px;margin:0 auto;padding:20px 20px 30px;background:transparent}
+.acform{display:flex;flex-direction:column;gap:18px}
+.acf{display:flex;flex-direction:column;gap:8px}
+.acl{display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px;font-size:17px;font-weight:700}
+.acbox{position:relative;display:block}
+.acbox input{width:100%;height:52px;border:1.5px solid #444;border-radius:30px!important;padding:0 20px;font-size:16px;background:#fff;color:#0a0a0a;transition:border-color .2s,box-shadow .2s}
+.acbox input:focus{outline:0;border-color:#0a0a0a;box-shadow:0 0 0 3px rgba(10,10,10,.08)}
+.acbox input[readonly]{background:#efefef;color:#666}
+.aceye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:0;padding:6px;color:#0a0a0a;cursor:pointer;opacity:.85}
+.aceye.on{opacity:.45}
+.acbox input[type=password],.acbox input[name=password]{padding-right:56px}
+.aclink{background:none;border:0;padding:0;color:#0a0a0a;text-decoration:underline;font-size:15.5px;cursor:pointer;font-weight:500}
+.acreq{font-size:15px}
+.acrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.actog{display:flex;align-items:flex-start;gap:12px;cursor:pointer;font-size:16px}
+.actog input{position:absolute;opacity:0;width:1px;height:1px}
+.acsw{flex:none;width:46px;height:26px;border-radius:20px!important;background:#e3e3e3;position:relative;transition:background .2s}
+.acsw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%!important;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.actog input:checked+.acsw{background:#d43f21}
+.actog input:checked+.acsw::after{transform:translateX(20px)}
+.actog input:focus-visible+.acsw{outline:2px solid #0a0a0a;outline-offset:2px}
+.actogt{display:flex;flex-direction:column;gap:4px;padding-top:2px}
+.actogt small{font-size:14px;color:#666;line-height:1.4}
+.acprivacy{margin:0;font-size:15px;color:#555}
+.achint{margin:2px 14px 0;padding:0;list-style:none;font-size:14px;color:#666}
+.achint li{padding:2px 0 2px 22px;position:relative}
+.achint li::before{content:"○";position:absolute;left:0}
+.achint li.ok{color:#1a7f37}.achint li.ok::before{content:"✓"}
+.acerr{margin:0;color:#d43f21;font-weight:600;min-height:1px}
+.acnote{margin:0;font-size:15px;line-height:1.6;color:#444}.acnote.small{font-size:13px;padding:0 14px}
+.acstep2{display:flex;flex-direction:column;gap:18px}
+.acfoot{position:sticky;bottom:0;background:#fff;padding:16px 20px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(0,0,0,.05);display:flex;flex-direction:column;align-items:center;gap:12px}
+.acgo{width:100%;max-width:560px;height:54px;border:0;border-radius:30px!important;background:#616361;color:#fff;font-size:17px;font-weight:800;letter-spacing:.06em;cursor:pointer;transition:background .2s,transform .15s}
+.acgo.ready{background:#0a0a0a}
+.acgo:active{transform:scale(.98)}
+.acgo:disabled{opacity:.7}
+.acout{background:#fff!important;color:#0a0a0a;border:1.5px solid #0a0a0a}
+.acsave{margin-top:4px}
+.aclinks{margin:0;font-size:16px;text-align:center;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.acsep{color:#888}
+.acsheet .memprog,.acsheet .acorders,.acsheet .memterms,.acsheet .acdetails{background:#fff;padding:18px;margin-bottom:16px;border:0}
+.acsheet .memprog{border:1.5px solid #0a0a0a}
+.acord{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #eee}
+.acord>div{display:flex;flex-direction:column;gap:3px}
+.acord span{font-size:13px;color:#666}
+.acordr{align-items:flex-end;text-align:right}
+.acst{font-weight:700;color:#0a0a0a!important}
+.acst.st-delivered{color:#1a7f37!important}.acst.st-cancelled{color:#d43f21!important}
+.memberbtn.ismem .mavatar,.hbar .ismem .mavatar{box-shadow:0 0 0 2px #d43f21}
+html[lang=km] .acsheet .achead strong{font-size:22px}
+.acl,.actog{color:#0a0a0a}.acsheet label{color:#0a0a0a}

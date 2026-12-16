@@ -18,7 +18,8 @@ name: name.slice(0, 80), phone: phone.slice(0, 30), email: email.slice(0, 120),
 address: ("[" + deliveryTag() + "] " + (address || (loc ? "Pinned on map (" + loc.label + ")" : ""))).slice(0, 300),
 note: v("fNote").slice(0, 200), pay: pay === "card" ? "cod" : pay,
 ...(loc ? { loc: { lat: loc.lat, lng: loc.lng, label: loc.label } } : {}),
-...(window.shopLang === "km" ? { lang: "km" } : {})
+...(window.shopLang === "km" ? { lang: "km" } : {}),
+...(window.acctSession ? { session: window.acctSession } : {})
 };
 }
 
