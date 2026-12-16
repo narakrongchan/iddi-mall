@@ -91,13 +91,21 @@ const g = $("grand"); if (g && (d || used)){ const m = g.textContent.match(/^([^
 };
 
 // ---------- Sheet frame (full-screen, Snipes-style) ----------
+// "‹ Home" in the top-left of full-page sheets: closes the sheet and goes to the home page.
+function homeBtn(close){
+const b = el("button", "homebtn"); b.type = "button"; b.setAttribute("aria-label", "Home");
+b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>';
+b.appendChild(el("span", "", "Home"));
+b.onclick = () => { close(); if (typeof goHome === "function") goHome(); else window.scrollTo(0, 0); };
+return b;
+}
 function acctSheet(title){
 const old = $("memberModal"); if (old) old.remove();
 const m = el("div", "modal aboutmodal"); m.id = "memberModal";
 const sh = el("div", "sheet msheet aboutsheet acsheet"); sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true");
 const head = el("div", "mhead achead"); head.appendChild(el("strong", "", title));
 const x = el("button", "mclose", "✕"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.onclick = () => m.remove();
-head.appendChild(x); sh.appendChild(head);
+head.appendChild(x); head.prepend(homeBtn(() => m.remove())); sh.appendChild(head);
 const body = el("div", "mbody acbody"), foot = el("div", "acfoot");
 sh.append(body, foot); m.appendChild(sh);
 m.onclick = e => { if (e.target === m) m.remove(); };

@@ -1203,3 +1203,11 @@ html[lang=km] .acsheet .achead strong{font-size:22px}
 .ptsum span:first-child{color:#d43f21;font-weight:700}
 .memprogtop em{font-style:normal;margin-left:auto;font-weight:800;color:#d43f21}
 .memrule{margin:10px 0 0;padding-top:10px;border-top:1px solid #eee;font-size:14px;line-height:1.5}
+/* Home button in full-page sheets */
+.homebtn{display:inline-flex;align-items:center;gap:6px;background:#0a0a0a;color:#fff;border:0;border-radius:30px!important;padding:8px 14px 8px 11px;font-weight:800;font-size:14px;cursor:pointer;transition:transform .15s,background .2s}
+.homebtn:hover{transform:translateY(-1px);background:#d43f21}
+.aboutsheet .mhead{gap:12px}
+.aboutsheet .mhead>strong{flex:1;text-align:center}
+.acsheet .achead .homebtn{position:absolute;left:14px;top:50%;transform:translateY(-50%)}
+.acsheet .achead .homebtn:hover{transform:translateY(-50%) scale(1.04)}
+@media (max-width:420px){.homebtn span{display:none}.homebtn{padding:9px}}

@@ -15,6 +15,7 @@ baseAbout21(false);
 const m = $("aboutModal"); if (!m) return;
 m.classList.add("aboutmodal");
 const sh = m.querySelector(".sheet"); sh.classList.add("aboutsheet");
+const hd = sh.querySelector(".mhead"); if (hd && typeof homeBtn === "function") hd.prepend(homeBtn(() => m.remove()));
 const body = sh.querySelector(".mbody");
 // keep the contact rows the base sheet built, drop its short text
 body.textContent = "";
@@ -147,7 +148,7 @@ const m = el("div", "modal aboutmodal"); m.id = "policyModal";
 const sh = el("div", "sheet msheet aboutsheet polsheet"); sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true");
 const head = el("div", "mhead"); head.appendChild(el("strong", "", "Policy"));
 const x = el("button", "mclose", "✕"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.onclick = () => m.remove();
-head.appendChild(x); sh.appendChild(head);
+head.appendChild(x); if (typeof homeBtn === "function") head.prepend(homeBtn(() => m.remove())); sh.appendChild(head);
 const tabs = el("div", "poltabs");
 const body = el("div", "mbody polbody");
 function show(i){
