@@ -76,9 +76,17 @@ side.appendChild(sec);
 }
 if (side.childElementCount) body.appendChild(side); else body.classList.add("noside");
 const g = el("div", "plpgrid");
-const feat = featureFor(v, list); if (feat) g.appendChild(feat);
+const feat = v.top === "sale" || v.sale ? null : featureFor(v, list); if (feat) g.appendChild(feat);
 if (!list.length) g.appendChild(el("div", "empty", "No products here yet."));
-list.forEach(p => g.appendChild(cardFor(p)));
+list.forEach(p => {
+const c = cardFor(p);
+const pic = c.querySelector(".pic");
+if (pic && onSale(p)) pic.appendChild(el("span", "salepill", "Sale"));
+else if (pic && p.isNew) pic.appendChild(el("span", "salepill newpill", "New"));
+const info = c.querySelector(".info");
+if (info && p.description){ const d = String(p.description).replace(/\s+/g, " ").trim(); info.appendChild(el("div", "carddesc", d.length > 110 ? d.slice(0, 107) + "…" : d)); }
+g.appendChild(c);
+});
 body.appendChild(g);
 page.appendChild(body);
 grid.appendChild(page);
