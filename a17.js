@@ -184,7 +184,7 @@ st.appendChild(box);
 const pol = (Array.isArray(c.policies) ? c.policies : []).filter(p => p && p.title && p.text);
 if (pol.length){
 const pc = col("Policy");
-for (const p of pol){ const d = el("details", "bfpol"); d.append(el("summary", "", p.title), el("p", "", p.text)); pc.appendChild(d); }
+for (const p of pol){ const d = el("details", "bfpol"); d.appendChild(el("summary", "", p.title)); const b = el("div", "bfpolbody"); let ul = null; for (const line of String(p.text).split(/\n+/).map(x => x.trim()).filter(Boolean)){ if (line.startsWith("# ")){ ul = null; b.appendChild(el("div", "bfpolh", line.slice(2))); continue; } if (!ul){ ul = el("ul", "bfpollist"); b.appendChild(ul); } ul.appendChild(el("li", "", line)); } d.appendChild(b); pc.appendChild(d); }
 }
 // Customer service
 const cs = col("Customer Service");

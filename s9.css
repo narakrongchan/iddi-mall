@@ -917,3 +917,8 @@ html[lang=km] .shelf.deals .shelftitle,html[lang=km] .shelf .shelftitle,html[lan
 .storerow{grid-auto-columns:86%!important}
 @media (min-width:700px){.storerow{grid-auto-columns:calc((100% - 24px)/2)!important}}
 @media (min-width:1100px){.storerow{grid-auto-columns:calc((100% - 36px)/3)!important}}
+/* Footer policy: headed bullet lists */
+.bfpolbody{padding:4px 0 12px}
+.bfpolh{font-weight:700;color:#fff;margin:12px 0 6px}
+.bfpollist{margin:0;padding-left:18px;color:#bdbdbd;font-size:14px;line-height:1.6}
+.bfpollist li{margin:3px 0}

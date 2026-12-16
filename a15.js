@@ -98,7 +98,7 @@ paint(); info.appendChild(h);
 const c = shop.company || {};
 const pol = t => ((c.policies || []).find(x => x.title === t) || {}).text;
 const perks = el("ul", "pdpperks");
-for (const t of ["Official NIKE · Under Armour · On distributor", pol("Payment") ? "Cash on delivery or bank transfer" : "", "Order confirmed with you on Telegram"].filter(Boolean)) perks.appendChild(el("li", "", t));
+for (const t of ["Official NIKE · Under Armour · On distributor", pol("Payment") ? "Pay by ABA, KHQR or bank transfer" : "", "Order confirmed with you on Telegram"].filter(Boolean)) perks.appendChild(el("li", "", t));
 info.appendChild(perks);
 
 const fold = (title, body, open, extra) => {
@@ -160,7 +160,7 @@ else qv.appendChild(el("p", "pdpmuted", "No questions yet."));
 if (tgUrl) qv.appendChild(askBtn("Ask a question"));
 folds.appendChild(fold("Q&A", qv, false, { count: qa.length }));
 // Delivery & Payment
-const del = [shop.deliveryNote || pol("Delivery"), pol("Payment"), pol("How to order")].filter(Boolean).join("\n");
+const del = [pol("Delivery") || shop.deliveryNote, pol("Payment"), pol("Return, Exchange & Refund")].filter(Boolean).join("\n").split("\n").map(l => l.replace(/^# /, "")).join("\n");
 if (del) folds.appendChild(fold("Delivery & Payment", del));
 info.appendChild(folds);
 

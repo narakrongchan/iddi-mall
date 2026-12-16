@@ -11,7 +11,7 @@
   3,
   5
  ],
- "deliveryNote": "Delivery fee depends on your location. We'll confirm it after checking your address or map pin.",
+ "deliveryNote": "Phnom Penh: 1–2 working days. Provinces: 2–3 working days. Delivery fee depends on your location.",
  "orderApi": "https://iddi-mall-bot.narakrongchan1717.workers.dev/api/order",
  "bank": {
   "name": "ABA Bank",
@@ -56,15 +56,19 @@
   "policies": [
    {
     "title": "Delivery",
-    "text": "Delivery fee depends on your location. We'll confirm it after checking your address or map pin."
+    "text": "Phnom Penh: within 1–2 working days.\nProvinces: within 2–3 working days.\nDelivery fees may vary depending on the customer's location.\nOrders will be processed upon payment and customer confirmation.\nDelivery may be delayed during public holidays or promotional periods."
    },
    {
     "title": "Payment",
-    "text": "Pay cash on delivery or by bank transfer. We confirm every order with you on Telegram before it ships."
+    "text": "Payment is accepted via ABA, KHQR or bank transfer.\nFull payment is required before delivery.\nCustomers must provide proof of payment to confirm their orders.\nAll prices are quoted in USD."
+   },
+   {
+    "title": "Return, Exchange & Refund",
+    "text": "# Sale & Promotional Items\nAll discounted, promotional and clearance items are considered final sale.\nNo returns, exchanges or refunds are accepted for change of mind or incorrect size selection.\n# Full-Price Items\nExchanges are permitted within 7 days from the date of receiving the product.\nCustomers may exchange for the same SKU in a different size, subject to stock availability.\nIf the same SKU is unavailable, customers may exchange for another product of equal or higher value based on the original purchase price.\nCustomers must pay the price difference when exchanging for a higher-priced product.\nExchanges for lower-priced products are not permitted.\nNo cash refunds are provided for standard exchanges.\n# Exchange Conditions\nProducts must be unused, unworn, unwashed and undamaged.\nAll original tags, labels and packaging must remain intact.\nOriginal receipt or proof of purchase is required.\nAll delivery fees for standard exchanges shall be borne by the customer.\nAll exchanges are subject to stock availability.\nThe above restrictions do not affect customers' applicable rights regarding defective or incorrectly delivered products."
    },
    {
     "title": "How to order",
-    "text": "Pick your items and size, tap Place Order, and our team will message you on Telegram to confirm."
+    "text": "1. Select your preferred product, size, colour and quantity.\n2. Contact our online sales team to confirm stock availability.\n3. Provide your name, contact number and delivery address.\n4. Confirm your order details and total payment amount.\n5. Complete payment and submit proof of payment.\n6. Our online sales team will send photos of the actual products to you for final confirmation before dispatch.\n7. Once you confirm, the products will be packed and dispatched.\n8. Receive delivery confirmation and tracking information, where available.\n# Important Notice\nBy placing an order, customers acknowledge and agree to the above terms and conditions.\nThank you for shopping with Nike & Under Armour Cambodia."
    }
   ],
   "email": "iddistribution17@gmail.com",
