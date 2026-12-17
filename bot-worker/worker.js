@@ -9,6 +9,8 @@
 // Add a second Cron trigger "*/30 * * * *" for the 3-hour delay alerts (quiet 10 PM – 8 AM).
 // Shop staff are mentioned by the "telegram" field of each store in products.json (e.g. "@dara @sok").
 // /performance [today|yesterday|month|2026-12] = team & shop performance report.
+// Offline Order group (OFFLINE_GROUP_ID): staff record shop sales with /sold, /return, /stock, /iam, /undo;
+// they come off the website stock, and the 10 PM report (REPORT_CHAT_ID) includes them.
 const STATUS = { new: "🆕 New", confirmed: "✅ Confirmed", shipped: "🚚 On the way", delivered: "📦 Delivered", cancelled: "❌ Cancelled" };
 const PAY_LABEL = { cod: "Cash on delivery", transfer: "Bank transfer", card: "Card in Telegram" };
 // Khmer wording for customers who ordered with the shop set to ខ្មែរ (order.lang === "km").
@@ -451,7 +453,26 @@ function xlsx(sheets) {
   return zip(files);
 }
 
-function reportWorkbook(shop, r, orders, s) {
+// Online orders (paid, not cancelled) + offline sales → totals per person and per shop.
+function salesByPerson(orders, offline) {
+  const map = new Map();
+  const add = (person, shopName, kind, amt, qty) => {
+    const k = person + "|" + shopName;
+    const x = map.get(k) || { person, shop: shopName, online: 0, onlineN: 0, offline: 0, offlineN: 0, qty: 0 };
+    if (kind === "online") { x.online = round2(x.online + amt); x.onlineN++; } else { x.offline = round2(x.offline + amt); x.offlineN += Math.sign(amt) || 1; }
+    x.qty += qty; map.set(k, x);
+  };
+  for (const o of orders) {
+    if (o.status === "cancelled" || !o.paid) continue;
+    const acc = o.wf && o.wf.steps && o.wf.steps.accept;
+    add(acc ? acc.by : "(not accepted)", (o.wf && o.wf.shop) || "", "online", round2(o.items - (o.discount || 0)), (o.lines || []).reduce((n, l) => n + l.qty, 0));
+  }
+  for (const x of offline || []) if (!x.undone) add(x.by, x.shop || "", "offline", x.total, x.qty);
+  return [...map.values()].map((x) => ({ ...x, total: round2(x.online + x.offline) })).sort((a, b) => b.total - a.total);
+}
+
+function reportWorkbook(shop, r, orders, s, offline) {
+  offline = offline || [];
   const M = (v) => ({ v: v == null ? null : Number(v), s: "m" });
   const D = (iso) => ({ v: iso ? Date.parse(iso) : null, s: "d" });
   const B = (v) => ({ v, s: "b" });
@@ -463,13 +484,14 @@ function reportWorkbook(shop, r, orders, s) {
     [B("Paid"), BM(s.paid)], [B("Not paid yet"), BM(s.unpaid)], [],
     [B("Product"), B("Qty"), B("Amount")], ...s.top.map((p) => [p.name, p.qty, M(p.amount)])
   ];
-  const head = ["Order #", "Date & time", "Source", "Status", "Paid", "Payment", "Customer", "Phone", "Telegram", "Address", "Products", "Items", "Discount", "Delivery", "Total", "E-Invoice #", "Paid at", "Note"];
+  const head = ["Order #", "Date & time", "Source", "Status", "Paid", "Payment", "Customer", "Phone", "Telegram", "Address", "Products", "Items", "Discount", "Delivery", "Total", "E-Invoice #", "Paid at", "Note", "Shop", "Salesperson"];
   const ordersRows = [head.map(B), ...orders.map((o) => [
     o.id, D(o.createdAt), o.source === "web" ? "Website" : "Telegram", (STATUS[o.status] || o.status).replace(/^\S+\s/, ""),
     o.paid ? "Yes" : "No", PAY_LABEL[o.pay] || o.pay, o.name, o.phone, o.username ? "@" + o.username : o.customerId ? String(o.customerId) : "",
     o.address, (o.lines || []).map((l) => `${lineName(l)} ×${l.qty}`).join("; "),
     M(o.items), M(o.discount || 0), M(o.delivery), M(o.total),
-    o.invoiceNo ? String(o.invoiceNo).padStart(6, "0") : "", D(o.paidAt), o.note || ""
+    o.invoiceNo ? String(o.invoiceNo).padStart(6, "0") : "", D(o.paidAt), o.note || "",
+    (o.wf && o.wf.shop) || "", (o.wf && o.wf.steps && o.wf.steps.accept && o.wf.steps.accept.by) || ""
   ])];
   const itemHead = ["Order #", "Date & time", "Status", "Paid", "Product", "Options", "SKU", "Serial no. / origin", "Qty", "Unit price", "Normal price", "Line total"];
   const itemRows = [itemHead.map(B)];
@@ -483,9 +505,15 @@ function reportWorkbook(shop, r, orders, s) {
     ...perf.rows.map((x) => [x.id, x.shop, x.step, x.by, D(x.t), x.mins, x.late ? "Yes" : "", x.ref])];
   return xlsx([
     { name: "Summary", widths: [34, 10, 14], rows: summary },
-    { name: "Orders", widths: [9, 18, 10, 12, 6, 16, 20, 14, 16, 36, 50, 11, 10, 10, 11, 11, 18, 30], rows: ordersRows, freeze: true, filter: true },
+    { name: "Orders", widths: [9, 18, 10, 12, 6, 16, 20, 14, 16, 36, 50, 11, 10, 10, 11, 11, 18, 30, 22, 18], rows: ordersRows, freeze: true, filter: true },
     { name: "Items", widths: [9, 18, 12, 6, 40, 24, 14, 24, 6, 11, 12, 11], rows: itemRows, freeze: true, filter: true },
-    { name: "Team steps", widths: [9, 22, 30, 20, 18, 12, 8, 30], rows: teamRows, freeze: true, filter: true }
+    { name: "Team steps", widths: [9, 22, 30, 20, 18, 12, 8, 30], rows: teamRows, freeze: true, filter: true },
+    { name: "Offline sales", widths: [9, 18, 8, 22, 18, 16, 40, 8, 6, 11, 11], freeze: true, filter: true, rows: [
+      ["Sale #", "Date & time", "Type", "Shop", "Salesperson", "Code", "Product", "Size", "Qty", "Unit price", "Total"].map(B),
+      ...offline.map((x) => [x.n, D(x.t), x.undone ? "Undone" : x.qty < 0 ? "Return" : "Sale", x.shop || "", x.by, x.code, x.name, x.size || "", x.qty, M(x.price), M(x.undone ? 0 : x.total)])] },
+    { name: "Sales by person", widths: [22, 24, 10, 12, 10, 12, 8, 12], freeze: true, rows: [
+      ["Salesperson", "Shop", "Online orders", "Online amount", "Offline sales (net)", "Offline amount", "Items", "Total"].map(B),
+      ...salesByPerson(orders, offline).map((x) => [x.person, x.shop, x.onlineN, M(x.online), x.offlineN, M(x.offline), x.qty, BM(x.total)])] }
   ]);
 }
 
@@ -495,6 +523,8 @@ function makeApp(env) {
   const SELLER_CHAT_ID = String(env.SELLER_CHAT_ID || "");
   const ORDER_GROUP_ID = String(env.ORDER_GROUP_ID || "");
   const STAFF_CHATS = [...new Set([ORDER_GROUP_ID, SELLER_CHAT_ID].filter(Boolean))];
+  const OFFLINE_GROUP_ID = String(env.OFFLINE_GROUP_ID || "");
+  const REPORT_CHAT = String(env.REPORT_CHAT_ID || SELLER_CHAT_ID || "");
   const CARD = env.PAYMENT_PROVIDER_TOKEN || "";
   const KV = env.ORDERS;
 
@@ -884,16 +914,120 @@ function makeApp(env) {
   }
 
   // Sends the sales summary for a time range, with the Excel file when there are orders.
+  // ---------- Offline sales (Offline Order group) ----------
+  async function offlineBetween(from, to) {
+    const out = [];
+    let cursor;
+    do {
+      const page = await KV.list({ prefix: "off:", cursor });
+      for (const k of page.keys) { const x = await KV.get(k.name, "json"); const t = x && Date.parse(x.t); if (t >= from && t < to) out.push(x); }
+      cursor = page.list_complete ? null : page.cursor;
+    } while (cursor);
+    return out.sort((a, b) => a.n - b.n);
+  }
+  function offlineText(shop, r, list) {
+    const live = list.filter((x) => !x.undone);
+    let t = `🏬 <b>Offline sales — ${esc(r.title.replace(/^\w+ sales — /, ""))}</b>\n<i>${esc(r.range)}</i>\n`;
+    if (!live.length) return t + "\nNo offline sales in this period.";
+    const sum = round2(live.reduce((a, x) => a + x.total, 0)), qty = live.reduce((a, x) => a + x.qty, 0);
+    t += `\n💵 Total: <b>${money(shop, sum)}</b> · ${qty} item(s) · ${live.filter((x) => x.qty > 0).length} sale(s)${live.some((x) => x.qty < 0) ? ` · ${live.filter((x) => x.qty < 0).length} return(s)` : ""}\n`;
+    const by = (key) => { const m = new Map(); for (const x of live) m.set(x[key] || "(no shop)", round2((m.get(x[key] || "(no shop)") || 0) + x.total)); return [...m].sort((a, b) => b[1] - a[1]); };
+    t += `\n🏬 <b>By shop</b>\n` + by("shop").map(([k, v]) => `• ${esc(k)}: ${money(shop, v)}`).join("\n");
+    t += `\n\n👤 <b>By salesperson</b>\n` + by("by").map(([k, v]) => `• ${esc(k)}: ${money(shop, v)}`).join("\n");
+    return t;
+  }
+  function findStore(shop, text) {
+    const words = String(text || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
+    if (!words.length) return null;
+    const stores = (shop.stores || []).filter((x) => x && x.name);
+    return stores.find((x) => x.name.toLowerCase() === words.join(" ")) || stores.find((x) => words.every((w) => x.name.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).includes(w))) || null;
+  }
+  // "/sold IB6200-381 M 2 $75" → sale lines. Several lines = several items.
+  function parseSale(shop, line) {
+    const parts = line.trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return { error: "Write the product code, e.g. IB6200-381 M 1" };
+    const code = parts.shift().toUpperCase();
+    const p = (shop.products || []).find((x) => x.id === code.toLowerCase() || (x.sku || "").toUpperCase() === code);
+    if (!p) return { error: `Product code ${code} not found` };
+    let qty = 1, price = null, size = "";
+    const sizes = (p.options && p.options.Size) || [];
+    for (const w of parts) {
+      if (/^\$\d+(\.\d{1,2})?$/.test(w) || /^\d+\.\d{1,2}\$?$/.test(w) || /^\d+\$$/.test(w)) price = Number(w.replace(/\$/g, ""));
+      else if (!size && sizes.some((z) => z.toLowerCase() === w.toLowerCase())) size = sizes.find((z) => z.toLowerCase() === w.toLowerCase());
+      else if (/^x?\d{1,3}$/i.test(w) && (size || !sizes.length || !sizes.includes(w))) qty = Number(w.replace(/x/i, ""));
+      else return { error: `"${w}" is not a size of ${code} (sizes: ${sizes.join(", ") || "none"})` };
+    }
+    if (sizes.length && !size) return { error: `Add the size for ${code} (sizes: ${sizes.join(", ")})` };
+    if (!(qty >= 1 && qty <= 999)) return { error: "Quantity must be 1 to 999" };
+    if (price == null) price = p.discountPrice || p.price;
+    return { p, code, size, qty, price: round2(price) };
+  }
+  async function onOffline(m, cmd, text, shop) {
+    const chat = m.chat.id, uid = String(m.from && m.from.id), me = whoName(m.from);
+    const args = text.split("\n")[0].split(/\s+/).slice(1).join(" ");
+    const myShop = await KV.get("staffshop:" + uid);
+    if (cmd === "/iam") {
+      const st = findStore(shop, args);
+      if (!st) return say(chat, `🏬 Which shop do you work at? Type one of these:\n` + (shop.stores || []).map((x) => `<code>/iam ${esc(x.name)}</code>`).join("\n") + (myShop ? `\n\nNow: <b>${esc(myShop)}</b>` : ""), { reply_to_message_id: m.message_id });
+      await KV.put("staffshop:" + uid, st.name);
+      return say(chat, `✅ ${esc(me)} → <b>${esc(st.name)}</b>. Your sales will be counted for this shop.`, { reply_to_message_id: m.message_id });
+    }
+    if (cmd === "/stock") {
+      const c = (args.split(/\s+/)[0] || "").toUpperCase();
+      const r = { p: c && (shop.products || []).find((x) => x.id === c.toLowerCase() || (x.sku || "").toUpperCase() === c) };
+      if (!r.p) return say(chat, "📦 Type <code>/stock IB6200-381</code>", { reply_to_message_id: m.message_id });
+      const p = r.p;
+      return say(chat, `📦 <b>${esc(p.name)}</b> ${esc(p.colorName || "")}\nCode ${esc((p.sku || p.id).toUpperCase())} · ${money(shop, p.discountPrice || p.price)}\nStock on the website: <b>${typeof p.stock === "number" ? p.stock : "not counted"}</b>${(p.options && p.options.Size) ? `\nSizes: ${esc(p.options.Size.join(", "))}` : ""}\n<i>(updates within ~1 minute after a sale)</i>`, { reply_to_message_id: m.message_id });
+    }
+    if (cmd === "/undo") {
+      const n = Number(args.replace(/\D/g, ""));
+      const x = n ? await KV.get("off:" + String(n).padStart(6, "0"), "json") : null;
+      if (!x) return say(chat, "↩️ Type <code>/undo 12</code> with the sale number to undo it.", { reply_to_message_id: m.message_id });
+      if (x.undone) return say(chat, `Sale #${n} was already undone.`);
+      if (x.uid !== uid && uid !== SELLER_CHAT_ID) return say(chat, `Only ${esc(x.by)} (or the owner) can undo sale #${n}.`);
+      if (Date.now() - Date.parse(x.t) > DAY_MS) return say(chat, `Sale #${n} is over 1 day old. Use /return instead.`);
+      x.undone = true; x.undoneBy = me;
+      await KV.put("off:" + String(n).padStart(6, "0"), JSON.stringify(x));
+      await adjustStock([{ id: x.id, delta: x.qty }], `Offline sale #${n} undone`);
+      return say(chat, `↩️ Sale #${n} undone (${esc(x.name)}${x.size ? " " + esc(x.size) : ""} × ${Math.abs(x.qty)}). Stock put back.`, { reply_to_message_id: m.message_id });
+    }
+    // /sold or /return
+    const sign = cmd === "/return" ? -1 : 1;
+    const lines = [args, ...text.split("\n").slice(1)].map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) return say(chat, `🧾 <b>Record a shop sale</b>\n<code>/sold IB6200-381 M 1</code> — code, size, qty\n<code>/sold IB6200-381 M 1 $75</code> — with the price you sold at\nOne item per line for several items.\n\n<code>/return IB6200-381 M 1</code> — customer returned it\n<code>/undo 12</code> — undo your sale #12\n<code>/stock IB6200-381</code> — check stock\n<code>/iam Nike Store AEON 1</code> — set your shop`, { reply_to_message_id: m.message_id });
+    if (!myShop) return say(chat, `🏬 First tell me your shop, e.g. <code>/iam Nike Store AEON 1</code>`, { reply_to_message_id: m.message_id });
+    const items = lines.map((l) => parseSale(shop, l));
+    const bad = items.find((x) => x.error);
+    if (bad) return say(chat, "⚠️ " + esc(bad.error) + "\nNothing was recorded. Fix it and send again.", { reply_to_message_id: m.message_id });
+    const out = [];
+    const stockRes = await adjustStock(items.map((x) => ({ id: x.p.id, delta: -sign * x.qty })), `Offline ${sign > 0 ? "sale" : "return"} by ${me} (${myShop})`);
+    for (const x of items) {
+      const n = (Number(await KV.get("offNext")) || 0) + 1;
+      await KV.put("offNext", String(n));
+      const rec = { n, t: new Date().toISOString(), by: me, uid, shop: myShop, id: x.p.id, code: (x.p.sku || x.code).toUpperCase(), name: x.p.name, size: x.size, qty: sign * x.qty, price: x.price, total: round2(sign * x.qty * x.price) };
+      await KV.put("off:" + String(n).padStart(6, "0"), JSON.stringify(rec));
+      const left = (stockRes || []).find((r) => r.id === x.p.id);
+      out.push(`#${n} ${esc(x.p.name)}${x.size ? " " + esc(x.size) : ""} × ${x.qty} — ${money(shop, x.qty * x.price)}${left ? ` · stock now ${left.stock}${left.stock === 0 ? " ⚠️ SOLD OUT" : ""}` : ""}`);
+    }
+    return say(chat, `${sign > 0 ? "✅ Sale recorded" : "↩️ Return recorded"} — ${esc(me)} (${esc(myShop)})\n` + out.join("\n") + (stockRes === null ? "\n<i>⚠️ Website stock not updated (stock service not connected)</i>" : ""), { reply_to_message_id: m.message_id });
+  }
+  async function adjustStock(changes, message) {
+    if (!env.STOCK || typeof env.STOCK.adjust !== "function") return null;
+    try { return await env.STOCK.adjust(changes, message); } catch (e) { console.log("Stock update failed: " + e.message); return null; }
+  }
+
   async function sendReport(chat, r) {
     const shop = await loadShop();
     const orders = await ordersBetween(r.from, r.to);
+    const offline = await offlineBetween(r.from, r.to);
     const s = summarize(orders);
     await say(chat, reportText(shop, r, s));
-    if (!orders.length) return;
+    if (offline.length) await say(chat, offlineText(shop, r, offline));
+    if (!orders.length && !offline.length) return;
     const form = new FormData();
     form.append("chat_id", String(chat));
-    form.append("caption", `${r.title} (${orders.length} orders)`);
-    form.append("document", new Blob([reportWorkbook(shop, r, orders, s)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), r.file + ".xlsx");
+    form.append("caption", `${r.title} (${orders.length} online orders, ${offline.length} offline sales)`);
+    form.append("document", new Blob([reportWorkbook(shop, r, orders, s, offline)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), r.file + ".xlsx");
     const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendDocument`, { method: "POST", body: form });
     const j = await res.json().catch(() => ({}));
     if (!j.ok) throw new Error("sendDocument: " + (j.description || res.status));
@@ -901,8 +1035,9 @@ function makeApp(env) {
 
   // Called by the Cloudflare cron trigger every night at 10 PM Cambodia time.
   async function dailyReport(now) {
-    const chat = String(env.REPORT_CHAT_ID || SELLER_CHAT_ID || "");
+    const chat = REPORT_CHAT;
     if (!chat) return console.log("Daily report: no REPORT_CHAT_ID or SELLER_CHAT_ID set");
+    if (OFFLINE_GROUP_ID) await say(OFFLINE_GROUP_ID, offlineText(await loadShop(), salesDay(now), await offlineBetween(salesDay(now).from, salesDay(now).to))).catch(() => {});
     await sendReport(chat, salesDay(now));
     await sendPerformance(chat, salesDay(now)).catch((e) => console.log("Performance report failed: " + e.message));
   }
@@ -1074,8 +1209,11 @@ function makeApp(env) {
     }
     const cmd = text.split(/\s+/)[0].replace(/@\w+$/, "").toLowerCase();
     const isGroup = m.chat.type === "group" || m.chat.type === "supergroup";
+    if (["/sold", "/return", "/stock", "/iam", "/undo"].includes(cmd) && OFFLINE_GROUP_ID && (String(chat) === OFFLINE_GROUP_ID || String(m.from && m.from.id) === SELLER_CHAT_ID)) {
+      return onOffline(m, cmd, text, await loadShop());
+    }
     if (cmd === "/myid") {
-      return say(chat, isGroup ? `This group's ID is <code>${chat}</code>.\nPut it in the Worker settings as ORDER_GROUP_ID to receive orders in this group.`
+      return say(chat, isGroup ? `This group's ID is <code>${chat}</code>.\nPut it in the Worker settings as ORDER_GROUP_ID (online orders), OFFLINE_GROUP_ID (shop sales) or REPORT_CHAT_ID (reports).`
         : `Your chat ID is <code>${chat}</code>.\nPut it in the Worker settings as SELLER_CHAT_ID to receive orders here.`);
     }
     if (cmd === "/orders" && STAFF_CHATS.includes(String(chat))) {
@@ -1095,12 +1233,12 @@ function makeApp(env) {
     if (cmd === "/members" && (STAFF_CHATS.includes(String(chat)) || String(m.from && m.from.id) === SELLER_CHAT_ID)) {
       return say(chat, await membersText(await loadShop()));
     }
-    if ((cmd === "/performance" || cmd === "/team") && (STAFF_CHATS.includes(String(chat)) || String(m.from && m.from.id) === SELLER_CHAT_ID)) {
+    if ((cmd === "/performance" || cmd === "/team") && ([...STAFF_CHATS, REPORT_CHAT].includes(String(chat)) || String(m.from && m.from.id) === SELLER_CHAT_ID)) {
       const r = reportRange(text.split(/\s+/).slice(1).join(" "), Date.now());
       if (!r) return say(chat, "👥 <b>Team performance</b>\n/performance — today\n/performance yesterday\n/performance month\n/performance 2026-12");
       return sendPerformance(chat, r);
     }
-    if (cmd === "/report" && (STAFF_CHATS.includes(String(chat)) || String(m.from && m.from.id) === SELLER_CHAT_ID)) {
+    if (cmd === "/report" && ([...STAFF_CHATS, REPORT_CHAT].includes(String(chat)) || String(m.from && m.from.id) === SELLER_CHAT_ID)) {
       const r = reportRange(text.split(/\s+/).slice(1).join(" "), Date.now());
       if (!r) return say(chat, "📊 <b>Sales report</b>\n/report — today (since 10 PM yesterday)\n/report yesterday\n/report 2026-12-15 — that day\n/report month — this month so far\n/report lastmonth\n/report 2026-12 — that month");
       return sendReport(chat, r);
