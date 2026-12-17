@@ -10,6 +10,11 @@ window.shopLang = lang;
 document.documentElement.lang = lang;
 
 const KM = {
+  "⚠️ Please double-check before you place your order": "⚠️ សូមពិនិត្យម្តងទៀត មុនពេលដាក់ការកម្មង់",
+  "Product, colour and size are correct": "ទំនិញ ពណ៌ និងទំហំ ត្រឹមត្រូវ",
+  "Quantity is correct": "ចំនួន ត្រឹមត្រូវ",
+  "Phone number and delivery address are correct": "លេខទូរស័ព្ទ និងអាសយដ្ឋានដឹកជញ្ជូន ត្រឹមត្រូវ",
+  "Sale items cannot be exchanged or returned": "ទំនិញបញ្ចុះតម្លៃ មិនអាចប្តូរ ឬប្រគល់វិញបានទេ",
   // Header, contact panel, catalog
   "Loading products…": "កំពុងផ្ទុកទំនិញ…",
   "Shop By Brand": "ទិញតាមម៉ាក",

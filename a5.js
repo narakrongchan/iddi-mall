@@ -96,4 +96,11 @@ acct.append(num, copy); card.appendChild(acct);
 }
 box.appendChild(card);
 }
+// Ask the customer to double-check before placing the order.
+const chk = el("div", "paycheck");
+chk.appendChild(el("strong", "", "⚠️ Please double-check before you place your order"));
+const ul = el("ul");
+for (const t of ["Product, colour and size are correct", "Quantity is correct", "Phone number and delivery address are correct", "Sale items cannot be exchanged or returned"]) ul.appendChild(el("li", "", t));
+chk.appendChild(ul);
+box.appendChild(chk);
 }

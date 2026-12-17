@@ -1215,3 +1215,13 @@ html[lang=km] .acsheet .achead strong{font-size:22px}
 .memno small{font-size:10px;font-weight:800;letter-spacing:.2em;color:#9a9a9a}
 .memno span{font-family:"SFMono-Regular",Menlo,Consolas,monospace;font-size:clamp(15px,4vw,18px);font-weight:700;letter-spacing:.16em;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.6)}
 .memno+.memname{margin-top:10px}
+
+/* checkout: double-check notice */
+.paycheck{margin-top:12px;padding:14px 16px;border:2px solid #f5a623;background:#fff8e6;border-radius:10px;color:#5a3d00;animation:pcpulse 1.6s ease-in-out 2}
+.paycheck strong{display:block;font-size:15px;margin-bottom:6px;color:#b35c00}
+.paycheck ul{margin:0;padding:0;list-style:none}
+.paycheck li{position:relative;padding:3px 0 3px 24px;font-size:14px;line-height:1.45}
+.paycheck li::before{content:"✓";position:absolute;left:2px;top:3px;font-weight:800;color:#e08a00}
+.paycheck li:last-child{color:#c62828;font-weight:600}
+.paycheck li:last-child::before{content:"!";color:#c62828;left:6px}
+@keyframes pcpulse{0%,100%{box-shadow:0 0 0 0 rgba(245,166,35,0)}50%{box-shadow:0 0 0 6px rgba(245,166,35,.25)}}
