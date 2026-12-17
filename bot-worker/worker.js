@@ -336,10 +336,13 @@ function perfStats(orders) {
   }
   return { people: [...people.values()].sort((a, b) => b.steps - a.steps), shops: [...shops.values()].sort((a, b) => b.orders - a.orders), rows };
 }
-function perfText(r, p) {
+function perfText(r, p, shop) {
   let t = `👥 <b>Team performance — ${esc(r.title.replace(/^\w+ sales — /, ""))}</b>\n<i>${esc(r.range)}</i>\n`;
   if (!p.rows.length) return t + "\nNo workflow steps in this period.";
-  t += `\n🏬 <b>Shops</b>\n` + p.shops.map((S) => `• ${esc(S.name)}: ${S.orders} order(s) · ${S.done} closed${S.done ? ` (${S.sameDay} same day, avg ${(S.hours / S.done).toFixed(1)} h)` : ""}${S.late ? ` · ⏰ ${S.late} delayed` : ""}${S.passed ? ` · ↪️ ${S.passed} passed on (no stock)` : ""}`).join("\n");
+  // Every shop is listed, also those that got no online order (Nike orders only go to Nike shops, UA orders to UA shops).
+  const shops = [...p.shops];
+  for (const st of (shop && shop.stores) || []) if (st.name && !shops.some((S) => S.name === st.name)) shops.push({ name: st.name, orders: 0, done: 0 });
+  t += `\n🏬 <b>Shops</b>\n` + shops.map((S) => `• ${esc(S.name)}: ${S.orders} order(s) · ${S.done} closed${S.done ? ` (${S.sameDay} same day, avg ${(S.hours / S.done).toFixed(1)} h)` : ""}${S.late ? ` · ⏰ ${S.late} delayed` : ""}${S.passed ? ` · ↪️ ${S.passed} passed on (no stock)` : ""}`).join("\n");
   t += `\n\n👤 <b>People</b>\n` + p.people.map((P) => `• ${esc(P.name)}: ${P.steps} step(s) · avg ${Math.round(P.mins / P.steps)} min${P.late ? ` · ⏰ ${P.late} over 3 h` : ""}`).join("\n");
   return t + `\n\n<i>Times are counted from the step before. Every step is in the "Team steps" sheet of the Excel report.</i>`;
 }
@@ -1224,7 +1227,7 @@ function makeApp(env) {
     }
   }
   async function sendPerformance(chat, r) {
-    await say(chat, perfText(r, perfStats(await ordersBetween(r.from, r.to))));
+    await say(chat, perfText(r, perfStats(await ordersBetween(r.from, r.to)), await loadShop().catch(() => null)));
   }
 
   // Remember every staff copy of an order so all of them stay up to date.
