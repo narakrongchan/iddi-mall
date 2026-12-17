@@ -1225,3 +1225,7 @@ html[lang=km] .acsheet .achead strong{font-size:22px}
 .paycheck li:last-child{color:#c62828;font-weight:600}
 .paycheck li:last-child::before{content:"!";color:#c62828;left:6px}
 @keyframes pcpulse{0%,100%{box-shadow:0 0 0 0 rgba(245,166,35,0)}50%{box-shadow:0 0 0 6px rgba(245,166,35,.25)}}
+
+/* One wordmark font: every "ID MALL" uses the big footer font (Anton) */
+.hbar h1,#shopName,.cname,.aname{font-family:var(--display)!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.01em!important}
+.hbar h1,#shopName{font-size:30px!important;line-height:1!important}
