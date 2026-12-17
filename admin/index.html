@@ -73,6 +73,17 @@ textarea{resize:vertical;min-height:70px}
 .member{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid #e3e5ea;border-radius:10px;padding:10px;margin-bottom:8px;background:#fafbfc}
 .member .nm{flex:1;min-width:140px}
 input[type=password]{margin-bottom:0}
+.bk{border:1px solid #e3e5ea;border-radius:10px;padding:10px;margin-top:8px;background:#fff}
+.bk .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.bk .hd b{font-size:14px}
+.bk .strip{display:flex;gap:6px;overflow-x:auto;margin-top:8px;align-items:flex-end}
+.bk .strip figure{margin:0;flex:none;text-align:center;font-size:11px;color:#667}
+.bk .strip img{width:84px;height:84px;object-fit:contain;background:#f6f7f9;border-radius:8px;border:1px solid #e3e5ea;display:block}
+.bk .strip .now img{opacity:.55}
+.bk .strip .sep{align-self:center;color:#889;font-size:18px;padding:0 2px}
+.bk.bad{border-color:#f3c2bd;background:#fff6f5}
+.bk .st{font-size:12px;font-weight:600;color:#2e7d32}
+.bk.bad .st{color:#c62828}
 </style>
 </head>
 <body>
@@ -103,7 +114,19 @@ input[type=password]{margin-bottom:0}
       <select id="fSub" style="width:auto" aria-label="Type"><option value="">All types</option></select>
       <select id="filter" style="width:auto"><option value="all">All products</option><option value="none">No photo yet</option><option value="sale">On sale</option><option value="out">Sold out</option></select></div>
       <div class="muted" id="count" style="margin-top:6px"></div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="newBtn" type="button">+ Add new product</button><button class="btn gray" id="impBtn" type="button">⬆ Import from Excel</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="newBtn" type="button">+ Add new product</button><button class="btn gray" id="impBtn" type="button">⬆ Import from Excel</button><button class="btn gray" id="bulkBtn" type="button">📷 Upload photos in bulk</button></div>
+      <div class="cat imp" id="bulkForm" hidden style="margin-top:10px">
+        <h3 style="margin:0 0 6px">Upload photos in bulk</h3>
+        <p class="muted" style="margin:0 0 8px">Name each photo with the <b>product code + photo number</b>, for example <code>IB6200-381-1.jpg</code>, <code>IB6200-381-2.jpg</code>. Photo 1 becomes the main photo. You can also put each colour's photos in a folder named by its code (<code>IB6200-381</code>). Photos are made smaller automatically. Each colour is its own product, so its photos also show as its colour swatch in the shop.</p>
+        <div class="row"><label class="btn gray" style="margin:0">Choose photos<input type="file" id="bulkFiles" accept="image/*" multiple hidden></label><label class="btn gray" style="margin:0">Choose a folder<input type="file" id="bulkDir" webkitdirectory multiple hidden></label></div>
+        <div class="row" style="margin-top:10px">
+          <label class="radio"><input type="radio" name="bmode" value="add" checked> Add to the photos they have now</label>
+          <label class="radio"><input type="radio" name="bmode" value="replace"> Replace the photos they have now</label>
+        </div>
+        <div id="bulkMsg"></div>
+        <div id="bulkOut"></div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="bulkGo" type="button" hidden>Upload</button><button class="btn gray" id="bulkClose" type="button">Close</button></div>
+      </div>
       <div class="cat imp" id="impForm" hidden style="margin-top:10px">
         <h3 style="margin:0 0 6px">Import products from Excel</h3>
         <p class="muted" style="margin:0 0 8px">One row per colour. A row whose <b>Style Code + Color Code</b> already exists updates that product; empty cells keep what it has now. New codes become new products. Write <b>0</b> in Sale Price to end a sale. <a href="ID-Mall-product-upload-template.xlsx" download>Download the Excel template</a></p>
@@ -964,6 +987,82 @@ $("impGo").onclick = async () => {
   try { const j = await api("/products/import", { rows: impRows }); showImport(j, true); await load(); }
   catch (e) { msgFor($("impMsg"), e.message); }
   $("impGo").disabled = false;
+};
+
+// ---------- Bulk photo upload (match photos to products by file name) ----------
+const bnorm = t => String(t || "").toUpperCase().replace(/[\s_.\-]+/g, "");
+let bulkPlan = [], bulkSkip = 0;
+function codeIndex(){
+  const m = new Map();
+  for (const p of products) for (const c of [p.sku, p.id, p.style && p.colorCode ? p.style + "-" + p.colorCode : ""]) if (c) m.set(bnorm(c), p);
+  return m;
+}
+function matchFile(f, idx){
+  const rel = f.webkitRelativePath || f.name, parts = rel.split("/"), base = parts.pop().replace(/\.[a-z0-9]+$/i, "").trim(), folder = parts.pop() || "";
+  let p = idx.get(bnorm(base)), n = 0;
+  if (!p) { const m = /^(.*?)[\s_\-.(]+(\d{1,2})\)?$/.exec(base); if (m && idx.get(bnorm(m[1]))) { p = idx.get(bnorm(m[1])); n = +m[2]; } }
+  if (!p && folder && idx.get(bnorm(folder))) { p = idx.get(bnorm(folder)); const d = /(\d{1,2})\D*$/.exec(base); n = d ? +d[1] : 0; }
+  return { f, p, n, base: rel };
+}
+function bulkPick(list){
+  const files = [...list].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic)$/i.test(f.name));
+  if (!files.length) return msgFor($("bulkMsg"), "No photos found. Choose .jpg, .png or .webp files.");
+  const idx = codeIndex(), groups = new Map(), bad = [];
+  for (const f of files) { const r = matchFile(f, idx); if (!r.p) bad.push(r); else { if (!groups.has(r.p.id)) groups.set(r.p.id, { p: r.p, files: [] }); groups.get(r.p.id).files.push(r); } }
+  bulkPlan = [...groups.values()].map(g => ({ ...g, files: g.files.sort((a, b) => (a.n || 99) - (b.n || 99) || bulkRank(a) - bulkRank(b) || a.base.localeCompare(b.base)) }))
+    .sort((a, b) => codeOf(a.p).localeCompare(codeOf(b.p)));
+  bulkSkip = 0; bulkShow(bad);
+}
+// Without a number, "front"/"main" photos go first and "back"/"sole" later.
+const bulkRank = r => { const t = r.base.toLowerCase(); return /main|front|hero/.test(t) ? 0 : /side|lateral|medial/.test(t) ? 1 : /back|rear/.test(t) ? 2 : /sole|bottom|detail|top/.test(t) ? 3 : 1; };
+function bulkMode(){ return document.querySelector('input[name=bmode]:checked').value; }
+function bulkShow(bad){
+  const out = $("bulkOut"); out.innerHTML = "";
+  const n = bulkPlan.reduce((a, g) => a + g.files.length, 0), rep = bulkMode() === "replace";
+  msgFor($("bulkMsg"), n ? "Ready: " + n + " photo" + (n > 1 ? "s" : "") + " for " + bulkPlan.length + " product" + (bulkPlan.length > 1 ? "s" : "") + (bad.length ? ". " + bad.length + " photo(s) don't match any product code and will be skipped." : ".") : "None of the photo names match a product code. Rename them like IB6200-381-1.jpg.", !!n && !bad.length);
+  for (const g of bulkPlan) {
+    const box = document.createElement("div"); box.className = "bk";
+    const have = (g.p.images || []).length, after = rep ? g.files.length : have + g.files.length;
+    box.innerHTML = '<div class="hd"><b></b><span class="st"></span></div><div class="muted"></div><div class="strip"></div>';
+    box.querySelector("b").textContent = g.p.name;
+    box.querySelector(".muted").textContent = codeOf(g.p) + (g.p.colorName ? " · " + g.p.colorName : "") + " · now " + have + " photo" + (have === 1 ? "" : "s");
+    box.querySelector(".st").textContent = (rep ? "Replace → " : "+ " + g.files.length + " → ") + after + " photo" + (after === 1 ? "" : "s");
+    const strip = box.querySelector(".strip");
+    if (have && !rep) { const fg = document.createElement("figure"); fg.className = "now"; fg.innerHTML = "<img alt=''><figcaption>now main</figcaption>"; fg.querySelector("img").src = srcOf(g.p.images[0]); strip.appendChild(fg); const sp = document.createElement("span"); sp.className = "sep"; sp.textContent = "+"; strip.appendChild(sp); }
+    g.files.forEach((r, i) => { const fg = document.createElement("figure"); fg.innerHTML = "<img alt=''><figcaption></figcaption>"; fg.querySelector("img").src = URL.createObjectURL(r.f); fg.querySelector("figcaption").textContent = (rep && i === 0 ? "★ main" : "#" + (rep ? i + 1 : have + i + 1)); strip.appendChild(fg); });
+    out.appendChild(box);
+  }
+  for (const r of bad) { const box = document.createElement("div"); box.className = "bk bad"; box.innerHTML = '<div class="hd"><b></b><span class="st">No match</span></div><div class="muted">No product has this code. Check the name, or add the product with Excel first.</div>'; box.querySelector("b").textContent = r.base; out.appendChild(box); }
+  $("bulkGo").hidden = !n; $("bulkGo").disabled = false; $("bulkGo").textContent = "Upload " + n + " photo" + (n > 1 ? "s" : "");
+}
+$("bulkBtn").onclick = () => { $("bulkForm").hidden = false; $("bulkBtn").hidden = true; $("bulkOut").innerHTML = ""; $("bulkMsg").textContent = ""; $("bulkGo").hidden = true; bulkPlan = []; };
+$("bulkClose").onclick = () => { $("bulkForm").hidden = true; $("bulkBtn").hidden = false; };
+$("bulkFiles").onchange = () => { bulkPick($("bulkFiles").files); $("bulkFiles").value = ""; };
+$("bulkDir").onchange = () => { bulkPick($("bulkDir").files); $("bulkDir").value = ""; };
+document.querySelectorAll('input[name=bmode]').forEach(r => r.onchange = () => { if (bulkPlan.length) bulkShow([]); });
+$("bulkGo").onclick = async () => {
+  const rep = bulkMode() === "replace", jobs = [];
+  bulkPlan.forEach(g => g.files.forEach((r, i) => jobs.push({ id: g.p.id, f: r.f, first: i === 0 })));
+  if (rep && !confirm("Replace the current photos of " + bulkPlan.length + " product(s) with the new ones?")) return;
+  $("bulkGo").disabled = true;
+  let done = bulkSkip;
+  try {
+    for (let i = bulkSkip; i < jobs.length; i += 6) {
+      const batch = jobs.slice(i, i + 6), items = [];
+      for (const j of batch) { msgFor($("bulkMsg"), "Preparing photo " + (done + items.length + 1) + " of " + jobs.length + "…", true); items.push({ id: j.id, image: await shrink(j.f) }); }
+      msgFor($("bulkMsg"), "Uploading " + (done + 1) + "–" + (done + batch.length) + " of " + jobs.length + "…", true);
+      const res = await api("/photos/bulk", { items, replace: rep ? [...new Set(batch.filter(j => j.first).map(j => j.id))] : [] });
+      for (const [id, imgs] of Object.entries(res.images)) {
+        const p = products.find(x => x.id === id); if (!p) continue;
+        const mine = items.filter(x => x.id === id), fresh = imgs.slice(-mine.length);
+        fresh.forEach((path, k) => { localPreview[path] = mine[k].image; });
+        p.images = imgs;
+      }
+      done += batch.length; bulkSkip = done;
+    }
+    msgFor($("bulkMsg"), "Done! " + done + " photos uploaded. The shop shows them in about 1–2 minutes.", true);
+    $("bulkGo").hidden = true; renderList();
+  } catch (e) { msgFor($("bulkMsg"), (done ? done + " photos were uploaded, then: " : "") + e.message); $("bulkGo").disabled = false; }
 };
 
 if (pw) load().catch(() => logout());

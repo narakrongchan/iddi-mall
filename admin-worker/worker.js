@@ -48,9 +48,11 @@ async function gh(env, path, init) {
   return body;
 }
 
-async function readProducts(env) {
-  const f = await gh(env, "/contents/products.json?ref=" + BRANCH);
-  return { sha: f.sha, data: JSON.parse(b64ToUtf8(f.content)) };
+async function readProducts(env, ref) {
+  const f = await gh(env, "/contents/products.json?ref=" + (ref || BRANCH));
+  // Files over 1 MB come back without content: read them as a blob instead.
+  const content = f.content || (await gh(env, "/git/blobs/" + f.sha)).content;
+  return { sha: f.sha, data: JSON.parse(b64ToUtf8(content.replace(/\n/g, ""))) };
 }
 
 async function writeProducts(env, sha, data, message) {
@@ -491,12 +493,12 @@ export default {
         return json({ ok: true, ...summary }, 200, origin);
       }
 
-      if (!["/products", "/photo", "/photo/remove", "/photo/first"].includes(url.pathname) && !url.pathname.startsWith("/product/")) fullOnly();
+      if (!["/products", "/photo", "/photo/remove", "/photo/first", "/photos/bulk"].includes(url.pathname) && !url.pathname.startsWith("/product/")) fullOnly();
 
       if (request.method === "GET" && url.pathname === "/products") {
         const { data } = await readProducts(env);
         return json({
-          products: data.products.map(p => ({ id: p.id, name: p.name, brand: p.brand, category: p.category, subcategory: p.subcategory || "", images: p.images || [] })),
+          products: data.products.map(p => ({ id: p.id, name: p.name, brand: p.brand, category: p.category, subcategory: p.subcategory || "", images: p.images || [], ...(p.style ? { style: p.style } : {}), ...(p.colorCode ? { colorCode: p.colorCode } : {}), ...(p.colorName ? { colorName: p.colorName } : {}) })),
           categories: (data.categories || []).map(c => typeof c === "string" ? { name: c, subcategories: [] } : c),
           banners: data.banners || [],
           home: { ticker: data.ticker || [], promo: data.promo || null, posters: data.posters || [], postersTitle: data.postersTitle || "", reviews: data.reviews || [] },
@@ -673,6 +675,51 @@ export default {
           return p.images;
         });
         return json({ ok: true, path, images }, 200, origin);
+      }
+
+      // Many photos for many products in ONE GitHub commit (photo files + products.json together).
+      // Body: { items: [{ id, image: "data:image/jpeg;base64,..." }], replace: [ids whose old photos are dropped] }
+      if (request.method === "POST" && url.pathname === "/photos/bulk") {
+        const body = await request.json();
+        const items = Array.isArray(body.items) ? body.items : [];
+        const replace = new Set(Array.isArray(body.replace) ? body.replace.map(String) : []);
+        if (!items.length || items.length > 12) return json({ error: "Send 1 to 12 photos at a time" }, 400, origin);
+        const files = [];
+        for (const it of items) {
+          const id = String(it && it.id || "");
+          const m = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(it && it.image || "");
+          if (!/^[a-z0-9-]+$/.test(id) || !m) return json({ error: "Bad photo for " + id }, 400, origin);
+          if (m[2].length * 0.75 > MAX_BYTES) return json({ error: "A photo for " + id.toUpperCase() + " is too large (max 3 MB)" }, 400, origin);
+          files.push({ id, ext: m[1] === "jpeg" ? "jpg" : m[1], b64: m[2] });
+        }
+        const stamp = Date.now().toString(36);
+        const blobs = [];
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i], b = await gh(env, "/git/blobs", { method: "POST", body: JSON.stringify({ content: f.b64, encoding: "base64" }) });
+          blobs.push({ path: "images/products/" + f.id + "-" + stamp + i + "." + f.ext, sha: b.sha, id: f.id });
+        }
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const ref = await gh(env, "/git/ref/heads/" + BRANCH);
+          const head = await gh(env, "/git/commits/" + ref.object.sha);
+          const { data } = await readProducts(env, ref.object.sha);
+          const touched = new Map();
+          for (const b of blobs) {
+            const p = findProduct(data, b.id);
+            if (!touched.has(p.id)) { touched.set(p.id, p.name); if (replace.has(p.id)) p.images = []; }
+            p.images = [...(p.images || []), b.path];
+          }
+          const pj = await gh(env, "/git/blobs", { method: "POST", body: JSON.stringify({ content: utf8ToB64(JSON.stringify(data)), encoding: "base64" }) });
+          const tree = await gh(env, "/git/trees", { method: "POST", body: JSON.stringify({ base_tree: head.tree.sha,
+            tree: [...blobs.map(b => ({ path: b.path, mode: "100644", type: "blob", sha: b.sha })), { path: "products.json", mode: "100644", type: "blob", sha: pj.sha }] }) });
+          const names = [...touched.values()];
+          const msg = "Admin: " + blobs.length + " photo" + (blobs.length > 1 ? "s" : "") + " for " + (names.length === 1 ? names[0] : names.length + " products");
+          const commit = await gh(env, "/git/commits", { method: "POST", body: JSON.stringify({ message: msg, tree: tree.sha, parents: [ref.object.sha] }) });
+          try {
+            await gh(env, "/git/refs/heads/" + BRANCH, { method: "PATCH", body: JSON.stringify({ sha: commit.sha, force: false }) });
+            const out = {}; for (const id of touched.keys()) out[id] = findProduct(data, id).images;
+            return json({ ok: true, images: out }, 200, origin);
+          } catch (e) { if (!/GitHub 409|GitHub 422/.test(e.message) || attempt === 2) throw e; }
+        }
       }
 
       if (request.method === "POST" && url.pathname === "/photo/remove") {
