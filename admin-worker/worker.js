@@ -225,6 +225,7 @@ function applyDetails(p, b, d) {
   }
   if (b.bestSeller !== undefined) { if (b.bestSeller) p.bestSeller = true; else delete p.bestSeller; }
   if (b.isNew !== undefined) { if (b.isNew) p.isNew = true; else delete p.isNew; }
+  if (b.season !== undefined) { const v = clean(b.season, 20).toUpperCase(); if (v) p.season = v; else delete p.season; }
   const longText = v => Array.from(String(v == null ? "" : v), c => c.charCodeAt(0) < 32 && c !== "\n" ? " " : c).join("").trim().slice(0, 2000);
   if (b.sizeFit !== undefined) { const v = longText(b.sizeFit); if (v) p.sizeFit = v; else delete p.sizeFit; }
   if (b.care !== undefined) { const v = longText(b.care); if (v) p.care = v; else delete p.care; }
@@ -354,6 +355,7 @@ function importRow(d, r, seen) {
     p.subcategory = s; p.emoji = EMOJI[s] || p.emoji || "📦";
   }
   if (!blank(r.colorName)) p.colorName = clean(r.colorName, 100);
+  if (!blank(r.season)) { const v = clean(r.season, 20).toUpperCase(); if (v === "-" || v === "0") delete p.season; else p.season = v; } // for sales reports only; not shown in the shop
   if (cc) { p.style = style; p.colorCode = cc; }
   if (need(r.price, "Price")) {
     const v = money(String(r.price).replace(/[$,\s]/g, ""));
@@ -547,7 +549,7 @@ export default {
           home: { ticker: data.ticker || [], promo: data.promo || null, posters: data.posters || [], postersTitle: data.postersTitle || "", reviews: data.reviews || [] },
           brands: (data.brands || []).map(b => typeof b === "string" ? { name: b } : b),
           me, teamReady: !!env.TEAM,
-          extra: Object.fromEntries(data.products.map(p => [p.id, { price: p.price, discountPrice: p.discountPrice, inStock: p.inStock !== false, ...(typeof p.stock === "number" ? { stock: p.stock } : {}), description: p.description || "", sku: p.sku || "", condition: p.condition || "", gender: p.gender || "", sizes: ((p.options || {}).Size || []).join(", "), bestSeller: !!p.bestSeller, isNew: !!p.isNew, sizeFit: p.sizeFit || "", care: p.care || "",
+          extra: Object.fromEntries(data.products.map(p => [p.id, { price: p.price, discountPrice: p.discountPrice, inStock: p.inStock !== false, ...(typeof p.stock === "number" ? { stock: p.stock } : {}), description: p.description || "", sku: p.sku || "", condition: p.condition || "", gender: p.gender || "", season: p.season || "", sizes: ((p.options || {}).Size || []).join(", "), bestSeller: !!p.bestSeller, isNew: !!p.isNew, sizeFit: p.sizeFit || "", care: p.care || "",
             reviewsText: (p.reviews || []).map(r => [r.name || "", r.rating || "", r.text].join(" | ")).join("\n"), qaText: (p.qa || []).map(x => x.q + (x.a ? " | " + x.a : "")).join("\n") }])),
         }, 200, origin);
       }

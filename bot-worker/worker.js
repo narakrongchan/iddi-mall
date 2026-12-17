@@ -77,7 +77,8 @@ function buildOrder(shop, raw, cardEnabled) {
       price: sale ? p.discountPrice : p.price,
       qty,
       ...Object.keys(opts).length ? { opts } : {},
-      ...sale ? { was: p.price } : {}
+      ...sale ? { was: p.price } : {},
+      ...p.season ? { season: p.season } : {}
     });
   }
   const str = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : "";
@@ -424,6 +425,30 @@ function monthRange(y, m) {
   const name = new Date(from + TZ_OFFSET_MS).toLocaleDateString("en-GB", { timeZone: "UTC", month: "long", year: "numeric" });
   return { from, to, title: `Monthly sales — ${name}`, range: `1 – ${shortDay(to - 1)}`, file: `ID Mall sales ${y}-${String(m).padStart(2, "0")}` };
 }
+function yearRange(y) {
+  const from = Date.parse(`${y}-01-01T00:00:00Z`) - TZ_OFFSET_MS, to = Date.parse(`${y + 1}-01-01T00:00:00Z`) - TZ_OFFSET_MS;
+  return { from, to, title: `Yearly sales — ${y}`, range: `1 Jan – ${shortDay(to - 1)}`, file: `ID Mall sales ${y}` };
+}
+// Season code like "SU26": the part before the year (SP, SU, FA, HO) and the 2-digit year.
+const seasonParts = (s) => { const m = String(s || "").toUpperCase().match(/^([A-Z]+)\s*-?\s*(?:20)?(\d{2})$/); return m ? { kind: m[1], yy: +m[2] } : null; };
+const SEASON_ORDER = { SP: 1, SU: 2, FA: 3, HO: 4 };
+// Sales per season (online paid orders + offline net), with the same season one year earlier beside it.
+function seasonRows(shop, orders, offline) {
+  const map = new Map();
+  const get = (s) => map.get(s) || (map.set(s, { season: s, oq: 0, oa: 0, fq: 0, fa: 0 }), map.get(s));
+  const seasonOf = (l) => l.season || ((shop.products || []).find((p) => p.id === l.id) || {}).season || "(no season)";
+  for (const o of orders) if (o.status !== "cancelled" && o.paid) for (const l of o.lines || []) { const x = get(seasonOf(l)); x.oq += l.qty; x.oa = round2(x.oa + l.price * l.qty); }
+  for (const r of offline || []) if (!r.undone) { const x = get(seasonOf(r)); x.fq += r.qty; x.fa = round2(x.fa + r.total); }
+  const list = [...map.values()].map((x) => ({ ...x, q: x.oq + x.fq, a: round2(x.oa + x.fa) }));
+  const key = (s) => { const p = seasonParts(s); return p ? p.yy * 10 + (SEASON_ORDER[p.kind] || 9) : 9999; };
+  list.sort((a, b) => key(a.season) - key(b.season) || a.season.localeCompare(b.season));
+  return list.map((x) => {
+    const p = seasonParts(x.season);
+    const prev = p && list.find((y) => { const q = seasonParts(y.season); return q && q.kind === p.kind && q.yy === p.yy - 1; });
+    return { ...x, prev: prev ? prev.season : "", pq: prev ? prev.q : null, pa: prev ? prev.a : null, ch: prev && prev.a ? round2((x.a - prev.a) / prev.a) : null };
+  });
+}
+
 // "/report" text after the command → a time range, or null if not understood.
 function reportRange(arg, now) {
   const a = String(arg || "").trim().toLowerCase();
@@ -438,6 +463,10 @@ function reportRange(arg, now) {
   if (a === "lastmonth" || a === "last month") { const d = ymd(now); const y = +d.slice(0, 4), mo = +d.slice(5, 7); return mo === 1 ? monthRange(y - 1, 12) : monthRange(y, mo - 1); }
   m = a.match(/^(\d{4})-(\d{1,2})$/);
   if (m && +m[2] >= 1 && +m[2] <= 12) return monthRange(+m[1], +m[2]);
+  if (a === "year") return yearRange(+ymd(now).slice(0, 4));
+  if (a === "lastyear" || a === "last year") return yearRange(+ymd(now).slice(0, 4) - 1);
+  m = a.match(/^(\d{4})$/);
+  if (m && +m[1] >= 2020 && +m[1] <= 2100) return yearRange(+m[1]);
   return null;
 }
 
@@ -589,12 +618,12 @@ function reportWorkbook(shop, r, orders, s, offline) {
     o.invoiceNo ? String(o.invoiceNo).padStart(6, "0") : "", D(o.paidAt), o.note || "",
     (o.wf && o.wf.shop) || "", (o.wf && o.wf.steps && o.wf.steps.accept && o.wf.steps.accept.by) || ""
   ])];
-  const itemHead = ["Order #", "Date & time", "Status", "Paid", "Product", "Options", "SKU", "Category", "Type", "Gender", "Qty", "Unit price", "Normal price", "Line total"];
+  const itemHead = ["Order #", "Date & time", "Status", "Paid", "Product", "Options", "SKU", "Category", "Type", "Gender", "Season", "Qty", "Unit price", "Normal price", "Line total"];
   const itemRows = [itemHead.map(B)];
   for (const o of orders) for (const l of o.lines || []) {
     const p = (shop.products || []).find((x) => x.id === l.id);
     itemRows.push([o.id, D(o.createdAt), (STATUS[o.status] || o.status).replace(/^\S+\s/, ""), o.paid ? "Yes" : "No", l.name,
-      l.opts ? Object.entries(l.opts).map(([k, v]) => `${k}: ${v}`).join(", ") : "", skuOf(p, l.opts), (p && p.category) || "", (p && p.subcategory) || "", (p && p.gender) || "", l.qty, M(l.price), M(l.was || l.price), M(round2(l.price * l.qty))]);
+      l.opts ? Object.entries(l.opts).map(([k, v]) => `${k}: ${v}`).join(", ") : "", skuOf(p, l.opts), (p && p.category) || "", (p && p.subcategory) || "", (p && p.gender) || "", l.season || (p && p.season) || "", l.qty, M(l.price), M(l.was || l.price), M(round2(l.price * l.qty))]);
   }
   const perf = perfStats(orders);
   const teamRows = [["Order #", "Shop", "Step", "Done by", "Done at", "Minutes since previous step", "Over 3 h", "Reference / note"].map(B),
@@ -602,11 +631,14 @@ function reportWorkbook(shop, r, orders, s, offline) {
   return xlsx([
     { name: "Summary", widths: [34, 10, 14], rows: summary },
     { name: "Orders", widths: [9, 18, 10, 12, 6, 16, 20, 14, 16, 36, 50, 11, 10, 10, 11, 11, 18, 30, 22, 18], rows: ordersRows, freeze: true, filter: true },
-    { name: "Items", widths: [9, 18, 12, 6, 40, 24, 14, 18, 12, 10, 6, 11, 12, 11], rows: itemRows, freeze: true, filter: true },
+    { name: "Items", widths: [9, 18, 12, 6, 40, 24, 14, 18, 12, 10, 9, 6, 11, 12, 11], rows: itemRows, freeze: true, filter: true },
     { name: "Team steps", widths: [9, 22, 30, 20, 18, 12, 8, 30], rows: teamRows, freeze: true, filter: true },
-    { name: "Offline sales", widths: [9, 18, 8, 22, 18, 16, 40, 8, 6, 11, 11], freeze: true, filter: true, rows: [
-      ["Sale #", "Date & time", "Type", "Shop", "Salesperson", "Code", "Product", "Size", "Qty", "Unit price", "Total"].map(B),
-      ...offline.map((x) => [x.n, D(x.t), x.undone ? "Undone" : x.qty < 0 ? "Return" : "Sale", x.shop || "", x.by, x.code, x.name, x.size || "", x.qty, M(x.price), M(x.undone ? 0 : x.total)])] },
+    { name: "Offline sales", widths: [9, 18, 8, 22, 18, 16, 40, 9, 8, 6, 11, 11], freeze: true, filter: true, rows: [
+      ["Sale #", "Date & time", "Type", "Shop", "Salesperson", "Code", "Product", "Season", "Size", "Qty", "Unit price", "Total"].map(B),
+      ...offline.map((x) => [x.n, D(x.t), x.undone ? "Undone" : x.qty < 0 ? "Return" : "Sale", x.shop || "", x.by, x.code, x.name, x.season || (((shop.products || []).find((p) => p.id === x.id) || {}).season) || "", x.size || "", x.qty, M(x.price), M(x.undone ? 0 : x.total)])] },
+    { name: "By season", widths: [12, 10, 12, 10, 12, 10, 12, 14, 10, 12, 10], freeze: true, rows: [
+      ["Season", "Online qty", "Online amount", "Offline qty", "Offline amount", "Total qty", "Total amount", "Same season last year", "Last year qty", "Last year amount", "Change"].map(B),
+      ...seasonRows(shop, orders, offline).map((x) => [x.season, x.oq, M(x.oa), x.fq, M(x.fa), x.q, BM(x.a), x.prev, x.pq, x.pa == null ? "" : M(x.pa), x.ch == null ? "" : (x.ch >= 0 ? "+" : "") + Math.round(x.ch * 100) + "%"])] },
     { name: "Sales by person", widths: [22, 24, 10, 12, 10, 12, 8, 12], freeze: true, rows: [
       ["Salesperson", "Shop", "Online orders", "Online amount", "Offline sales (net)", "Offline amount", "Items", "Total"].map(B),
       ...salesByPerson(orders, offline).map((x) => [x.person, x.shop, x.onlineN, M(x.online), x.offlineN, M(x.offline), x.qty, BM(x.total)])] }
@@ -1100,7 +1132,7 @@ function makeApp(env) {
     for (const x of items) {
       const n = (Number(await KV.get("offNext")) || 0) + 1;
       await KV.put("offNext", String(n));
-      const rec = { n, t: new Date().toISOString(), by: me, uid, shop: myShop, id: x.p.id, code: (x.p.sku || x.code).toUpperCase(), name: x.p.name, size: x.size, qty: sign * x.qty, price: x.price, total: round2(sign * x.qty * x.price) };
+      const rec = { n, t: new Date().toISOString(), by: me, uid, shop: myShop, id: x.p.id, code: (x.p.sku || x.code).toUpperCase(), name: x.p.name, ...(x.p.season ? { season: x.p.season } : {}), size: x.size, qty: sign * x.qty, price: x.price, total: round2(sign * x.qty * x.price) };
       await KV.put("off:" + String(n).padStart(6, "0"), JSON.stringify(rec));
       const left = (stockRes || []).find((r) => r.id === x.p.id);
       out.push(`#${n} ${esc(x.p.name)}${x.size ? " " + esc(x.size) : ""} × ${x.qty} — ${money(shop, x.qty * x.price)}${left ? ` · stock now ${left.stock}${left.stock === 0 ? " ⚠️ SOLD OUT" : ""}` : ""}`);
@@ -1336,7 +1368,7 @@ function makeApp(env) {
     }
     if (cmd === "/report" && ([...STAFF_CHATS, REPORT_CHAT].includes(String(chat)) || String(m.from && m.from.id) === SELLER_CHAT_ID)) {
       const r = reportRange(text.split(/\s+/).slice(1).join(" "), Date.now());
-      if (!r) return say(chat, "📊 <b>Sales report</b>\n/report — today (since 10 PM yesterday)\n/report yesterday\n/report 2026-12-15 — that day\n/report month — this month so far\n/report lastmonth\n/report 2026-12 — that month");
+      if (!r) return say(chat, "📊 <b>Sales report</b>\n/report — today (since 10 PM yesterday)\n/report yesterday\n/report 2026-12-15 — that day\n/report month — this month so far\n/report lastmonth\n/report 2026-12 — that month\n/report year — this year\n/report 2025 — that year\n(The Excel has a \"By season\" sheet: each season beside the same season a year earlier.)");
       return sendReport(chat, r);
     }
     if (m.chat.type !== "private") return;

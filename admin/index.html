@@ -161,6 +161,7 @@ input[type=password]{margin-bottom:0}
         <div class="grid2">
           <label class="field"><span>Brand</span><select id="dBrand"></select></label>
           <label class="field"><span>Gender</span><select id="dGender"><option value="">(not set)</option><option>Women</option><option>Men</option><option>Kids</option><option>Unisex</option></select></label>
+          <label class="field"><span>Season (reports only, not shown in the shop)</span><input type="text" id="dSeason" maxlength="20" placeholder="SU26"></label>
           <label class="field"><span>Sizes (comma separated, e.g. S, M, L, XL)</span><input type="text" id="dSizes" maxlength="300"></label>
           <label class="field"><span>Product code (SKU)</span><input type="text" id="dSku" maxlength="40"></label>
           <label class="field"><span>Price (USD)</span><input type="number" id="dPrice" min="0" step="0.01"></label>
@@ -755,7 +756,7 @@ function fillBrandSelect(sel, val){
 function fillDetails(){
   $("dName").value = current.name; fillBrandSelect($("dBrand"), current.brand);
   $("dSku").value = current.sku || ""; $("dPrice").value = current.price ?? "";
-  $("dGender").value = current.gender || ""; $("dSizes").value = current.options ? (current.options.Size || []).join(", ") : (current.sizes || "");
+  $("dGender").value = current.gender || ""; $("dSeason").value = current.season || ""; $("dSizes").value = current.options ? (current.options.Size || []).join(", ") : (current.sizes || "");
   $("dFit").value = current.sizeFit || ""; $("dCare").value = current.care || ""; $("dRevs").value = current.reviewsText || ""; $("dQa").value = current.qaText || "";
   $("dBest").checked = !!current.bestSeller; $("dNew").checked = !!current.isNew;
   $("dSale").value = current.discountPrice ?? ""; $("dCond").value = current.condition || "";
@@ -774,11 +775,11 @@ $("dSave").onclick = async () => {
   try {
     const j = await api("/product/save", { id: current.id, name: $("dName").value, brand: $("dBrand").value, sku: $("dSku").value,
       price: $("dPrice").value, discountPrice: $("dSale").value, condition: $("dCond").value, description: $("dDesc").value, inStock: $("dStock").checked, stock: $("dQty").value.trim(),
-      gender: $("dGender").value, sizes: $("dSizes").value, bestSeller: $("dBest").checked, isNew: $("dNew").checked,
+      gender: $("dGender").value, season: $("dSeason").value.trim(), sizes: $("dSizes").value, bestSeller: $("dBest").checked, isNew: $("dNew").checked,
       sizeFit: $("dFit").value, care: $("dCare").value, reviewsText: $("dRevs").value, qaText: $("dQa").value });
     const p = j.product;
     Object.assign(current, { sizeFit: p.sizeFit || "", care: p.care || "", reviewsText: (p.reviews || []).map(r => [r.name || "", r.rating || "", r.text].join(" | ")).join("\n"), qaText: (p.qa || []).map(x => x.q + (x.a ? " | " + x.a : "")).join("\n") });
-    current.options = p.options || {}; current.bestSeller = !!p.bestSeller; current.isNew = !!p.isNew; if (p.gender) current.gender = p.gender; else delete current.gender;
+    current.options = p.options || {}; current.bestSeller = !!p.bestSeller; current.isNew = !!p.isNew; if (p.gender) current.gender = p.gender; else delete current.gender; if (p.season) current.season = p.season; else delete current.season;
     Object.assign(current, { name: p.name, brand: p.brand, sku: p.sku || "", price: p.price, discountPrice: p.discountPrice, condition: p.condition || "", description: p.description, inStock: p.inStock });
     if (typeof p.stock === "number") current.stock = p.stock; else delete current.stock;
     if (p.discountPrice === undefined) delete current.discountPrice;
@@ -953,7 +954,7 @@ function readCsv(text){
 }
 const HEADERS = [["style", /^style/], ["name", /^product name|^name/], ["brand", /^brand/], ["gender", /^gender/], ["sport", /^sport|^category/], ["type", /^type|^sub ?category/],
   ["colorCode", /^colou?r code/], ["colorName", /^colou?r name|^colou?r$/], ["sizes", /^size/], ["price", /^price/], ["sale", /^sale/], ["stock", /^stock|^qty/],
-  ["description", /^desc/], ["isNew", /^new/], ["bestSeller", /^best/], ["photos", /^photo/]];
+  ["season", /^season/], ["description", /^desc/], ["isNew", /^new/], ["bestSeller", /^best/], ["photos", /^photo/]];
 function toProducts(rows){
   const h = rows.findIndex(r => r.cells.some(c => /^style/i.test(String(c || "").trim())));
   if (h < 0) throw new Error("Could not find the header row (it needs a “Style Code” column). Please use the template.");
