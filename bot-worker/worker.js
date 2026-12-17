@@ -589,12 +589,12 @@ function reportWorkbook(shop, r, orders, s, offline) {
     o.invoiceNo ? String(o.invoiceNo).padStart(6, "0") : "", D(o.paidAt), o.note || "",
     (o.wf && o.wf.shop) || "", (o.wf && o.wf.steps && o.wf.steps.accept && o.wf.steps.accept.by) || ""
   ])];
-  const itemHead = ["Order #", "Date & time", "Status", "Paid", "Product", "Options", "SKU", "Serial no. / origin", "Qty", "Unit price", "Normal price", "Line total"];
+  const itemHead = ["Order #", "Date & time", "Status", "Paid", "Product", "Options", "SKU", "Category", "Type", "Gender", "Qty", "Unit price", "Normal price", "Line total"];
   const itemRows = [itemHead.map(B)];
   for (const o of orders) for (const l of o.lines || []) {
     const p = (shop.products || []).find((x) => x.id === l.id);
     itemRows.push([o.id, D(o.createdAt), (STATUS[o.status] || o.status).replace(/^\S+\s/, ""), o.paid ? "Yes" : "No", l.name,
-      l.opts ? Object.entries(l.opts).map(([k, v]) => `${k}: ${v}`).join(", ") : "", skuOf(p, l.opts), l.sn || "", l.qty, M(l.price), M(l.was || l.price), M(round2(l.price * l.qty))]);
+      l.opts ? Object.entries(l.opts).map(([k, v]) => `${k}: ${v}`).join(", ") : "", skuOf(p, l.opts), (p && p.category) || "", (p && p.subcategory) || "", (p && p.gender) || "", l.qty, M(l.price), M(l.was || l.price), M(round2(l.price * l.qty))]);
   }
   const perf = perfStats(orders);
   const teamRows = [["Order #", "Shop", "Step", "Done by", "Done at", "Minutes since previous step", "Over 3 h", "Reference / note"].map(B),
@@ -602,7 +602,7 @@ function reportWorkbook(shop, r, orders, s, offline) {
   return xlsx([
     { name: "Summary", widths: [34, 10, 14], rows: summary },
     { name: "Orders", widths: [9, 18, 10, 12, 6, 16, 20, 14, 16, 36, 50, 11, 10, 10, 11, 11, 18, 30, 22, 18], rows: ordersRows, freeze: true, filter: true },
-    { name: "Items", widths: [9, 18, 12, 6, 40, 24, 14, 24, 6, 11, 12, 11], rows: itemRows, freeze: true, filter: true },
+    { name: "Items", widths: [9, 18, 12, 6, 40, 24, 14, 18, 12, 10, 6, 11, 12, 11], rows: itemRows, freeze: true, filter: true },
     { name: "Team steps", widths: [9, 22, 30, 20, 18, 12, 8, 30], rows: teamRows, freeze: true, filter: true },
     { name: "Offline sales", widths: [9, 18, 8, 22, 18, 16, 40, 8, 6, 11, 11], freeze: true, filter: true, rows: [
       ["Sale #", "Date & time", "Type", "Shop", "Salesperson", "Code", "Product", "Size", "Qty", "Unit price", "Total"].map(B),
