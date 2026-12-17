@@ -140,6 +140,7 @@ function orderText(shop, o, forSeller) {
         : `ថ្លៃដឹកជញ្ជូន — ${money(shop, o.delivery)}\n<b>សរុប — ${money(shop, o.total)}</b>\n`) +
       `\nការបង់ប្រាក់៖ ${PAY_KM[o.pay]}\nដឹកជូន៖ ${esc(o.name)}, ${esc(o.address)}`;
   }
+  if (forSeller) return staffOrderText(shop, o, rows, when, pending);
   let t = `<b>Order #${o.id}</b> · ${STATUS[o.status]}${o.paid ? " · 💳 Paid" : ""}\n` +
     (when ? `🕒 ${when}\n` : "") +
     `\n${rows}\n` +
@@ -170,6 +171,62 @@ function orderText(shop, o, forSeller) {
     t += `Deliver to: ${esc(o.name)}, ${esc(o.address)}`;
   }
   return t;
+}
+
+// Staff copy of an order: clear blocks (items, money, customer, shop + step tracker, history).
+// The long rule line also makes Telegram draw the message wider.
+const RULE = "━━━━━━━━━━━━━━━━━━━━━━";
+function staffOrderText(shop, o, _rows, when, pending) {
+  const L = [];
+  L.push(`🛍 <b>ORDER #${o.id}</b>  ·  ${STATUS[o.status]}${o.paid ? "  ·  💳 <b>PAID</b>" : ""}`);
+  if (when) L.push(`🕒 ${when}`);
+  L.push(RULE, `📦 <b>ITEMS</b>`);
+  o.lines.forEach((l, i) => {
+    const opts = l.opts ? Object.entries(l.opts).map(([k, v]) => `${esc(k)} <b>${esc(v)}</b>`).join("  ·  ") : "";
+    L.push(`${i + 1}. <b>${esc(l.name)}</b>`);
+    L.push(`      ${opts ? opts + "  ·  " : ""}Qty <b>${l.qty}</b>  ·  <b>${money(shop, l.price * l.qty)}</b>${l.was ? `  <s>${money(shop, l.was * l.qty)}</s>` : ""}`);
+    const code = lineCode(shop, l);
+    if (code) L.push(`      🏷 <code>${esc(code)}</code>`);
+    if (l.sn) L.push(`      🔢 S/N: ${esc(l.sn)}`);
+  });
+  L.push(RULE);
+  const disc = o.discount ? discLines(shop, o, false).trim() : "";
+  if (disc) L.push(disc);
+  L.push(`🚚 Delivery:  ${pending ? "<i>to be confirmed</i>" : money(shop, o.delivery)}`);
+  L.push(`💰 <b>TOTAL:  ${money(shop, o.total)}${pending ? " + delivery" : ""}</b>`);
+  L.push(`💳 Payment:  ${PAY_LABEL[o.pay]}`);
+  L.push(RULE, `👤 <b>CUSTOMER</b>`);
+  L.push(`${esc(o.name)}${o.member ? `  ⭐ <b>Member${o.member ? " #" + String(o.member).padStart(5, "0") : ""}</b>` : ""}`);
+  L.push(`📞 ${esc(o.phone)}`);
+  if (o.email) L.push(`✉️ ${esc(o.email)}`);
+  if (o.acct) L.push(`🔐 Account: ${esc(o.acct)}`);
+  L.push(`🏠 ${esc(o.address)}`);
+  if (o.loc) L.push(`📍 <a href="${mapLink(o.loc)}">Open map (${esc(o.loc.label)})</a>`);
+  if (o.note) L.push(`📝 <i>${esc(o.note)}</i>`);
+  if (isKm(o)) L.push(`🇰🇭 Speaks Khmer (bot replies in Khmer)`);
+  L.push(o.source === "web" ? `🌐 Website order — call the customer${o.email ? " or email" : ""}`
+    : `💬 Telegram: ${o.username ? "@" + esc(o.username) : `<a href="tg://user?id=${o.customerId}">open chat</a>`}`);
+  if (o.invoiceNo) L.push(`🧾 E-Invoice #${String(o.invoiceNo).padStart(6, "0")}`);
+  if (o.wf) {
+    L.push(RULE, `🏬 <b>SHOP:  ${esc(o.wf.shop || "no shop has stock — owner please decide")}</b>${o.wf.mention ? " " + esc(o.wf.mention) : ""}`);
+    L.push(`<b>PROGRESS</b>`);
+    const st = wfSteps(o), n = nextStep(o), cancelled = o.status === "cancelled";
+    WF.forEach((x, i) => {
+      const d = st[x.k];
+      const label = x.done.replace(/^\S+\s/, "");
+      if (d) L.push(`✅ ${i + 1}. ${esc(label)}\n      — <b>${esc(d.by)}</b>, ${logDate(shop, d.t)}${d.ref ? ` · ref <code>${esc(d.ref)}</code>` : ""}`);
+      else if (!cancelled && n && n.k === x.k) L.push(`👉 <b>${i + 1}. ${esc(x.btn.replace(/^\S+\s/, "").replace(/ →.*$/, ""))}  ← NEXT</b>`);
+      else L.push(`▫️ ${i + 1}. ${esc(label.replace(/ — case closed$/, ""))}`);
+    });
+    if (cancelled) L.push(`❌ <b>Order cancelled</b>`);
+  }
+  const stepNames = new Set(WF.map((x) => x.done));
+  const other = (o.log || []).filter((e) => !stepNames.has(e.a));
+  if (other.length) {
+    L.push(RULE, `📋 <b>HISTORY</b>`);
+    other.forEach((e) => L.push(`${logDate(shop, e.t)} · ${esc(e.a)} — <b>${esc(e.by)}</b>`));
+  }
+  return L.join("\n");
 }
 
 function payAsk(shop, o, details) {
