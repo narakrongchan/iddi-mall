@@ -171,7 +171,7 @@ function sellerButtons(o) {
   return { inline_keyboard: [
     [{ text: o.delivery == null ? "💲 Set delivery fee" : `💲 Delivery: change (${o.delivery})`, callback_data: `df:${o.id}` }],
     ...o.paid ? [] : [[{ text: o.discount ? `🏷 Discount: change (${o.discount})` : "🏷 Add discount", callback_data: `dc:${o.id}` }]],
-    [{ text: o.lines.some((l) => l.sn) ? "🔢 Serial number / origin: change" : "🔢 Add serial number / origin", callback_data: `sn:${o.id}` }],
+    // Serial number / origin button removed at the owner's request (2026-12-17).
     ...o.paid ? [] : [[{ text: "💰 Payment received → send PAID E-Invoice", callback_data: `pd:${o.id}` }]],
     o.status === "new" ? [b("✅ Confirm → send E-Invoice", "confirmed"), b("🚚 Shipped", "shipped")] : [b("🚚 Shipped", "shipped")],
     [b("📦 Delivered", "delivered"), b("❌ Cancel", "cancelled")]
