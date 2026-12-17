@@ -55,7 +55,20 @@ async function readProducts(env, ref) {
   return { sha: f.sha, data: JSON.parse(b64ToUtf8(content.replace(/\n/g, ""))) };
 }
 
+// Sold-out items are hidden from the shop. soldOutAt remembers since when, so the
+// daily clean-up can delete items that stayed sold out for SOLD_OUT_DAYS.
+const SOLD_OUT_DAYS = 180;
+const isSoldOut = p => p.inStock === false || (typeof p.stock === "number" && p.stock <= 0);
+function markSoldOut(data) {
+  const now = new Date().toISOString();
+  for (const p of data.products || []) {
+    if (isSoldOut(p)) { if (!p.soldOutAt) p.soldOutAt = now; }
+    else if (p.soldOutAt) delete p.soldOutAt;
+  }
+}
+
 async function writeProducts(env, sha, data, message) {
+  markSoldOut(data);
   return gh(env, "/contents/products.json", {
     method: "PUT",
     body: JSON.stringify({ message, branch: BRANCH, sha, content: utf8ToB64(JSON.stringify(data)) }),
@@ -379,6 +392,31 @@ function importRow(d, r, seen) {
 
 // Called only by the shop bot through a service binding (not reachable from the internet):
 // lowers stock when an order is confirmed/paid and puts it back when it's cancelled.
+// Delete products sold out for more than SOLD_OUT_DAYS, with their own photo files, in one commit.
+async function cleanupSoldOut(env, now) {
+  const cut = (now || Date.now()) - SOLD_OUT_DAYS * 86400e3;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const ref = await gh(env, "/git/ref/heads/" + BRANCH);
+    const head = await gh(env, "/git/commits/" + ref.object.sha);
+    const { data } = await readProducts(env, ref.object.sha);
+    markSoldOut(data);
+    const old = (data.products || []).filter(p => isSoldOut(p) && p.soldOutAt && Date.parse(p.soldOutAt) < cut);
+    if (!old.length) return { deleted: 0 };
+    const gone = new Set(old.map(p => p.id));
+    data.products = data.products.filter(p => !gone.has(p.id));
+    const stillUsed = new Set(JSON.stringify(data).match(/images\/products\/[a-z0-9-]+\.(?:jpg|png|webp)/g) || []);
+    const files = [...new Set(old.flatMap(p => (p.images || []).filter(x => /^images\/products\/[a-z0-9-]+\.(jpg|png|webp)$/.test(x) && !stillUsed.has(x))))];
+    const pj = await gh(env, "/git/blobs", { method: "POST", body: JSON.stringify({ content: utf8ToB64(JSON.stringify(data)), encoding: "base64" }) });
+    const tree = await gh(env, "/git/trees", { method: "POST", body: JSON.stringify({ base_tree: head.tree.sha,
+      tree: [{ path: "products.json", mode: "100644", type: "blob", sha: pj.sha }, ...files.map(f => ({ path: f, mode: "100644", type: "blob", sha: null }))] }) });
+    const names = old.map(p => (p.sku || p.id).toUpperCase());
+    const commit = await gh(env, "/git/commits", { method: "POST", body: JSON.stringify({
+      message: "Auto clean-up: delete " + old.length + " item(s) sold out over " + SOLD_OUT_DAYS + " days: " + names.slice(0, 20).join(", ") + (names.length > 20 ? " …" : ""), tree: tree.sha, parents: [ref.object.sha] }) });
+    try { await gh(env, "/git/refs/heads/" + BRANCH, { method: "PATCH", body: JSON.stringify({ sha: commit.sha, force: false }) }); return { deleted: old.length, photos: files.length, codes: names }; }
+    catch (e) { if (!/GitHub 409|GitHub 422/.test(e.message) || attempt === 2) throw e; }
+  }
+}
+
 export class StockService extends WorkerEntrypoint {
   async adjust(changes, message) {
     if (!Array.isArray(changes) || !changes.length) return [];
@@ -398,6 +436,11 @@ export class StockService extends WorkerEntrypoint {
 }
 
 export default {
+  // Daily cron (set in Cloudflare → Settings → Trigger events): delete long sold-out items.
+  async scheduled(event, env, ctx) {
+    if (!env.GITHUB_TOKEN) return;
+    ctx.waitUntil(cleanupSoldOut(env).then(r => console.log("Sold-out clean-up", JSON.stringify(r))).catch(e => console.log("Clean-up failed: " + e.message)));
+  },
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
@@ -498,7 +541,7 @@ export default {
       if (request.method === "GET" && url.pathname === "/products") {
         const { data } = await readProducts(env);
         return json({
-          products: data.products.map(p => ({ id: p.id, name: p.name, brand: p.brand, category: p.category, subcategory: p.subcategory || "", images: p.images || [], ...(p.style ? { style: p.style } : {}), ...(p.colorCode ? { colorCode: p.colorCode } : {}), ...(p.colorName ? { colorName: p.colorName } : {}) })),
+          products: data.products.map(p => ({ id: p.id, name: p.name, brand: p.brand, category: p.category, subcategory: p.subcategory || "", images: p.images || [], ...(p.style ? { style: p.style } : {}), ...(p.colorCode ? { colorCode: p.colorCode } : {}), ...(p.colorName ? { colorName: p.colorName } : {}), ...(p.soldOutAt ? { soldOutAt: p.soldOutAt } : {}) })),
           categories: (data.categories || []).map(c => typeof c === "string" ? { name: c, subcategories: [] } : c),
           banners: data.banners || [],
           home: { ticker: data.ticker || [], promo: data.promo || null, posters: data.posters || [], postersTitle: data.postersTitle || "", reviews: data.reviews || [] },
@@ -708,6 +751,7 @@ export default {
             if (!touched.has(p.id)) { touched.set(p.id, p.name); if (replace.has(p.id)) p.images = []; }
             p.images = [...(p.images || []), b.path];
           }
+          markSoldOut(data);
           const pj = await gh(env, "/git/blobs", { method: "POST", body: JSON.stringify({ content: utf8ToB64(JSON.stringify(data)), encoding: "base64" }) });
           const tree = await gh(env, "/git/trees", { method: "POST", body: JSON.stringify({ base_tree: head.tree.sha,
             tree: [...blobs.map(b => ({ path: b.path, mode: "100644", type: "blob", sha: b.sha })), { path: "products.json", mode: "100644", type: "blob", sha: pj.sha }] }) });

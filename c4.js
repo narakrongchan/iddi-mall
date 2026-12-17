@@ -88,6 +88,9 @@ $("moreBtn").onclick = goCatalog;
 try {
 const r = await fetch("products.json", { cache: "no-store" });
 shop = await r.json();
+// Sold-out items are hidden from the shop (they come back when restocked in the admin).
+const soldOut = p => p.inStock === false || (typeof p.stock === "number" && p.stock <= 0);
+if (shop.hideSoldOut !== false && Array.isArray(shop.products)) { shop.hiddenProducts = shop.products.filter(soldOut); shop.products = shop.products.filter(p => !soldOut(p)); }
 } catch {
 $("grid").textContent = ""; $("grid").appendChild(el("div", "empty", "The product list couldn't load. Close the shop and open it again.")); return;
 }
