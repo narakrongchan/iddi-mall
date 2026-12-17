@@ -173,13 +173,47 @@ function orderText(shop, o, forSeller) {
   return t;
 }
 
+// "5 h 12 min", "25 min", "1 day 3 h"
+function durText(ms) {
+  const m = Math.max(0, Math.round(ms / 60000));
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60), d = Math.floor(h / 24);
+  if (d) return `${d} day${d > 1 ? "s" : ""}${h % 24 ? ` ${h % 24} h` : ""}`;
+  return `${h} h${m % 60 ? ` ${m % 60} min` : ""}`;
+}
+// Summary of a closed case: total time, same day or not, late steps, who did the work.
+function closeSummary(shop, o) {
+  const st = wfSteps(o), d = st.delivered;
+  const start = Date.parse(o.createdAt), end = Date.parse(d ? d.t : o.updatedAt) || Date.now();
+  const sameDay = fmtDate(shop, new Date(start).toISOString(), { year: "numeric", month: "numeric", day: "numeric" }) === fmtDate(shop, new Date(end).toISOString(), { year: "numeric", month: "numeric", day: "numeric" });
+  let prev = start, late = 0;
+  const who = new Map();
+  for (const x of WF) { const v = st[x.k]; if (!v) continue; const t = Date.parse(v.t); if (t - prev > STEP_ALERT_MS) late++; prev = t; if (!/^Customer/.test(v.by)) who.set(v.by, (who.get(v.by) || 0) + 1); }
+  return { took: durText(end - start), sameDay, late, who: [...who].map(([n, c]) => `${n} (${c})`).join(", ") };
+}
+
 // Staff copy of an order: clear blocks (items, money, customer, shop + step tracker, history).
 // The long rule line also makes Telegram draw the message wider.
 const RULE = "━━━━━━━━━━━━━━━━━━━━━━";
 function staffOrderText(shop, o, _rows, when, pending) {
   const L = [];
-  L.push(`🛍 <b>ORDER #${o.id}</b>  ·  ${STATUS[o.status]}${o.paid ? "  ·  💳 <b>PAID</b>" : ""}`);
-  if (when) L.push(`🕒 ${when}`);
+  const closed = o.status === "delivered";
+  if (closed) {
+    const c = closeSummary(shop, o);
+    L.push(`✅ <b>CASE CLOSED  ·  ORDER #${o.id}</b>`);
+    L.push(`📦 Delivered${o.paid ? "  ·  💳 Paid" : ""}${o.invoiceNo ? `  ·  🧾 E-Invoice #${String(o.invoiceNo).padStart(6, "0")}` : ""}`);
+    L.push(`⏱ Done in <b>${c.took}</b>  ·  ${c.sameDay ? "✅ same day" : "⚠️ not same day"}${c.late ? `  ·  ⏰ ${c.late} late step${c.late > 1 ? "s" : ""}` : ""}`);
+    if (c.who) L.push(`👥 Team: ${esc(c.who)}`);
+    if (when) L.push(`🕒 Ordered ${when}`);
+  } else if (o.status === "cancelled") {
+    const x = [...(o.log || [])].reverse().find((e) => e.a === STATUS.cancelled);
+    L.push(`❌ <b>CANCELLED  ·  ORDER #${o.id}</b>`);
+    if (x) L.push(`by <b>${esc(x.by)}</b>, ${logDate(shop, x.t)}`);
+    if (when) L.push(`🕒 Ordered ${when}`);
+  } else {
+    L.push(`🛍 <b>ORDER #${o.id}</b>  ·  ${STATUS[o.status]}${o.paid ? "  ·  💳 <b>PAID</b>" : ""}`);
+    if (when) L.push(`🕒 ${when}`);
+  }
   L.push(RULE, `📦 <b>ITEMS (${o.lines.reduce((a, l) => a + l.qty, 0)})</b>`);
   o.lines.forEach((l, i) => {
     const opts = l.opts ? Object.entries(l.opts).map(([k, v]) => `${esc(k)} ${esc(v)}`).join("  ·  ") : "";
@@ -206,22 +240,27 @@ function staffOrderText(shop, o, _rows, when, pending) {
   if (isKm(o)) L.push(`🇰🇭 Speaks Khmer (bot replies in Khmer)`);
   L.push(o.source === "web" ? `🌐 Website order — call the customer${o.email ? " or email" : ""}`
     : `💬 Telegram: ${o.username ? "@" + esc(o.username) : `<a href="tg://user?id=${o.customerId}">open chat</a>`}`);
-  if (o.invoiceNo) L.push(`🧾 E-Invoice #${String(o.invoiceNo).padStart(6, "0")}`);
+  if (o.invoiceNo && !closed) L.push(`🧾 E-Invoice #${String(o.invoiceNo).padStart(6, "0")}`);
   if (o.wf) {
     L.push(RULE, `🏬 <b>SHOP:  ${esc(o.wf.shop || "no shop has stock — owner please decide")}</b>${o.wf.mention ? " " + esc(o.wf.mention) : ""}`);
-    L.push(`<b>PROGRESS</b>`);
+    L.push(`<b>${closed ? "STEPS" : "PROGRESS"}</b>`);
     const st = wfSteps(o), n = nextStep(o), cancelled = o.status === "cancelled";
+    let prevT = Date.parse(o.createdAt);
     WF.forEach((x, i) => {
       const d = st[x.k];
-      const label = x.done.replace(/^\S+\s/, "");
-      if (d) L.push(`✅ ${i + 1}. ${esc(label)}\n      — <b>${esc(d.by)}</b>, ${logDate(shop, d.t)}${d.ref ? ` · ref <code>${esc(d.ref)}</code>` : ""}`);
+      const label = x.done.replace(/^\S+\s/, "").replace(/ — case closed$/, "");
+      if (d) {
+        const t = Date.parse(d.t), gap = t - prevT; prevT = t;
+        L.push(`✅ ${i + 1}. ${esc(label)}\n      — <b>${esc(d.by)}</b>, ${logDate(shop, d.t)}${closed ? `  (+${durText(gap)}${gap > STEP_ALERT_MS ? " ⏰" : ""})` : ""}${d.ref ? ` · ref <code>${esc(d.ref)}</code>` : ""}`);
+      }
       else if (!cancelled && n && n.k === x.k) L.push(`👉 <b>${i + 1}. ${esc(x.btn.replace(/^\S+\s/, "").replace(/ →.*$/, ""))}  ← NEXT</b>`);
       else L.push(`▫️ ${i + 1}. ${esc(label.replace(/ — case closed$/, ""))}`);
     });
     if (cancelled) L.push(`❌ <b>Order cancelled</b>`);
   }
-  const stepNames = new Set(WF.map((x) => x.done));
-  const other = (o.log || []).filter((e) => !stepNames.has(e.a));
+  // Step entries are already in the checklist above, so history keeps only the other changes.
+  const stepNames = new Set([...WF.map((x) => x.done), ...(o.wf ? Object.values(STATUS) : [])]);
+  const other = (o.log || []).filter((e) => !stepNames.has(e.a) && !(o.wf && /^💰 Payment received/.test(e.a)));
   if (other.length) {
     L.push(RULE, `📋 <b>HISTORY</b>`);
     other.forEach((e) => L.push(`${logDate(shop, e.t)} · ${esc(e.a)} — <b>${esc(e.by)}</b>`));
@@ -1621,6 +1660,10 @@ function makeApp(env) {
       return;
     }
     await refreshStaff(shop, o, here);
+    if (st === "delivered") {
+      const c = closeSummary(shop, o), g = (o.msgs || []).find((m) => String(m.chat) === ORDER_GROUP_ID);
+      if (g) await say(g.chat, `🎉 <b>Order #${o.id} closed</b> by ${esc(typeof user === "string" ? user : whoName(user))}\n⏱ Done in <b>${c.took}</b> · ${c.sameDay ? "✅ same day" : "⚠️ not same day"}${c.late ? ` · ⏰ ${c.late} late step${c.late > 1 ? "s" : ""}` : ""}\n👥 ${esc(c.who)}`, { reply_to_message_id: g.message_id }).catch(() => {});
+    }
     const msg = {
       confirmed: `✅ Your order #${o.id} is confirmed. We're preparing it now.`,
       shipped: `🚚 Your order #${o.id} is on the way!`,
