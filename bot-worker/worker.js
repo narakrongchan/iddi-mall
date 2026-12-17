@@ -180,13 +180,13 @@ function staffOrderText(shop, o, _rows, when, pending) {
   const L = [];
   L.push(`🛍 <b>ORDER #${o.id}</b>  ·  ${STATUS[o.status]}${o.paid ? "  ·  💳 <b>PAID</b>" : ""}`);
   if (when) L.push(`🕒 ${when}`);
-  L.push(RULE, `📦 <b>ITEMS</b>`);
+  L.push(RULE, `📦 <b>ITEMS (${o.lines.reduce((a, l) => a + l.qty, 0)})</b>`);
   o.lines.forEach((l, i) => {
-    const opts = l.opts ? Object.entries(l.opts).map(([k, v]) => `${esc(k)} <b>${esc(v)}</b>`).join("  ·  ") : "";
-    L.push(`${i + 1}. <b>${esc(l.name)}</b>`);
-    L.push(`      ${opts ? opts + "  ·  " : ""}Qty <b>${l.qty}</b>  ·  <b>${money(shop, l.price * l.qty)}</b>${l.was ? `  <s>${money(shop, l.was * l.qty)}</s>` : ""}`);
+    const opts = l.opts ? Object.entries(l.opts).map(([k, v]) => `${esc(k)} ${esc(v)}`).join("  ·  ") : "";
+    L.push(`<b>${i + 1}. ${esc(l.name)}</b>`);
+    L.push(`      <b>${opts ? opts + "  ·  " : ""}Qty ${l.qty}  ·  ${money(shop, l.price * l.qty)}</b>${l.was ? `  <s>${money(shop, l.was * l.qty)}</s>` : ""}`);
     const code = lineCode(shop, l);
-    if (code) L.push(`      🏷 <code>${esc(code)}</code>`);
+    if (code) L.push(`      🏷 <b><code>${esc(code)}</code></b>`);
     if (l.sn) L.push(`      🔢 S/N: ${esc(l.sn)}`);
   });
   L.push(RULE);
