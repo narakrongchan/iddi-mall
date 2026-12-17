@@ -4,6 +4,11 @@
 // Daily sales report: add a Cron trigger "0 15 * * *" (10 PM Cambodia time). It goes to REPORT_CHAT_ID,
 // or SELLER_CHAT_ID if that isn't set. Staff can also type /report in the order group or the seller chat.
 // Accounts & membership: the shop calls POST /api/account (email + password); /members lists them for staff.
+// Order workflow: each new order is given to a shop in turn (queue, by brand) and the group follows the steps
+// Accept → Photo checked → Payment received (+ reference) → Shipped → Customer received → Delivered.
+// Add a second Cron trigger "*/30 * * * *" for the 3-hour delay alerts (quiet 10 PM – 8 AM).
+// Shop staff are mentioned by the "telegram" field of each store in products.json (e.g. "@dara @sok").
+// /performance [today|yesterday|month|2026-12] = team & shop performance report.
 const STATUS = { new: "🆕 New", confirmed: "✅ Confirmed", shipped: "🚚 On the way", delivered: "📦 Delivered", cancelled: "❌ Cancelled" };
 const PAY_LABEL = { cod: "Cash on delivery", transfer: "Bank transfer", card: "Card in Telegram" };
 // Khmer wording for customers who ordered with the shop set to ខ្មែរ (order.lang === "km").
@@ -141,6 +146,11 @@ function orderText(shop, o, forSeller) {
       : `Delivery — ${money(shop, o.delivery)}\n<b>Total — ${money(shop, o.total)}</b>\n`) +
     `\nPayment: ${PAY_LABEL[o.pay]}\n`;
   if (forSeller) {
+    if (o.wf) {
+      t += `\n🏬 <b>Shop: ${esc(o.wf.shop || "no shop has stock — owner please decide")}</b>${o.wf.mention ? " " + esc(o.wf.mention) : ""}\n`;
+      const n = nextStep(o);
+      if (n) t += `➡️ Next step: ${n.btn}\n`;
+    }
     t += `\n👤 ${esc(o.name)}${o.member ? " ⭐ <b>Member</b>" : ""}\n📞 ${esc(o.phone)}\n`;
     if (isKm(o)) t += `🇰🇭 Customer uses Khmer (bot replies to them in Khmer)\n`;
     if (o.email) t += `✉️ ${esc(o.email)}\n`;
@@ -165,17 +175,74 @@ function payAsk(shop, o, details) {
     `🏦 សូមផ្ទេរប្រាក់ <b>${money(shop, o.total)}</b> ទៅ៖\n${details}\n\nសូមសរសេរ <b>#${o.id}</b> ក្នុងចំណាំ (reference) រួចផ្ញើរូបថតបង្កាន់ដៃមកទីនេះ។`);
 }
 
+// ---------- Order workflow (order group) ----------
+const WF = [
+  { k: "accept", btn: "🙋 Accept order (we have stock)", done: "🙋 Accepted the order" },
+  { k: "photo", btn: "📸 Photo checked with customer", done: "📸 Photo checked with customer" },
+  { k: "paid", btn: "💰 Payment received → send reference", done: "💰 Payment received" },
+  { k: "shipped", btn: "🚚 Shipped", done: "🚚 Shipped" },
+  { k: "received", btn: "📬 Customer received it", done: "📬 Customer received the parcel" },
+  { k: "delivered", btn: "📦 Delivered → close case", done: "📦 Delivered — case closed" }
+];
+const STEP_ALERT_MS = 3 * 3600e3, DAY_MS = 24 * 3600e3;
+const wfSteps = (o) => (o.wf && o.wf.steps) || {};
+const nextStep = (o) => ["cancelled", "delivered"].includes(o.status) ? null : WF.find((x) => !wfSteps(o)[x.k]) || null;
+const lastStepAt = (o) => Math.max(Date.parse(o.createdAt) || 0, Date.parse(o.wf && o.wf.at) || 0, ...Object.values(wfSteps(o)).map((x) => Date.parse(x.t) || 0));
+function stepDone(o, k, user, extra, noLog) {
+  o.wf = o.wf || { tried: [], steps: {} };
+  o.wf.steps = o.wf.steps || {};
+  const by = typeof user === "string" ? user : whoName(user);
+  o.wf.steps[k] = { t: new Date().toISOString(), by, ...(user && user.id ? { uid: user.id } : {}), ...(extra || {}) };
+  o.wf.alertAt = null;
+  if (!noLog) { o.log = o.log || []; o.log.push({ a: (WF.find((x) => x.k === k) || {}).done || k, by, t: o.wf.steps[k].t }); if (o.log.length > LOG_MAX) o.log = o.log.slice(-LOG_MAX); }
+}
+
 function sellerButtons(o) {
-  const b = (text, st) => ({ text, callback_data: `st:${o.id}:${st}` });
   if (o.status === "cancelled" || o.status === "delivered") return { inline_keyboard: [] };
-  return { inline_keyboard: [
-    [{ text: o.delivery == null ? "💲 Set delivery fee" : `💲 Delivery: change (${o.delivery})`, callback_data: `df:${o.id}` }],
-    ...o.paid ? [] : [[{ text: o.discount ? `🏷 Discount: change (${o.discount})` : "🏷 Add discount", callback_data: `dc:${o.id}` }]],
-    // Serial number / origin button removed at the owner's request (2026-12-17).
-    ...o.paid ? [] : [[{ text: "💰 Payment received → send PAID E-Invoice", callback_data: `pd:${o.id}` }]],
-    o.status === "new" ? [b("✅ Confirm → send E-Invoice", "confirmed"), b("🚚 Shipped", "shipped")] : [b("🚚 Shipped", "shipped")],
-    [b("📦 Delivered", "delivered"), b("❌ Cancel", "cancelled")]
-  ] };
+  const n = nextStep(o), rows = [];
+  if (n) rows.push([{ text: "➡️ " + n.btn, callback_data: `wf:${o.id}:${n.k}` }]);
+  if (!o.paid && !wfSteps(o).shipped) rows.push([{ text: "↪️ No stock here → next shop", callback_data: `nx:${o.id}` }]);
+  rows.push([{ text: o.delivery == null ? "💲 Set delivery fee" : `💲 Delivery: change (${o.delivery})`, callback_data: `df:${o.id}` }]);
+  if (!o.paid) rows.push([{ text: o.discount ? `🏷 Discount: change (${o.discount})` : "🏷 Add discount", callback_data: `dc:${o.id}` }]);
+  rows.push([{ text: "❌ Cancel order", callback_data: `st:${o.id}:cancelled` }]);
+  return { inline_keyboard: rows };
+}
+
+// Team performance from the workflow steps of these orders.
+function perfStats(orders) {
+  const people = new Map(), shops = new Map(), rows = [];
+  const shopOf = (name) => { if (!shops.has(name)) shops.set(name, { name, orders: 0, done: 0, sameDay: 0, late: 0, passed: 0, hours: 0 }); return shops.get(name); };
+  for (const o of orders) {
+    if (!o.wf) continue;
+    const S = shopOf(o.wf.shop || "(no shop)");
+    S.orders++;
+    if (o.wf.alerts) S.late++;
+    for (const name of (o.wf.tried || []).slice(0, -1)) shopOf(name).passed++;
+    const steps = WF.map((x) => [x, wfSteps(o)[x.k]]).filter(([, v]) => v).sort((a, b) => Date.parse(a[1].t) - Date.parse(b[1].t));
+    let prev = Date.parse(o.createdAt);
+    for (const [x, v] of steps) {
+      const t = Date.parse(v.t), mins = Math.max(0, Math.round((t - prev) / 60000));
+      prev = t;
+      rows.push({ id: o.id, shop: o.wf.shop || "", step: x.done, by: v.by, t: v.t, mins, late: mins > 180, ref: v.ref || v.note || "" });
+      if (/^Customer/.test(v.by)) continue;
+      const P = people.get(v.by) || { name: v.by, steps: 0, mins: 0, late: 0 };
+      P.steps++; P.mins += mins; if (mins > 180) P.late++;
+      people.set(v.by, P);
+    }
+    const d = wfSteps(o).delivered;
+    if (o.status === "delivered" && d) {
+      const hrs = (Date.parse(d.t) - Date.parse(o.createdAt)) / 3600e3;
+      S.done++; S.hours += hrs; if (hrs <= 24) S.sameDay++;
+    }
+  }
+  return { people: [...people.values()].sort((a, b) => b.steps - a.steps), shops: [...shops.values()].sort((a, b) => b.orders - a.orders), rows };
+}
+function perfText(r, p) {
+  let t = `👥 <b>Team performance — ${esc(r.title.replace(/^\w+ sales — /, ""))}</b>\n<i>${esc(r.range)}</i>\n`;
+  if (!p.rows.length) return t + "\nNo workflow steps in this period.";
+  t += `\n🏬 <b>Shops</b>\n` + p.shops.map((S) => `• ${esc(S.name)}: ${S.orders} order(s) · ${S.done} closed${S.done ? ` (${S.sameDay} same day, avg ${(S.hours / S.done).toFixed(1)} h)` : ""}${S.late ? ` · ⏰ ${S.late} delayed` : ""}${S.passed ? ` · ↪️ ${S.passed} passed on (no stock)` : ""}`).join("\n");
+  t += `\n\n👤 <b>People</b>\n` + p.people.map((P) => `• ${esc(P.name)}: ${P.steps} step(s) · avg ${Math.round(P.mins / P.steps)} min${P.late ? ` · ⏰ ${P.late} over 3 h` : ""}`).join("\n");
+  return t + `\n\n<i>Times are counted from the step before. Every step is in the "Team steps" sheet of the Excel report.</i>`;
 }
 
 function feeButtons(shop, o) {
@@ -411,10 +478,14 @@ function reportWorkbook(shop, r, orders, s) {
     itemRows.push([o.id, D(o.createdAt), (STATUS[o.status] || o.status).replace(/^\S+\s/, ""), o.paid ? "Yes" : "No", l.name,
       l.opts ? Object.entries(l.opts).map(([k, v]) => `${k}: ${v}`).join(", ") : "", skuOf(p, l.opts), l.sn || "", l.qty, M(l.price), M(l.was || l.price), M(round2(l.price * l.qty))]);
   }
+  const perf = perfStats(orders);
+  const teamRows = [["Order #", "Shop", "Step", "Done by", "Done at", "Minutes since previous step", "Over 3 h", "Reference / note"].map(B),
+    ...perf.rows.map((x) => [x.id, x.shop, x.step, x.by, D(x.t), x.mins, x.late ? "Yes" : "", x.ref])];
   return xlsx([
     { name: "Summary", widths: [34, 10, 14], rows: summary },
     { name: "Orders", widths: [9, 18, 10, 12, 6, 16, 20, 14, 16, 36, 50, 11, 10, 10, 11, 11, 18, 30], rows: ordersRows, freeze: true, filter: true },
-    { name: "Items", widths: [9, 18, 12, 6, 40, 24, 14, 24, 6, 11, 12, 11], rows: itemRows, freeze: true, filter: true }
+    { name: "Items", widths: [9, 18, 12, 6, 40, 24, 14, 24, 6, 11, 12, 11], rows: itemRows, freeze: true, filter: true },
+    { name: "Team steps", widths: [9, 22, 30, 20, 18, 12, 8, 30], rows: teamRows, freeze: true, filter: true }
   ]);
 }
 
@@ -833,6 +904,64 @@ function makeApp(env) {
     const chat = String(env.REPORT_CHAT_ID || SELLER_CHAT_ID || "");
     if (!chat) return console.log("Daily report: no REPORT_CHAT_ID or SELLER_CHAT_ID set");
     await sendReport(chat, salesDay(now));
+    await sendPerformance(chat, salesDay(now)).catch((e) => console.log("Performance report failed: " + e.message));
+  }
+
+  // ---------- Workflow: shop queue + delay alerts ----------
+  const storeBrands = (st) => Array.isArray(st.brands) && st.brands.length ? st.brands.map((x) => String(x).toLowerCase())
+    : [/nike/i.test(st.name) && "nike", /under armour|\bua\b/i.test(st.name) && "under armour", /\bon\b/i.test(st.name) && "on"].filter(Boolean);
+  // Give the order to the next shop in the queue that sells its brands (skipping shops that said "no stock").
+  async function assignShop(shop, o) {
+    o.wf = o.wf || { tried: [], steps: {} };
+    o.wf.tried = o.wf.tried || [];
+    const stores = (shop.stores || []).filter((st) => st && st.name);
+    const brands = [...new Set(o.lines.map((l) => ((shop.products || []).find((p) => p.id === l.id) || {}).brand).filter(Boolean).map((b) => b.toLowerCase()))];
+    let pool = stores.filter((st) => brands.length && brands.every((b) => storeBrands(st).includes(b)));
+    if (!pool.length) pool = stores;
+    o.wf.at = new Date().toISOString();
+    o.wf.alertAt = null;
+    o.wf.shop = ""; o.wf.mention = "";
+    if (!pool.length) return;
+    const key = "queue:" + pool.map((st) => st.name).join("|").slice(0, 400);
+    const start = Number(await KV.get(key)) || 0;
+    for (let n = 0; n < pool.length; n++) {
+      const st = pool[(start + n) % pool.length];
+      if (o.wf.tried.includes(st.name)) continue;
+      await KV.put(key, String((start + n + 1) % pool.length));
+      o.wf.shop = st.name; o.wf.mention = String(st.telegram || "").trim().slice(0, 200); o.wf.tried.push(st.name);
+      return;
+    }
+  }
+  const replyTo = (o) => {
+    const m = (o.msgs || []).find((x) => String(x.chat) === ORDER_GROUP_ID);
+    return m ? { reply_to_message_id: m.message_id, allow_sending_without_reply: true } : {};
+  };
+  // Cron every 30 minutes: remind the group about orders stuck on a step for 3 hours, or older than 1 day.
+  async function checkDelays(now) {
+    const chat = ORDER_GROUP_ID || SELLER_CHAT_ID;
+    if (!chat) return;
+    const hour = new Date(now + TZ_OFFSET_MS).getUTCHours();
+    if (hour < 8 || hour >= 22) return; // quiet at night; waiting orders are reminded at 8 AM
+    for (const o of await openOrders()) {
+      if (!o.wf) continue;
+      const n = nextStep(o);
+      if (!n) continue;
+      const idle = now - lastStepAt(o), age = now - Date.parse(o.createdAt);
+      const since = o.wf.alertAt ? now - Date.parse(o.wf.alertAt) : Infinity;
+      const overDay = age >= DAY_MS && !o.wf.lateDay;
+      if (!overDay && (idle < STEP_ALERT_MS || since < STEP_ALERT_MS)) continue;
+      o.wf.alertAt = new Date(now).toISOString();
+      o.wf.alerts = (o.wf.alerts || 0) + 1;
+      if (overDay) o.wf.lateDay = true;
+      const who = o.wf.shop ? `<b>${esc(o.wf.shop)}</b>${o.wf.mention ? " " + esc(o.wf.mention) : ""}` : "<b>Team</b>";
+      await say(chat, overDay
+        ? `🔴 <b>Order #${o.id} is over 1 day old</b> and not finished yet.\n➡️ Waiting for: ${n.btn}\n${who}, please finish it today.`
+        : `⏰ <b>Order #${o.id}</b> has waited ${Math.floor(idle / 3600e3)}+ hours for: ${n.btn}\n${who}, please respond.`, replyTo(o)).catch(() => {});
+      await putOrder(o);
+    }
+  }
+  async function sendPerformance(chat, r) {
+    await say(chat, perfText(r, perfStats(await ordersBetween(r.from, r.to))));
   }
 
   // Remember every staff copy of an order so all of them stay up to date.
@@ -859,6 +988,7 @@ function makeApp(env) {
   }
 
   async function postToStaff(shop, o, title) {
+    if (!o.wf) await assignShop(shop, o);
     await notifyStaff(async (c) => {
       const sent = await say(c, title + "\n\n" + orderText(shop, o, true), { reply_markup: sellerButtons(o) });
       rememberMsg(o, c, sent.message_id);
@@ -879,6 +1009,7 @@ function makeApp(env) {
       if (o.status === "new") o.status = "confirmed";
       o.paidAt = new Date().toISOString();
       addLog(o, "💳 Paid by card", "Customer");
+      stepDone(o, "paid", "Customer (card)", { ref: "card" }, true);
       await putOrder(o);
       await syncStock(o);
       await countSpend(shop2, o, 1);
@@ -897,6 +1028,24 @@ function makeApp(env) {
         const shop2 = await loadShop();
         const o = await getOrder(ask.id);
         if (!o) return say(chat, "Order not found.");
+        if (ask.kind === "wfphoto" || ask.kind === "wfpay") {
+          const big = m.photo && m.photo.length ? m.photo[m.photo.length - 1].file_id : m.document ? m.document.file_id : "";
+          const note = String(m.caption || text || "").replace(/\s+/g, " ").trim().slice(0, 200);
+          if (!big && !note) return say(chat, "⚠️ Please reply with a photo or a short text.", { reply_to_message_id: m.message_id });
+          if (["cancelled", "delivered"].includes(o.status)) return say(chat, `Order #${o.id} is ${o.status}.`);
+          await KV.delete(`ask:${chat}:${m.reply_to_message.message_id}`);
+          if (ask.kind === "wfphoto") {
+            if (wfSteps(o).photo) return say(chat, `Order #${o.id}: the photo check is already done.`);
+            stepDone(o, "photo", m.from, { ...(big ? { photo: big } : {}), ...(note ? { note } : {}) });
+            await putOrder(o);
+            await refreshStaff(shop2, o, ask.where);
+            return say(chat, `✅ Order #${o.id}: photo checked — ${esc(whoName(m.from))}.`, { reply_to_message_id: m.message_id });
+          }
+          if (o.paid) return say(chat, `Order #${o.id} is already marked paid.`);
+          if (o.delivery == null) return say(chat, "Set the delivery fee first (tap Free for pick-up), then tap Payment received again.");
+          await markPaid(shop2, o, ask.where, m.from, { ref: note || "receipt photo", ...(big ? { photo: big } : {}) });
+          return say(chat, `✅ Order #${o.id}: payment ${money(shop2, o.total)} received — ref <b>${esc(note || "receipt photo")}</b> (${esc(whoName(m.from))}).\n🧾 PAID E-Invoice ${o.customerId ? "sent to the customer automatically." : "is above — website order, please send it to the customer."}`, { reply_to_message_id: m.message_id });
+        }
         if (ask.kind === "sn") {
           const sn = text.replace(/\s+/g, " ").replace(/^s\s*\/?\s*n\b\s*[:#.-]?\s*/i, "").slice(0, 200) || (text.trim() === "-" ? "-" : "");
           if (!sn) return say(chat, "⚠️ Please reply with the serial number (and where it comes from, if you like).", { reply_to_message_id: m.message_id });
@@ -945,6 +1094,11 @@ function makeApp(env) {
     }
     if (cmd === "/members" && (STAFF_CHATS.includes(String(chat)) || String(m.from && m.from.id) === SELLER_CHAT_ID)) {
       return say(chat, await membersText(await loadShop()));
+    }
+    if ((cmd === "/performance" || cmd === "/team") && (STAFF_CHATS.includes(String(chat)) || String(m.from && m.from.id) === SELLER_CHAT_ID)) {
+      const r = reportRange(text.split(/\s+/).slice(1).join(" "), Date.now());
+      if (!r) return say(chat, "👥 <b>Team performance</b>\n/performance — today\n/performance yesterday\n/performance month\n/performance 2026-12");
+      return sendPerformance(chat, r);
     }
     if (cmd === "/report" && (STAFF_CHATS.includes(String(chat)) || String(m.from && m.from.id) === SELLER_CHAT_ID)) {
       const r = reportRange(text.split(/\s+/).slice(1).join(" "), Date.now());
@@ -1114,11 +1268,12 @@ function makeApp(env) {
     await putOrder(o);
   }
 
-  async function markPaid(shop, o, where, user) {
+  async function markPaid(shop, o, where, user, extra) {
     o.paid = true;
     if (o.status === "new") o.status = "confirmed";
     o.paidAt = new Date().toISOString();
-    addLog(o, `💰 Payment received ${money(shop, o.total)}`, user);
+    addLog(o, `💰 Payment received ${money(shop, o.total)}${extra && extra.ref ? " · ref " + extra.ref : ""}`, user);
+    if (!wfSteps(o).paid) stepDone(o, "paid", user, extra || {}, true);
     await syncStock(o);
     await countSpend(shop, o, 1);
     await sendInvoiceToCustomer(shop, o, "paid");
@@ -1139,7 +1294,7 @@ function makeApp(env) {
   async function onCallback(q) {
     const [kind, id, st] = String(q.data || "").split(":");
     const answer = (text) => api("answerCallbackQuery", { callback_query_id: q.id, text });
-    if (!canManage(q) || !["st", "df", "dv", "do", "bk", "pd", "dc", "dz", "dx", "sn", "sx"].includes(kind))
+    if (!canManage(q) || !["st", "df", "dv", "do", "bk", "pd", "dc", "dz", "dx", "sn", "sx", "wf", "nx"].includes(kind))
       return answer("Only the shop team can do that.");
     const o = await getOrder(id);
     if (!o) return answer("Order not found.");
@@ -1159,6 +1314,43 @@ function makeApp(env) {
     if (["df", "dv", "do"].includes(kind) && ["cancelled", "delivered"].includes(o.status)) {
       await editKeys(sellerButtons(o));
       return answer(`Order #${o.id} is ${o.status} — the delivery fee can't be changed.`);
+    }
+    if (kind === "wf") {
+      if (["cancelled", "delivered"].includes(o.status)) return answer(`Order #${o.id} is ${o.status}.`);
+      const step = WF.find((x) => x.k === st), n = nextStep(o);
+      if (!step) return answer("Unknown step.");
+      if (wfSteps(o)[st] || !n || n.k !== st) {
+        await editKeys(sellerButtons(o));
+        return answer(wfSteps(o)[st] ? "This step is already done." : `Do this first: ${n ? n.btn : ""}`);
+      }
+      if (st === "photo") {
+        await askReply(askChat, `📸 Order <b>#${o.id}</b>: reply to this message with the product photo you sent the customer to check (or a screenshot of their OK).`, "Reply with the photo", { id: o.id, where: here, kind: "wfphoto" });
+        return answer("Reply with the photo");
+      }
+      if (st === "paid") {
+        if (o.delivery == null) return answer("Set the delivery fee first (tap Free for pick-up).");
+        await askReply(askChat, `💰 Order <b>#${o.id}</b> — ${money(shop, o.total)}\nReply to this message with the <b>payment reference</b> (transaction ID) or a photo of the payment receipt. The PAID E-Invoice then goes to the customer automatically.`, "Payment reference", { id: o.id, where: here, kind: "wfpay" });
+        return answer("Reply with the payment reference");
+      }
+      if (st === "shipped" || st === "delivered") return setStatus(shop, o, st, here, q.from, answer);
+      stepDone(o, st, q.from);
+      await putOrder(o);
+      await refreshStaff(shop, o, here);
+      return answer(step.done);
+    }
+    if (kind === "nx") {
+      if (o.paid || wfSteps(o).shipped || ["cancelled", "delivered"].includes(o.status)) return answer("This order can't be passed on any more.");
+      const from = (o.wf && o.wf.shop) || "this shop";
+      if (o.wf && o.wf.steps) { delete o.wf.steps.accept; delete o.wf.steps.photo; }
+      await assignShop(shop, o);
+      addLog(o, `↪️ No stock at ${from} → ${o.wf.shop || "no other shop"}`, q.from);
+      await putOrder(o);
+      await refreshStaff(shop, o, here);
+      const chat = ORDER_GROUP_ID || askChat;
+      await say(chat, o.wf.shop
+        ? `↪️ Order <b>#${o.id}</b>: no stock at ${esc(from)}. Now <b>${esc(o.wf.shop)}</b>${o.wf.mention ? " " + esc(o.wf.mention) : ""}, please check your stock and tap Accept.`
+        : `⚠️ Order <b>#${o.id}</b>: no shop has stock. Owner, please decide (cancel, or get stock).`, replyTo(o)).catch(() => {});
+      return answer(o.wf.shop ? "Passed to " + o.wf.shop : "No other shop left");
     }
     if (kind === "sn" || kind === "sx") {
       if (o.status === "cancelled") return answer(`Order #${o.id} was cancelled.`);
@@ -1216,9 +1408,14 @@ function makeApp(env) {
     if (!STATUS[st]) return answer("Only the shop team can do that.");
     if (st === "confirmed" && o.delivery == null) return answer("Set the delivery fee first (tap Free for pick-up), then Confirm — the E-Invoice needs the final total.");
     if (st === o.status) return answer(`Order #${o.id} is already ${STATUS[st]}.`);
+    return setStatus(shop, o, st, here, q.from, answer);
+  }
+
+  async function setStatus(shop, o, st, here, user, answer) {
     const wasNew = o.status === "new";
     o.status = st;
-    addLog(o, STATUS[st], q.from);
+    addLog(o, STATUS[st], user);
+    if ((st === "shipped" || st === "delivered") && !wfSteps(o)[st]) stepDone(o, st, user, null, true);
     await putOrder(o);
     await syncStock(o);
     if (st === "cancelled") await countSpend(shop, o, -1);
@@ -1273,13 +1470,15 @@ function makeApp(env) {
     return { status: 200, data: { ok: true, id: o.id, total: o.total, pay: o.pay, deliveryPending: o.delivery == null, bank: o.pay === "transfer" ? bankText(shop, false) : "" } };
   }
 
-  return { api, onUpdate, onWebOrder, onAccountApi, onMessage, onCallback, dailyReport, sendReport };
+  return { api, onUpdate, onWebOrder, onAccountApi, onMessage, onCallback, dailyReport, sendReport, checkDelays };
 }
 
 export default {
   // Cron trigger (Cloudflare → iddi-mall-bot → Settings → Trigger events): "0 15 * * *" = 10 PM Cambodia time.
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(makeApp(env).dailyReport(event.scheduledTime || Date.now()).catch((e) => console.log("Daily report failed: " + e.message)));
+    const now = event.scheduledTime || Date.now(), app = makeApp(env);
+    if (event.cron && event.cron !== "0 15 * * *") return ctx.waitUntil(app.checkDelays(now).catch((e) => console.log("Delay check failed: " + e.message)));
+    ctx.waitUntil(app.dailyReport(now).catch((e) => console.log("Daily report failed: " + e.message)));
   },
   async fetch(request, env) {
     const url = new URL(request.url);
