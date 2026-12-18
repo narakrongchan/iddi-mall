@@ -1229,3 +1229,5 @@ html[lang=km] .acsheet .achead strong{font-size:22px}
 /* One wordmark font: every "ID MALL" uses the big footer font (Anton) */
 .hbar h1,#shopName,.cname,.aname{font-family:var(--display)!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.01em!important}
 .hbar h1,#shopName{font-size:30px!important;line-height:1!important}
+/* phones: header slides away while scrolling down (a24.js) */
+@media (max-width:900px){header#top{transition:transform .25s ease;will-change:transform}header#top.hdrhide{transform:translateY(-100%);box-shadow:none}}
