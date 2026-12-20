@@ -190,11 +190,12 @@ if (!d || !Array.isArray(d.items)){
       tbody.appendChild(row);
     });
   };
-  fill("Merchandise bought can only be exchanged within 7 days with receipt and in unused condition with complete packaging.\nDiscounted and promotional items are final sale.");
-  fetch("products.json", { cache: "no-cache" }).then(x => x.json()).then(shop => {
-    const pol = ((shop.company || {}).policies || []).find(p => /return|exchange|refund/i.test(p.title || ""));
-    if (pol && pol.text) fill(pol.text);
-  }).catch(() => {});
+  // Main points of the website's "Return, Exchange & Refund" policy; the link below opens the full policy.
+  fill(["All discounted, promotional and clearance items are considered final sale.",
+    "Exchanges are permitted within 7 days from the date of receiving the product.",
+    "Products must be unused, unworn, unwashed and undamaged.",
+    "Original receipt or proof of purchase is required.",
+    "No cash refunds are provided for standard exchanges."].join("\n"));
   const more = h("div", "tmore"); more.append(document.createTextNode("Full policy on our website: "), Object.assign(h("a", "", "Return, Exchange & Refund"), { href: "./#/policy/" + encodeURIComponent("Return, Exchange & Refund") }));
   terms.appendChild(more);
   r.appendChild(terms);
