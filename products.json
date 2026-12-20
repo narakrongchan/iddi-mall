@@ -299,6 +299,40 @@
  "looksText": "Looks styled head to toe. Tap a piece to shop it.",
  "looks": [
   {
+   "title": "Morning Run",
+   "pieces": [
+    {
+     "product": "hj5377-503",
+     "x": 50.6,
+     "y": 48.5
+    },
+    {
+     "product": "hj1101-113"
+    },
+    {
+     "product": "sx7667-010"
+    }
+   ],
+   "photo": "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/a82e0c54-37d9-416c-8b57-088e27afab41/AS+W+NK+SWIFT+DF+MR+2N1+SHRT.png"
+  },
+  {
+   "title": "Tee Time",
+   "pieces": [
+    {
+     "product": "ib0238-641",
+     "x": 50,
+     "y": 57
+    },
+    {
+     "product": "fv5285-302"
+    },
+    {
+     "product": "sx7667-010"
+    }
+   ],
+   "photo": "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/b18ce37b-9e60-43e5-929a-00ed2fc82b54/AS+M+NK+DF+PAR+POLO+SS+HEATHER.png"
+  },
+  {
    "title": "Studio Day",
    "pieces": [
     {
@@ -312,34 +346,6 @@
     },
     {
      "product": "ih7849-491"
-    }
-   ]
-  },
-  {
-   "title": "Morning Run",
-   "pieces": [
-    {
-     "product": "hj5377-503"
-    },
-    {
-     "product": "hj1101-113"
-    },
-    {
-     "product": "sx7667-010"
-    }
-   ]
-  },
-  {
-   "title": "Tee Time",
-   "pieces": [
-    {
-     "product": "ib0238-641"
-    },
-    {
-     "product": "fv5285-302"
-    },
-    {
-     "product": "sx7667-010"
     }
    ]
   },
