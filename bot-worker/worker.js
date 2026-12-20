@@ -302,6 +302,7 @@ function sellerButtons(o) {
   if (n) rows.push([{ text: "➡️ " + n.btn, callback_data: `wf:${o.id}:${n.k}` }]);
   if (!o.paid && !wfSteps(o).shipped) rows.push([{ text: "↪️ No stock here → next shop", callback_data: `nx:${o.id}` }]);
   rows.push([{ text: o.delivery == null ? "💲 Set delivery fee" : `💲 Delivery: change (${o.delivery})`, callback_data: `df:${o.id}` }]);
+  if (!o.paid && o.delivery != null) rows.push([{ text: o.receiptSentAt ? "🧾 Resend UNPAID E-Receipt" : "🧾 Send UNPAID E-Receipt (with QR)", callback_data: `rc:${o.id}` }]);
   if (!o.paid) rows.push([{ text: o.discount ? `🏷 Discount: change (${o.discount})` : "🏷 Add discount", callback_data: `dc:${o.id}` }]);
   rows.push([{ text: "❌ Cancel order", callback_data: `st:${o.id}:cancelled` }]);
   return { inline_keyboard: rows };
@@ -1484,7 +1485,7 @@ function makeApp(env) {
   }
 
   // Sends the E-Receipt straight to the customer's Telegram chat (and a copy to the team).
-  // why: "confirm" (UNPAID until paid), "paid", "card", "update" (serial number changed).
+  // why: "confirm"/"unpaid" (UNPAID until paid), "paid", "card", "update" (serial number changed).
   async function sendInvoiceToCustomer(shop, o, why) {
     await issueInvoiceNo(o);
     await putOrder(o);
@@ -1495,12 +1496,14 @@ function makeApp(env) {
     const state = o.paid ? "PAID" : "UNPAID";
     const head = {
       confirm: `✅ Your order <b>#${o.id}</b> is confirmed. We're preparing it now.`,
+      unpaid: `🧾 Here is the E-Receipt for your order <b>#${o.id}</b>. Please pay by ABA / KHQR and send us a photo of your payment slip. Your receipt will then show PAID.`,
       paid: `💳 Payment received for order <b>#${o.id}</b>. Thank you!`,
       card: `💳 Thank you for your card payment for order <b>#${o.id}</b>.`,
       update: `🧾 Your E-Receipt for order <b>#${o.id}</b> was updated.`
     }[why] || "";
     const headKm = {
       confirm: `✅ ការកម្មង់ <b>#${o.id}</b> របស់អ្នកត្រូវបានបញ្ជាក់។ យើងកំពុងរៀបចំទំនិញឥឡូវនេះ។`,
+      unpaid: `🧾 នេះជាបង្កាន់ដៃ (E-Receipt) សម្រាប់ការកម្មង់ <b>#${o.id}</b>។ សូមបង់ប្រាក់តាម ABA / KHQR ហើយផ្ញើរូបភាពបង្កាន់ដៃបង់ប្រាក់មកយើង។ បន្ទាប់មក បង្កាន់ដៃរបស់អ្នកនឹងបង្ហាញថា បានបង់ប្រាក់ (PAID)។`,
       paid: `💳 យើងបានទទួលការបង់ប្រាក់សម្រាប់ការកម្មង់ <b>#${o.id}</b>។ អរគុណ!`,
       card: `💳 អរគុណសម្រាប់ការបង់ប្រាក់តាមកាតសម្រាប់ការកម្មង់ <b>#${o.id}</b>។`,
       update: `🧾 បង្កាន់ដៃ (E-Receipt) សម្រាប់ការកម្មង់ <b>#${o.id}</b> ត្រូវបានកែប្រែ។`
@@ -1565,7 +1568,7 @@ function makeApp(env) {
   async function onCallback(q) {
     const [kind, id, st] = String(q.data || "").split(":");
     const answer = (text) => api("answerCallbackQuery", { callback_query_id: q.id, text });
-    if (!canManage(q) || !["st", "df", "dv", "do", "bk", "pd", "dc", "dz", "dx", "sn", "sx", "wf", "nx"].includes(kind))
+    if (!canManage(q) || !["st", "df", "dv", "do", "bk", "pd", "dc", "dz", "dx", "sn", "sx", "wf", "nx", "rc"].includes(kind))
       return answer("Only the shop team can do that.");
     const o = await getOrder(id);
     if (!o) return answer("Order not found.");
@@ -1662,6 +1665,16 @@ function makeApp(env) {
       if (o.delivery == null) return answer("Set the delivery fee first (tap Free for pick-up), then tap Payment received.");
       await markPaid(shop, o, here, q.from);
       return answer(`Order #${o.id} paid — E-Receipt sent.`);
+    }
+    if (kind === "rc") {
+      // Staff send the UNPAID E-Receipt when they send the ABA/KHQR QR code; the PAID one follows automatically at the payment step.
+      if (o.paid) return answer("Already paid — the PAID E-Receipt was sent.");
+      if (o.delivery == null) return answer("Set the delivery fee first, so the E-Receipt has the final total.");
+      o.receiptSentAt = new Date().toISOString();
+      addLog(o, "🧾 UNPAID E-Receipt sent", q.from);
+      await sendInvoiceToCustomer(shop, o, "unpaid");
+      await refreshStaff(shop, o, here);
+      return answer("UNPAID E-Receipt sent");
     }
     if (kind === "df" || kind === "bk") {
       await editKeys(kind === "df" ? feeButtons(shop, o) : sellerButtons(o));

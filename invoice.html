@@ -40,6 +40,8 @@ tbody td:first-child{text-align:left;white-space:normal;padding-left:6px}
 .payrow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#f3f3f3;margin-top:10px;padding:8px 12px;font-size:12.5px}
 .tag{display:inline-block;font-weight:700;font-size:11px;letter-spacing:.06em;padding:1px 8px;border:1.5px solid #1b8a3a;color:#1b8a3a;border-radius:4px;margin-left:6px}
 .tag.unpaid{border-color:#c62828;color:#c62828}
+.due{margin-top:8px;padding:8px 12px;border:1.5px solid #c62828;color:#c62828;font-size:12.5px;font-weight:600;text-align:center}
+.due .kmi{font-weight:500}
 .dash{border:0;border-top:1.5px dashed #555;margin:12px 0 8px}
 .terms{font-size:12.5px}.terms b{display:block;margin-bottom:2px}
 .thanks{font-size:12.5px;line-height:1.5}.thanks .kmi{font-size:13.5px}
@@ -135,9 +137,10 @@ if (!d || !Array.isArray(d.items)){
   const pr = h("div", "payrow");
   const pm = d.pay === "cod" ? "Cash on Delivery" : "Bank Transfer (ABA / KHQR)";
   const p1 = h("span", "", pm + ": " + fmt(total));
-  const st = h("span", "tag" + (d.paid ? "" : " unpaid"), d.paid ? "PAID" : "NOT PAID YET"); p1.appendChild(st);
+  const st = h("span", "tag" + (d.paid ? "" : " unpaid")); st.append(document.createTextNode(d.paid ? "PAID " : "UNPAID "), h("span", "kmi", d.paid ? "បានបង់ប្រាក់" : "មិនទាន់បង់ប្រាក់")); p1.appendChild(st);
   pr.append(p1, h("span", "", "Rate: " + rate.toLocaleString("en-US") + " KHR/USD"));
   r.appendChild(pr);
+  if (!d.paid) { const n = h("div", "due"); n.append(document.createTextNode("Please pay by ABA / KHQR and send us your payment slip. This receipt will then show PAID."), h("div", "kmi", "សូមបង់ប្រាក់តាម ABA / KHQR ហើយផ្ញើរូបភាពបង្កាន់ដៃបង់ប្រាក់មកយើង។")); r.appendChild(n); }
 
   r.appendChild(h("hr", "dash"));
   const terms = h("div", "terms");
