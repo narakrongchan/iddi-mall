@@ -82,6 +82,9 @@ const CO = {
 };
 // Khmer for the website's "Return, Exchange & Refund" policy lines (same wording as i18n.js). A new line without Khmer shows in English only.
 const TERMS_KM = {
+ "Sale items are final sale: discounted, promotional and clearance items cannot be returned, exchanged or refunded.": "ទំនិញបញ្ចុះតម្លៃ ប្រូម៉ូសិន និងទំនិញជម្រះស្តុកទាំងអស់ ត្រូវចាត់ទុកថាជាការលក់ចុងក្រោយ។ មិនទទួលការប្រគល់វិញ ការប្តូរ ឬការសងប្រាក់វិញឡើយ។",
+ "Only full-price items can be exchanged, within 7 days from the date of receiving the product.": "មានតែទំនិញតម្លៃពេញប៉ុណ្ណោះ ដែលអាចប្តូរបាន ក្នុងរយៈពេល ៧ ថ្ងៃ គិតពីថ្ងៃទទួលបានផលិតផល។",
+
  "Sale & Promotional Items": "ទំនិញបញ្ចុះតម្លៃ និងប្រូម៉ូសិន",
  "All discounted, promotional and clearance items are considered final sale.": "ទំនិញបញ្ចុះតម្លៃ ប្រូម៉ូសិន និងទំនិញជម្រះស្តុកទាំងអស់ ត្រូវចាត់ទុកថាជាការលក់ចុងក្រោយ។",
  "No returns, exchanges or refunds are accepted for change of mind or incorrect size selection.": "មិនទទួលការប្រគល់វិញ ការប្តូរ ឬការសងប្រាក់វិញ ដោយសារការប្តូរចិត្ត ឬការជ្រើសរើសទំហំខុសឡើយ។",
@@ -191,8 +194,8 @@ if (!d || !Array.isArray(d.items)){
     });
   };
   // Main points of the website's "Return, Exchange & Refund" policy; the link below opens the full policy.
-  fill(["All discounted, promotional and clearance items are considered final sale.",
-    "Exchanges are permitted within 7 days from the date of receiving the product.",
+  fill(["Sale items are final sale: discounted, promotional and clearance items cannot be returned, exchanged or refunded.",
+    "Only full-price items can be exchanged, within 7 days from the date of receiving the product.",
     "Products must be unused, unworn, unwashed and undamaged.",
     "Original receipt or proof of purchase is required.",
     "No cash refunds are provided for standard exchanges."].join("\n"));
