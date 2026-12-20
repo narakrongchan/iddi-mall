@@ -316,6 +316,20 @@
    "photo": "https://static.nike.com/a/images/t_PDP_936_v1/f_auto,q_auto:eco/a82e0c54-37d9-416c-8b57-088e27afab41/AS+W+NK+SWIFT+DF+MR+2N1+SHRT.png"
   },
   {
+   "title": "Matchday",
+   "pieces": [
+    {
+     "product": "ib6200-381"
+    },
+    {
+     "product": "fb7959-382"
+    },
+    {
+     "product": "fv6040-300"
+    }
+   ]
+  },
+  {
    "title": "Tee Time",
    "pieces": [
     {
@@ -346,20 +360,6 @@
     },
     {
      "product": "ih7849-491"
-    }
-   ]
-  },
-  {
-   "title": "Matchday",
-   "pieces": [
-    {
-     "product": "ib6200-381"
-    },
-    {
-     "product": "fb7959-382"
-    },
-    {
-     "product": "fv6040-300"
     }
    ]
   }

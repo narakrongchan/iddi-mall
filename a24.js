@@ -147,6 +147,9 @@ pc.onclick = () => { stopAuto(); focusPiece(i, true); };
 scene.appendChild(pc);
 });
 }
+const saveAmt = l.pieces.reduce((s, x) => s + x.p.price - unitPrice(x.p), 0);
+if (saveAmt > 0.004){ const tag = el("div", "lkstick"); tag.append(el("span", "", "Set price"), el("b", "", "Save " + money(saveAmt))); scene.appendChild(tag); }
+scene.querySelectorAll(".lkpin,.lkpiece").forEach(n => { if (onSale(l.pieces[+n.dataset.i].p)) n.classList.add("sale"); });
 scene.classList.add(dir < 0 ? "from-l" : "from-r");
 stage.appendChild(scene);
 void scene.offsetWidth; // commit the start position so the slide-in animates
@@ -166,6 +169,16 @@ const cnt = el("div", "lkcount"); cnt.append(document.createTextNode(l.pieces.le
 const tl = el("div", "lkptl"); tl.append(k, nm);
 top.append(tl, cnt);
 panel.appendChild(top);
+// Set price: what the whole look costs, with the saving when pieces are on sale.
+const full = l.pieces.reduce((s, x) => s + x.p.price, 0), total = l.pieces.reduce((s, x) => s + unitPrice(x.p), 0);
+const setRow = el("div", "lkset" + (full - total > 0.004 ? " save" : ""));
+setRow.appendChild(el("span", "lksetl", "Set price"));
+const sp = el("span", "lksetp");
+if (full - total > 0.004) sp.appendChild(el("s", "", money(full)));
+sp.appendChild(el("b", "", money(total)));
+setRow.appendChild(sp);
+if (full - total > 0.004){ const sv = el("span", "lksave"); sv.append(el("span", "", "Save"), document.createTextNode(" " + money(full - total))); setRow.appendChild(sv); }
+panel.appendChild(setRow);
 panel.appendChild(el("div", "lkin", "In this look"));
 const list = el("div", "lklist");
 l.pieces.forEach((x, i) => {
@@ -204,10 +217,9 @@ list.appendChild(it);
 });
 panel.appendChild(list);
 const all = el("button", "lkall"); all.type = "button";
-const total = l.pieces.reduce((s, x) => s + unitPrice(x.p), 0);
 const allDone = l.pieces.every((x, i) => lookInBag(l, i));
 if (allDone){ all.classList.add("done"); all.append(el("span", "", "✓ "), el("span", "", "Full look added")); }
-else { all.append(el("span", "", "Add the full look"), el("span", "lkallp", money(total))); }
+else { const ap = el("span", "lkallp"); if (full - total > 0.004) ap.appendChild(el("s", "", money(full))); ap.appendChild(document.createTextNode(money(total))); all.append(el("span", "", "Add the full look"), ap); }
 all.onclick = () => addAll(l);
 panel.appendChild(all);
 const note = el("div", "lknote");

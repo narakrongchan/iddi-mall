@@ -460,6 +460,8 @@ const KM = {
   "Choose a size first": "សូមជ្រើសរើសទំហំជាមុនសិន",
   "Choose a size for each piece first": "សូមជ្រើសរើសទំហំសម្រាប់ទំនិញនីមួយៗជាមុនសិន",
   "Add the full look": "បន្ថែមឈុតទាំងមូល",
+  "Set price": "តម្លៃមួយឈុត",
+  "Save": "សន្សំ",
   "Full look added": "បានបន្ថែមឈុតទាំងមូល",
   "View bag": "មើលកាបូប",
   "Previous look": "ឈុតមុន",
@@ -467,6 +469,7 @@ const KM = {
 };
 const tr = s => KM[s] || null;
 const RULES = [
+  [/^Save (\$[\d.,]+)$/, m => `សន្សំ ${m[1]}`],
   [/^All (\d+) pieces added\.$/, m => `បានបន្ថែមទំនិញទាំង ${m[1]} មុខ។`],
   [/^(\d+) pieces? added · View bag ›$/, m => `បានបន្ថែម ${m[1]} មុខ · មើលកាបូប ›`],
   [/^You have (\d+) points\. Use (\d+) for (.+) off\.$/, m => `អ្នកមាន ${m[1]} ពិន្ទុ។ ប្រើ ${m[2]} ពិន្ទុ ដើម្បីបញ្ចុះ ${m[3]}។`],
