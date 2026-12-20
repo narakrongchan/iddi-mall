@@ -107,8 +107,8 @@ if (!d || !Array.isArray(d.items)){
   const meta = h("div", "meta"), L = h("div"), R = h("div");
   L.append(kv("អតិថិជន", "", d.name || "អតិថិជនទូទៅ", true));
   if (d.phone) L.append(kv("ទូរស័ព្ទ", "", d.phone, true));
-  L.append(kv("អ្នកលក់", "", (d.by ? d.by + " " : "") + "(Online)"));
-  R.append(kv("វិក្កយបត្រ", "", no), kv("កាលបរិច្ឆេទ", "", dateText));
+  L.append(kv("អ្នកលក់", "", (d.by ? d.by + " " : "") + "(Online)", true));
+  R.append(kv("វិក្កយបត្រ", "", no, true), kv("កាលបរិច្ឆេទ", "", dateText, true));
   meta.append(L, R); r.appendChild(meta);
   if (d.addr) { const a = h("div", "meta"); a.appendChild(kv("ដឹកជញ្ជូនទៅ", "", d.addr, true)); r.appendChild(a); }
 
