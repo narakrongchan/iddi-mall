@@ -149,7 +149,8 @@ scene.appendChild(pc);
 }
 scene.classList.add(dir < 0 ? "from-l" : "from-r");
 stage.appendChild(scene);
-requestAnimationFrame(() => requestAnimationFrame(() => scene.classList.remove("from-l", "from-r")));
+void scene.offsetWidth; // commit the start position so the slide-in animates
+scene.classList.remove("from-l", "from-r");
 if (old){ old.classList.add(dir < 0 ? "to-r" : "to-l"); setTimeout(() => old.remove(), 650); }
 }
 
