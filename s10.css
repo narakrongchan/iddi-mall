@@ -8,7 +8,7 @@
 
 /* Stage */
 .lkstagewrap{position:relative;min-width:0;background:#f5f5f5}
-.lkstage{position:relative;height:min(118vw,560px);overflow:hidden;background:#f5f5f5;touch-action:pan-y}
+.lkstage{position:relative;height:min(104vw,560px);overflow:hidden;background:#f5f5f5;touch-action:pan-y}
 .lkscene{position:absolute;inset:0;transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1),filter .6s ease}
 .lkscene.from-r{opacity:0;transform:translateX(6%);filter:blur(10px)}
 .lkscene.from-l{opacity:0;transform:translateX(-6%);filter:blur(10px)}
