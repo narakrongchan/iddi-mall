@@ -36,6 +36,9 @@ tbody td:first-child{text-align:left;white-space:normal;padding-left:6px}
 .sum{display:flex;justify-content:flex-end;gap:16px;padding:8px 6px;border-bottom:1px solid #ddd;font-weight:700}
 .sum span:first-child{text-align:right}.sum span:last-child{min-width:84px;text-align:right}
 .sum.light{font-weight:600}
+.sum.dl{font-weight:800;font-size:14px}
+.sum.grand{font-weight:800;font-size:17px;background:#f6f6f6}
+.meta .strong{font-size:13.5px}.meta .strong b{font-weight:800;color:#000}
 .sum.disc span:last-child{color:#c62828}
 .payrow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#f3f3f3;margin-top:10px;padding:8px 12px;font-size:12.5px}
 .tag{display:inline-block;font-weight:700;font-size:11px;letter-spacing:.06em;padding:1px 8px;border:1.5px solid #1b8a3a;color:#1b8a3a;border-radius:4px;margin-left:6px}
@@ -75,7 +78,7 @@ const CO = {
 };
 const app = document.getElementById("app");
 const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const kv = (km, en, v) => { const x = h("div"); x.append(h("span", "kmi", km), document.createTextNode(en ? " " + en : ""), document.createTextNode(" : " + v)); return x; };
+const kv = (km, en, v, strong) => { const x = h("div", strong ? "strong" : ""); x.append(h("span", "kmi", km), document.createTextNode((en ? " " + en : "") + " : ")); x.appendChild(strong ? h("b", "", v) : document.createTextNode(v)); return x; };
 const fmt = n => Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const r2 = n => Math.round(n * 100) / 100;
 function decode(s){
@@ -102,12 +105,12 @@ if (!d || !Array.isArray(d.items)){
   const ti = h("div", "title c"); ti.append(h("span", "kmi", "បង្កាន់ដៃ"), document.createTextNode("/E-RECEIPT")); r.appendChild(ti);
 
   const meta = h("div", "meta"), L = h("div"), R = h("div");
-  L.append(kv("អតិថិជន", "", d.name || "អតិថិជនទូទៅ"));
-  if (d.phone) L.append(kv("ទូរស័ព្ទ", "", d.phone));
+  L.append(kv("អតិថិជន", "Customer", d.name || "អតិថិជនទូទៅ", true));
+  if (d.phone) L.append(kv("ទូរស័ព្ទ", "Contact", d.phone, true));
   L.append(kv("អ្នកលក់", "", (d.by ? d.by + " " : "") + "(Online)"));
   R.append(kv("វិក្កយបត្រ", "", no), kv("កាលបរិច្ឆេទ", "", dateText));
   meta.append(L, R); r.appendChild(meta);
-  if (d.addr) { const a = h("div", "meta"); a.appendChild(kv("ដឹកជញ្ជូនទៅ", "", d.addr)); r.appendChild(a); }
+  if (d.addr) { const a = h("div", "meta"); a.appendChild(kv("ដឹកជញ្ជូនទៅ", "Deliver to", d.addr, true)); r.appendChild(a); }
 
   const t = h("table"), hr = h("tr");
   [["បរិយាយ", "Description"], ["ចំនួន", "Qty"], ["តម្លៃ", "Price"], ["បញ្ចុះថ្លៃ", "Disc."], ["សរុប", "Total"]].forEach(([km, en]) => { const x = h("th", "", km); x.appendChild(h("span", "en", en)); hr.appendChild(x); });
@@ -134,10 +137,10 @@ if (!d || !Array.isArray(d.items)){
   const total = r2(items - disc + fee), rate = Number(d.rate) || 4150;
   const sum = (k, v, cls) => { const x = h("div", "sum" + (cls ? " " + cls : "")); x.append(h("span", "", k), h("span", "", v)); r.appendChild(x); };
   if (disc) sum("Discount (USD):", "−" + fmt(disc), "light disc");
-  sum("Delivery (USD):", typeof d.fee === "number" ? fmt(fee) : "—", "light");
+  sum("Delivery (USD):", typeof d.fee === "number" ? fmt(fee) : "—", "dl");
   sum("Total (VAT Included) (USD):", fmt(total));
-  sum("Grand Total (USD):", fmt(total));
-  sum("Grand Total (KHR):", (Math.round(total * rate / 100) * 100).toLocaleString("en-US"));
+  sum("Grand Total (USD):", fmt(total), "grand");
+  sum("Grand Total (KHR):", (Math.round(total * rate / 100) * 100).toLocaleString("en-US"), "grand");
 
   const pr = h("div", "payrow");
   const pm = d.pay === "cod" ? "Cash on Delivery" : "Bank Transfer (ABA / KHQR)";
