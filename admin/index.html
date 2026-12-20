@@ -298,7 +298,7 @@ input[type=password]{margin-bottom:0}
 const API = "https://iddi-mall-admin.narakrongchan1717.workers.dev";
 const $ = id => document.getElementById(id);
 let home = {}, khrRate = 4150;
-sessionStorage.removeItem("npAdminPw");
+sessionStorage.removeItem("npAdminPw"); // clears a password kept by an older admin page
 let pw = sessionStorage.getItem("idAdminTok") || "", me = null, products = [], current = null, categories = [], banners = [], brands = [];
 const localPreview = {};
 
