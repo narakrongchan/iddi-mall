@@ -51,7 +51,11 @@ tbody td:first-child{text-align:left;white-space:normal;padding-left:6px}
 .due{margin-top:12px;padding:10px 12px;background:#c62828;color:#fff;border-radius:8px;font-size:13.5px;font-weight:700;text-align:center}
 .due .kmi{font-weight:500}
 .dash{border:0;border-top:1.5px dashed #555;margin:12px 0 8px}
-.terms{font-size:12.5px}.terms b{display:block;margin-bottom:2px}
+.terms{font-size:12px}.terms b{display:block;margin-bottom:2px;font-size:12.5px}
+.tsub{font-weight:700;margin-top:6px}
+.tli{padding-left:12px;position:relative}.tli::before{content:"•";position:absolute;left:2px}
+.tkm{color:#444;font-size:12px}.tli+.tli,.tsub+.tli{margin-top:3px}
+.tmore{margin-top:6px;color:#555}.tmore a{color:#111}
 .thanks{font-size:12.5px;line-height:1.5}.thanks .kmi{font-size:13.5px}
 .btns{display:flex;gap:10px}
 .btns button{font:600 14px "Open Sans",system-ui,sans-serif;padding:11px 18px;border-radius:999px;border:0;background:#111;color:#fff}
@@ -75,6 +79,26 @@ const CO = {
   phone: "017 670 789",
   address: "#68BEO1, Street 384, Sangkat Toul Svay Prey 2, Khan Beong Keng Kong 3",
   shop: "ID Mall"
+};
+// Khmer for the website's "Return, Exchange & Refund" policy lines (same wording as i18n.js). A new line without Khmer shows in English only.
+const TERMS_KM = {
+ "Sale & Promotional Items": "ទំនិញបញ្ចុះតម្លៃ និងប្រូម៉ូសិន",
+ "All discounted, promotional and clearance items are considered final sale.": "ទំនិញបញ្ចុះតម្លៃ ប្រូម៉ូសិន និងទំនិញជម្រះស្តុកទាំងអស់ ត្រូវចាត់ទុកថាជាការលក់ចុងក្រោយ។",
+ "No returns, exchanges or refunds are accepted for change of mind or incorrect size selection.": "មិនទទួលការប្រគល់វិញ ការប្តូរ ឬការសងប្រាក់វិញ ដោយសារការប្តូរចិត្ត ឬការជ្រើសរើសទំហំខុសឡើយ។",
+ "Full-Price Items": "ទំនិញតម្លៃពេញ",
+ "Exchanges are permitted within 7 days from the date of receiving the product.": "អាចប្តូរបានក្នុងរយៈពេល ៧ ថ្ងៃ គិតពីថ្ងៃទទួលបានផលិតផល។",
+ "Customers may exchange for the same SKU in a different size, subject to stock availability.": "អតិថិជនអាចប្តូរយក SKU ដដែលក្នុងទំហំផ្សេង អាស្រ័យលើស្តុកដែលមាន។",
+ "If the same SKU is unavailable, customers may exchange for another product of equal or higher value based on the original purchase price.": "ប្រសិនបើ SKU ដដែលអស់ពីស្តុក អតិថិជនអាចប្តូរយកផលិតផលផ្សេងដែលមានតម្លៃស្មើ ឬខ្ពស់ជាង ដោយផ្អែកលើតម្លៃទិញដើម។",
+ "Customers must pay the price difference when exchanging for a higher-priced product.": "អតិថិជនត្រូវបង់ប្រាក់លម្អៀង នៅពេលប្តូរយកផលិតផលដែលមានតម្លៃខ្ពស់ជាង។",
+ "Exchanges for lower-priced products are not permitted.": "មិនអនុញ្ញាតឱ្យប្តូរយកផលិតផលដែលមានតម្លៃទាបជាងឡើយ។",
+ "No cash refunds are provided for standard exchanges.": "មិនមានការសងប្រាក់សុទ្ធវិញសម្រាប់ការប្តូរទំនិញធម្មតាឡើយ។",
+ "Exchange Conditions": "លក្ខខណ្ឌនៃការប្តូរ",
+ "Products must be unused, unworn, unwashed and undamaged.": "ផលិតផលត្រូវតែមិនទាន់ប្រើ មិនទាន់ពាក់ មិនទាន់បោកគក់ និងមិនខូចខាត។",
+ "All original tags, labels and packaging must remain intact.": "ស្លាក ផ្លាក និងកញ្ចប់ដើមទាំងអស់ ត្រូវតែនៅដដែល។",
+ "Original receipt or proof of purchase is required.": "ត្រូវមានវិក្កយបត្រដើម ឬភស្តុតាងនៃការទិញ។",
+ "All delivery fees for standard exchanges shall be borne by the customer.": "ថ្លៃដឹកជញ្ជូនទាំងអស់សម្រាប់ការប្តូរទំនិញធម្មតា ត្រូវជាបន្ទុករបស់អតិថិជន។",
+ "All exchanges are subject to stock availability.": "ការប្តូរទាំងអស់អាស្រ័យលើស្តុកដែលមាន។",
+ "The above restrictions do not affect customers' applicable rights regarding defective or incorrectly delivered products.": "ការរឹតបន្តឹងខាងលើ មិនប៉ះពាល់ដល់សិទ្ធិរបស់អតិថិជនចំពោះផលិតផលដែលខូច ឬដឹកជញ្ជូនខុសឡើយ។"
 };
 const app = document.getElementById("app");
 const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -153,11 +177,26 @@ if (!d || !Array.isArray(d.items)){
   if (!d.paid) { const n = h("div", "due"); n.append(document.createTextNode("Please pay by ABA / KHQR and send us your payment slip. This receipt will then show PAID."), h("div", "kmi", "សូមបង់ប្រាក់តាម ABA / KHQR ហើយផ្ញើរូបភាពបង្កាន់ដៃបង់ប្រាក់មកយើង។")); r.appendChild(n); }
 
   r.appendChild(h("hr", "dash"));
+  // Terms & Conditions = the website's "Return, Exchange & Refund" policy (products.json company.policies), so both always match.
   const terms = h("div", "terms");
-  terms.append(h("b", "", "Terms & Conditions:"),
-    h("div", "", "Merchandise bought is non-refundable."),
-    h("div", "", "Merchandise bought can only be exchanged within 7 days with receipt and in unused condition with complete packaging."),
-    h("div", "", "Discounted and gift merchandise are non-refundable and non-exchangeable."));
+  const th0 = h("b"); th0.append(document.createTextNode("Terms & Conditions "), h("span", "kmi", "/ លក្ខខណ្ឌ")); terms.appendChild(th0);
+  const tbody = h("div"); terms.appendChild(tbody);
+  const fill = (text) => {
+    tbody.innerHTML = "";
+    String(text).split("\n").map(x => x.trim()).filter(Boolean).forEach(x => {
+      const sub = x.startsWith("# "), en = sub ? x.slice(2) : x, row = h("div", sub ? "tsub" : "tli");
+      row.appendChild(h("div", "", en));
+      if (TERMS_KM[en]) row.appendChild(h("div", "kmi tkm", TERMS_KM[en]));
+      tbody.appendChild(row);
+    });
+  };
+  fill("Merchandise bought can only be exchanged within 7 days with receipt and in unused condition with complete packaging.\nDiscounted and promotional items are final sale.");
+  fetch("products.json", { cache: "no-cache" }).then(x => x.json()).then(shop => {
+    const pol = ((shop.company || {}).policies || []).find(p => /return|exchange|refund/i.test(p.title || ""));
+    if (pol && pol.text) fill(pol.text);
+  }).catch(() => {});
+  const more = h("div", "tmore"); more.append(document.createTextNode("Full policy on our website: "), Object.assign(h("a", "", "Return, Exchange & Refund"), { href: "./#/policy/" + encodeURIComponent("Return, Exchange & Refund") }));
+  terms.appendChild(more);
   r.appendChild(terms);
   r.appendChild(h("hr", "dash"));
   const th = h("div", "thanks c");
