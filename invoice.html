@@ -39,8 +39,13 @@ tbody td:first-child{text-align:left;white-space:normal;padding-left:6px}
 .sum.disc span:last-child{color:#c62828}
 .payrow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#f3f3f3;margin-top:10px;padding:8px 12px;font-size:12.5px}
 .tag{display:inline-block;font-weight:700;font-size:11px;letter-spacing:.06em;padding:1px 8px;border:1.5px solid #1b8a3a;color:#1b8a3a;border-radius:4px;margin-left:6px}
+.stampwrap{text-align:center;margin:18px 0 6px}
+.stamp{display:inline-block;padding:10px 28px 8px;border:5px double #1b8a3a;color:#1b8a3a;background:#effaf2;border-radius:12px;transform:rotate(-4deg);box-shadow:0 2px 10px rgba(27,138,58,.15)}
+.stamp .big{font:800 40px/1 "Open Sans",system-ui,sans-serif;letter-spacing:.12em}
+.stamp .kmi{font-size:17px;font-weight:700;margin-top:4px}
+.stamp.unpaid{border-color:#c62828;color:#c62828;background:#fdf0f0;box-shadow:0 2px 10px rgba(198,40,40,.15)}
 .tag.unpaid{border-color:#c62828;color:#c62828}
-.due{margin-top:8px;padding:8px 12px;border:1.5px solid #c62828;color:#c62828;font-size:12.5px;font-weight:600;text-align:center}
+.due{margin-top:12px;padding:10px 12px;background:#c62828;color:#fff;border-radius:8px;font-size:13.5px;font-weight:700;text-align:center}
 .due .kmi{font-weight:500}
 .dash{border:0;border-top:1.5px dashed #555;margin:12px 0 8px}
 .terms{font-size:12.5px}.terms b{display:block;margin-bottom:2px}
@@ -49,7 +54,7 @@ tbody td:first-child{text-align:left;white-space:normal;padding-left:6px}
 .btns button{font:600 14px "Open Sans",system-ui,sans-serif;padding:11px 18px;border-radius:999px;border:0;background:#111;color:#fff}
 .err{max-width:340px;background:#fff;padding:20px;text-align:center}
 @media (max-width:420px){thead th{padding:7px 3px;font-size:12px}tbody td{padding:9px 3px}.sum span:last-child{min-width:70px}}
-@media print{body{background:#fff}.btns{display:none}.receipt{box-shadow:none;max-width:none}.wrap{padding:0}thead th,.payrow{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{body{background:#fff}.btns{display:none}.receipt{box-shadow:none;max-width:none}.wrap{padding:0}thead th,.payrow,.stamp,.due{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -137,9 +142,11 @@ if (!d || !Array.isArray(d.items)){
   const pr = h("div", "payrow");
   const pm = d.pay === "cod" ? "Cash on Delivery" : "Bank Transfer (ABA / KHQR)";
   const p1 = h("span", "", pm + ": " + fmt(total));
-  const st = h("span", "tag" + (d.paid ? "" : " unpaid")); st.append(document.createTextNode(d.paid ? "PAID " : "UNPAID "), h("span", "kmi", d.paid ? "បានបង់ប្រាក់" : "មិនទាន់បង់ប្រាក់")); p1.appendChild(st);
   pr.append(p1, h("span", "", "Rate: " + rate.toLocaleString("en-US") + " KHR/USD"));
   r.appendChild(pr);
+  const sw = h("div", "stampwrap"), st = h("div", "stamp" + (d.paid ? "" : " unpaid"));
+  st.append(h("div", "big", d.paid ? "✓ PAID" : "UNPAID"), h("div", "kmi", d.paid ? "បានបង់ប្រាក់រួចរាល់" : "មិនទាន់បង់ប្រាក់"));
+  sw.appendChild(st); r.appendChild(sw);
   if (!d.paid) { const n = h("div", "due"); n.append(document.createTextNode("Please pay by ABA / KHQR and send us your payment slip. This receipt will then show PAID."), h("div", "kmi", "សូមបង់ប្រាក់តាម ABA / KHQR ហើយផ្ញើរូបភាពបង្កាន់ដៃបង់ប្រាក់មកយើង។")); r.appendChild(n); }
 
   r.appendChild(h("hr", "dash"));
