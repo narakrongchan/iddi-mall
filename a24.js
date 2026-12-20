@@ -16,9 +16,13 @@ const lookPad = n => String(n).padStart(2, "0");
 const lookState = { idx: 0, sizes: {}, touched: false };
 function lookList(){
 return (shop.looks || []).map(l => {
+// Only sale pieces show (so every look is a deal), unless looksSaleOnly is false.
+const saleOnly = shop.looksSaleOnly !== false;
 const pieces = (l.pieces || []).map(x => ({ ...x, p: product(x.product) }))
-.filter(x => x.p && x.p.inStock !== false && x.p.price > 0 && (l.photo || photos(x.p)[0]));
-return { ...l, pieces };
+.filter(x => x.p && x.p.inStock !== false && x.p.price > 0 && (!saleOnly || onSale(x.p)) && (l.photo || photos(x.p)[0]));
+// A model photo only makes sense if one of the pieces left has a pin on it; otherwise lay out the pieces.
+const photo = l.photo && pieces.some(x => x.x >= 0 && x.y >= 0) ? l.photo : "";
+return { ...l, photo, pieces: photo ? pieces : pieces.filter(x => photos(x.p)[0]) };
 }).filter(l => l.pieces.length && (l.photo || l.pieces.length));
 }
 function flyToBag(from){
@@ -43,7 +47,7 @@ const sec = el("section", "looks");
 const head = el("div", "lkhead");
 const ht = el("div", "lkht");
 ht.appendChild(el("h2", "lktitle", shop.looksTitle || "Try the Look"));
-ht.appendChild(el("p", "lksub", shop.looksText || "Looks styled head to toe. Tap a piece to shop it."));
+ht.appendChild(el("p", "lksub", shop.looksText || "Sale pieces styled together. Get the whole set for less."));
 head.appendChild(ht);
 sec.appendChild(head);
 
@@ -147,6 +151,9 @@ pc.onclick = () => { stopAuto(); focusPiece(i, true); };
 scene.appendChild(pc);
 });
 }
+const saveAmt = l.pieces.reduce((s, x) => s + x.p.price - unitPrice(x.p), 0);
+if (saveAmt > 0.004){ const tag = el("div", "lkstick"); tag.append(el("span", "", "Set price"), el("b", "", "Save " + money(saveAmt))); scene.appendChild(tag); }
+scene.querySelectorAll(".lkpin,.lkpiece").forEach(n => { if (onSale(l.pieces[+n.dataset.i].p)) n.classList.add("sale"); });
 scene.classList.add(dir < 0 ? "from-l" : "from-r");
 stage.appendChild(scene);
 void scene.offsetWidth; // commit the start position so the slide-in animates
@@ -166,6 +173,16 @@ const cnt = el("div", "lkcount"); cnt.append(document.createTextNode(l.pieces.le
 const tl = el("div", "lkptl"); tl.append(k, nm);
 top.append(tl, cnt);
 panel.appendChild(top);
+// Set price: what the whole look costs, with the saving when pieces are on sale.
+const full = l.pieces.reduce((s, x) => s + x.p.price, 0), total = l.pieces.reduce((s, x) => s + unitPrice(x.p), 0);
+const setRow = el("div", "lkset" + (full - total > 0.004 ? " save" : ""));
+setRow.appendChild(el("span", "lksetl", "Set price"));
+const sp = el("span", "lksetp");
+if (full - total > 0.004) sp.appendChild(el("s", "", money(full)));
+sp.appendChild(el("b", "", money(total)));
+setRow.appendChild(sp);
+if (full - total > 0.004){ const sv = el("span", "lksave"); sv.append(el("span", "", "Save"), document.createTextNode(" " + money(full - total))); setRow.appendChild(sv); }
+panel.appendChild(setRow);
 panel.appendChild(el("div", "lkin", "In this look"));
 const list = el("div", "lklist");
 l.pieces.forEach((x, i) => {
@@ -204,10 +221,9 @@ list.appendChild(it);
 });
 panel.appendChild(list);
 const all = el("button", "lkall"); all.type = "button";
-const total = l.pieces.reduce((s, x) => s + unitPrice(x.p), 0);
 const allDone = l.pieces.every((x, i) => lookInBag(l, i));
 if (allDone){ all.classList.add("done"); all.append(el("span", "", "✓ "), el("span", "", "Full look added")); }
-else { all.append(el("span", "", "Add the full look"), el("span", "lkallp", money(total))); }
+else { const ap = el("span", "lkallp"); if (full - total > 0.004) ap.appendChild(el("s", "", money(full))); ap.appendChild(document.createTextNode(money(total))); all.append(el("span", "", "Add the full look"), ap); }
 all.onclick = () => addAll(l);
 panel.appendChild(all);
 const note = el("div", "lknote");
@@ -288,6 +304,12 @@ if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4 && looks.length > 1){
 }, { passive: true });
 sec.addEventListener("focusin", e => { if (e.target.closest(".lkpanel")) { if (playing && !touched) stopAuto(); } });
 
+// Keep the whole look (photo + timeline) on screen under the sticky shop header.
+const fit = () => {
+const top = $("top"), h = top && getComputedStyle(top).position === "sticky" ? top.getBoundingClientRect().height : 0;
+sec.style.setProperty("--lkfit", Math.max(300, Math.round(window.innerHeight - h - 104)) + "px");
+};
+fit(); addEventListener("resize", fit);
 setPlayIcon();
 show(idx, 0);
 if ("IntersectionObserver" in window){
