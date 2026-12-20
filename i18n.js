@@ -454,6 +454,7 @@ const KM = {
   "piece": "មុខ",
   "pieces": "មុខ",
   "In this look": "ក្នុងឈុតនេះ",
+  "Sale pieces styled together. Get the whole set for less.": "ទំនិញបញ្ចុះតម្លៃ រៀបជាឈុត។ ទិញទាំងឈុត កាន់តែថោក។",
   "Add": "បន្ថែម",
   "Added": "បានបន្ថែម",
   "Choose a size": "សូមជ្រើសរើសទំហំ",

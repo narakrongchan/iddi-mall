@@ -16,9 +16,13 @@ const lookPad = n => String(n).padStart(2, "0");
 const lookState = { idx: 0, sizes: {}, touched: false };
 function lookList(){
 return (shop.looks || []).map(l => {
+// Only sale pieces show (so every look is a deal), unless looksSaleOnly is false.
+const saleOnly = shop.looksSaleOnly !== false;
 const pieces = (l.pieces || []).map(x => ({ ...x, p: product(x.product) }))
-.filter(x => x.p && x.p.inStock !== false && x.p.price > 0 && (l.photo || photos(x.p)[0]));
-return { ...l, pieces };
+.filter(x => x.p && x.p.inStock !== false && x.p.price > 0 && (!saleOnly || onSale(x.p)) && (l.photo || photos(x.p)[0]));
+// A model photo only makes sense if one of the pieces left has a pin on it; otherwise lay out the pieces.
+const photo = l.photo && pieces.some(x => x.x >= 0 && x.y >= 0) ? l.photo : "";
+return { ...l, photo, pieces: photo ? pieces : pieces.filter(x => photos(x.p)[0]) };
 }).filter(l => l.pieces.length && (l.photo || l.pieces.length));
 }
 function flyToBag(from){
@@ -43,7 +47,7 @@ const sec = el("section", "looks");
 const head = el("div", "lkhead");
 const ht = el("div", "lkht");
 ht.appendChild(el("h2", "lktitle", shop.looksTitle || "Try the Look"));
-ht.appendChild(el("p", "lksub", shop.looksText || "Looks styled head to toe. Tap a piece to shop it."));
+ht.appendChild(el("p", "lksub", shop.looksText || "Sale pieces styled together. Get the whole set for less."));
 head.appendChild(ht);
 sec.appendChild(head);
 
