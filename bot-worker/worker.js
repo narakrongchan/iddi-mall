@@ -164,7 +164,7 @@ function orderText(shop, o, forSeller) {
     if (o.note) t += `📝 ${esc(o.note)}\n`;
     if (o.source === "web") t += `🌐 Ordered on the website — contact the customer by phone${o.email ? " or email" : ""}`;
     else t += `Telegram: ${o.username ? "@" + esc(o.username) : `<a href="tg://user?id=${o.customerId}">open chat</a>`}`;
-    if (o.invoiceNo) t += `\n🧾 E-Receipt #${String(o.invoiceNo).padStart(6, "0")}`;
+    if (o.invoiceNo) t += `\n🧾 E-Receipt ${receiptNo(o)}`;
     if (Array.isArray(o.log) && o.log.length) {
       t += `\n\n📋 <b>Team activity</b>\n` + o.log.map((e) => `${logDate(shop, e.t)} · ${esc(e.a)} — <b>${esc(e.by)}</b>`).join("\n");
     }
@@ -202,7 +202,7 @@ function staffOrderText(shop, o, _rows, when, pending) {
   if (closed) {
     const c = closeSummary(shop, o);
     L.push(`✅ <b>CASE CLOSED  ·  ORDER #${o.id}</b>`);
-    L.push(`📦 Delivered${o.paid ? "  ·  💳 Paid" : ""}${o.invoiceNo ? `  ·  🧾 E-Receipt #${String(o.invoiceNo).padStart(6, "0")}` : ""}`);
+    L.push(`📦 Delivered${o.paid ? "  ·  💳 Paid" : ""}${o.invoiceNo ? `  ·  🧾 E-Receipt ${receiptNo(o)}` : ""}`);
     L.push(`⏱ Done in <b>${c.took}</b>  ·  ${c.sameDay ? "✅ same day" : "⚠️ not same day"}${c.late ? `  ·  ⏰ ${c.late} late step${c.late > 1 ? "s" : ""}` : ""}`);
     if (c.who) L.push(`👥 Team: ${esc(c.who)}`);
     if (when) L.push(`🕒 Ordered ${when}`);
@@ -241,7 +241,7 @@ function staffOrderText(shop, o, _rows, when, pending) {
   if (isKm(o)) L.push(`🇰🇭 Speaks Khmer (bot replies in Khmer)`);
   L.push(o.source === "web" ? `🌐 Website order — call the customer${o.email ? " or email" : ""}`
     : `💬 Telegram: ${o.username ? "@" + esc(o.username) : `<a href="tg://user?id=${o.customerId}">open chat</a>`}`);
-  if (o.invoiceNo && !closed) L.push(`🧾 E-Receipt #${String(o.invoiceNo).padStart(6, "0")}`);
+  if (o.invoiceNo && !closed) L.push(`🧾 E-Receipt ${receiptNo(o)}`);
   if (o.wf) {
     L.push(RULE, `🏬 <b>SHOP:  ${esc(o.wf.shop || "no shop has stock — owner please decide")}</b>${o.wf.mention ? " " + esc(o.wf.mention) : ""}`);
     L.push(`<b>${closed ? "STEPS" : "PROGRESS"}</b>`);
@@ -383,6 +383,8 @@ const skuOf = (p, opts) => {
   return p.sku || "";
 };
 
+// Receipt number shown to customers and staff, e.g. IDMALL26-00012 (year of the receipt + running number).
+const receiptNo = (o) => `IDMALL${new Date(Date.parse(o.invoicedAt || o.paidAt || Date.now()) + 7 * 3600e3).toISOString().slice(2, 4)}-${String(o.invoiceNo).padStart(5, "0")}`;
 // E-Receipt item row: [name, partNumber, normalPrice, qty, salePrice|null, serial|null, brand, unit]
 function invoiceUrl(shop, o, base) {
   const items = o.lines.map((l) => {
@@ -392,9 +394,8 @@ function invoiceUrl(shop, o, base) {
     return [nm, skuOf(p, l.opts), l.was || l.price, l.qty, l.was ? l.price : null, l.sn || null, (p && p.brand) || "", unit];
   });
   const when = o.paidAt || o.invoicedAt || new Date().toISOString();
-  const yy = new Date(Date.parse(when) + 7 * 3600e3).toISOString().slice(2, 4);
   const acc = o.wf && o.wf.steps && o.wf.steps.accept;
-  const d = { n: String(o.invoiceNo).padStart(6, "0"), no: `OL${yy}/${String(o.invoiceNo).padStart(6, "0")}`, t: when, name: o.name, phone: o.phone, addr: o.address, by: acc ? acc.by : "",
+  const d = { n: String(o.invoiceNo).padStart(6, "0"), no: receiptNo(o), t: when, name: o.name, phone: o.phone, addr: o.address, by: acc ? acc.by : "",
     items, fee: o.delivery, disc: o.discount || 0, pay: o.pay, paid: !!o.paid, rate: Number(shop.khrRate) || 4150 };
   const bytes = new TextEncoder().encode(JSON.stringify(d));
   let bin = "";
@@ -621,7 +622,7 @@ function reportWorkbook(shop, r, orders, s, offline) {
     o.paid ? "Yes" : "No", PAY_LABEL[o.pay] || o.pay, o.name, o.phone, o.username ? "@" + o.username : o.customerId ? String(o.customerId) : "",
     o.address, (o.lines || []).map((l) => `${lineName(l)} ×${l.qty}`).join("; "),
     M(o.items), M(o.discount || 0), M(o.delivery), M(o.total),
-    o.invoiceNo ? String(o.invoiceNo).padStart(6, "0") : "", D(o.paidAt), o.note || "",
+    o.invoiceNo ? receiptNo(o) : "", D(o.paidAt), o.note || "",
     (o.wf && o.wf.shop) || "", (o.wf && o.wf.steps && o.wf.steps.accept && o.wf.steps.accept.by) || ""
   ])];
   const itemHead = ["Order #", "Date & time", "Status", "Paid", "Product", "Options", "SKU", "Category", "Type", "Gender", "Season", "Qty", "Unit price", "Normal price", "Line total"];
@@ -1489,7 +1490,7 @@ function makeApp(env) {
   async function sendInvoiceToCustomer(shop, o, why) {
     await issueInvoiceNo(o);
     await putOrder(o);
-    const no = String(o.invoiceNo).padStart(6, "0");
+    const no = receiptNo(o);
     const url = invoiceUrl(shop, o, WEBAPP_URL);
     const extra = url.length <= 2e3 ? { reply_markup: { inline_keyboard: [[{ text: "🧾 View E-Receipt", url }]] } } : {};
     const extraCust = url.length <= 2e3 ? { reply_markup: { inline_keyboard: [[{ text: tr(o, "🧾 View E-Receipt", "🧾 មើលបង្កាន់ដៃ (E-Receipt)"), url }]] } } : {};
@@ -1509,8 +1510,8 @@ function makeApp(env) {
       update: `🧾 បង្កាន់ដៃ (E-Receipt) សម្រាប់ការកម្មង់ <b>#${o.id}</b> ត្រូវបានកែប្រែ។`
     }[why] || "";
     const custText = isKm(o)
-      ? `${headKm}\n\n🧾 <b>បង្កាន់ដៃ #${no}</b> — សរុប <b>${money(shop, o.total)}</b> · ${o.paid ? "បានបង់ប្រាក់ (PAID)" : "មិនទាន់បង់ (UNPAID)"}\nចុចខាងក្រោម ដើម្បីមើល ឬរក្សាទុកបង្កាន់ដៃ។`
-      : `${head}\n\n🧾 <b>E-Receipt #${no}</b> — Total <b>${money(shop, o.total)}</b> · ${state}\nTap below to view or save your receipt.`;
+      ? `${headKm}\n\n🧾 <b>បង្កាន់ដៃ ${no}</b> — សរុប <b>${money(shop, o.total)}</b> · ${o.paid ? "បានបង់ប្រាក់ (PAID)" : "មិនទាន់បង់ (UNPAID)"}\nចុចខាងក្រោម ដើម្បីមើល ឬរក្សាទុកបង្កាន់ដៃ។`
+      : `${head}\n\n🧾 <b>E-Receipt ${no}</b> — Total <b>${money(shop, o.total)}</b> · ${state}\nTap below to view or save your receipt.`;
     let sentToCustomer = false;
     if (o.customerId) {
       sentToCustomer = await say(o.customerId, custText, extraCust).then(() => true, () => false);
@@ -1518,7 +1519,7 @@ function makeApp(env) {
     const staffNote = sentToCustomer ? "was sent to the customer ✅"
       : o.customerId ? "could not be sent (customer blocked the bot?) — please forward it"
       : "— website order: forward this receipt to the customer";
-    await notifyStaff((c) => say(c, `🧾 E-Receipt <b>#${no}</b> (${state}) for order <b>#${o.id}</b> (${money(shop, o.total)}) ${staffNote}.`, extra));
+    await notifyStaff((c) => say(c, `🧾 E-Receipt <b>${no}</b> (${state}) for order <b>#${o.id}</b> (${money(shop, o.total)}) ${staffNote}.`, extra));
   }
 
   // Stock (needs the STOCK service binding to iddi-mall-admin, entrypoint StockService):

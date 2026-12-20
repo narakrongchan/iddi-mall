@@ -231,6 +231,12 @@ input[type=password]{margin-bottom:0}
     </div>
     <div id="tab-home" hidden>
       <div class="card">
+        <h2 style="margin-top:0">Exchange rate (E-Receipt)</h2>
+        <p class="muted">Riel per 1 US dollar. Used for "Grand Total (KHR)" on new E-Receipts; receipts already sent keep their rate.</p>
+        <label class="field"><span>KHR per USD</span><input type="number" id="hRate" min="3000" max="6000" step="1" placeholder="4150"></label>
+        <div class="savebar"><button class="btn" id="saveRate" type="button">Save rate</button><div id="rateMsg"></div></div>
+      </div>
+      <div class="card">
         <h2 style="margin-top:0">Running banner</h2>
         <p class="muted">Short messages that scroll across the top of the shop. One message per line.</p>
         <label class="field"><span>Messages</span><textarea id="hTicker" rows="4" maxlength="1300"></textarea></label>
@@ -291,7 +297,7 @@ input[type=password]{margin-bottom:0}
 <script>
 const API = "https://iddi-mall-admin.narakrongchan1717.workers.dev";
 const $ = id => document.getElementById(id);
-let home = {};
+let home = {}, khrRate = 4150;
 sessionStorage.removeItem("npAdminPw");
 let pw = sessionStorage.getItem("idAdminTok") || "", me = null, products = [], current = null, categories = [], banners = [], brands = [];
 const localPreview = {};
@@ -339,7 +345,7 @@ async function load(){
   banners = (j.banners || []).map(b => ({ ...b }));
   products.forEach(p => Object.assign(p, (j.extra || {})[p.id] || {}));
   brands = (j.brands || []).map(b => ({ ...b, orig: b.name }));
-  home = JSON.parse(JSON.stringify(j.home || {}));
+  home = JSON.parse(JSON.stringify(j.home || {})); khrRate = Number(j.khrRate) || 4150;
   me = j.me || null; teamReady = !!j.teamReady; applyRole();
   renderCats(); renderBans(); renderBrands(); renderHome();
   $("login").hidden = true; $("app").hidden = false; $("logout").hidden = false;
@@ -653,7 +659,14 @@ $("saveBans").onclick = async () => {
 };
 
 // ---------- Home page ----------
+$("saveRate").onclick = async () => {
+  $("saveRate").disabled = true;
+  try { const j = await api("/rate", { khrRate: Number($("hRate").value) }); $("hRate").value = j.khrRate; msgFor($("rateMsg"), "Saved! New E-Receipts use " + Number(j.khrRate).toLocaleString("en-US") + " riel per dollar (in about 1–2 minutes).", true); }
+  catch (e) { msgFor($("rateMsg"), e.message); }
+  $("saveRate").disabled = false;
+};
 function renderHome(){
+  $("hRate").value = khrRate || 4150;
   $("hTicker").value = (home.ticker || []).join("\n");
   $("hPTitle").value = home.postersTitle || "";
   const pr = home.promo = home.promo || {};

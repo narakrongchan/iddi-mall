@@ -94,7 +94,7 @@ if (!d || !Array.isArray(d.items)){
   const when = d.t ? new Date(d.t) : new Date();
   const P = (o) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Phnom_Penh", ...o }).format(when);
   const dateText = P({ day: "2-digit", month: "2-digit", year: "numeric" }) + " " + P({ hour: "2-digit", minute: "2-digit", hour12: false });
-  const no = d.no || ("OL" + P({ year: "2-digit" }) + "/" + String(d.n || "").padStart(6, "0"));
+  const no = d.no || ("IDMALL" + P({ year: "2-digit" }) + "-" + String(Number(d.n) || 0).padStart(5, "0"));
   const r = h("div", "receipt");
 
   const top = h("div", "c");

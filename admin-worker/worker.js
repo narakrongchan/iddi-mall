@@ -548,6 +548,7 @@ export default {
           banners: data.banners || [],
           home: { ticker: data.ticker || [], promo: data.promo || null, posters: data.posters || [], postersTitle: data.postersTitle || "", reviews: data.reviews || [] },
           brands: (data.brands || []).map(b => typeof b === "string" ? { name: b } : b),
+          khrRate: Number(data.khrRate) || 4150,
           me, teamReady: !!env.TEAM,
           extra: Object.fromEntries(data.products.map(p => [p.id, { price: p.price, discountPrice: p.discountPrice, inStock: p.inStock !== false, ...(typeof p.stock === "number" ? { stock: p.stock } : {}), description: p.description || "", sku: p.sku || "", condition: p.condition || "", gender: p.gender || "", season: p.season || "", sizes: ((p.options || {}).Size || []).join(", "), bestSeller: !!p.bestSeller, isNew: !!p.isNew, sizeFit: p.sizeFit || "", care: p.care || "",
             reviewsText: (p.reviews || []).map(r => [r.name || "", r.rating || "", r.text].join(" | ")).join("\n"), qaText: (p.qa || []).map(x => x.q + (x.a ? " | " + x.a : "")).join("\n") }])),
@@ -683,6 +684,15 @@ export default {
       }
 
       // Home page: running banner messages, promotion block and customer reviews.
+      // Exchange rate (riel per US dollar) printed on new E-Receipts.
+      if (request.method === "POST" && url.pathname === "/rate") {
+        const body = await request.json();
+        const v = Math.round(Number(body.khrRate));
+        if (!(v >= 3000 && v <= 6000)) return json({ error: "The rate must be a number from 3,000 to 6,000 riel per dollar" }, 400, origin);
+        await updateProducts(env, `Admin: exchange rate ${v} KHR/USD`, d => { d.khrRate = v; return v; });
+        return json({ ok: true, khrRate: v }, 200, origin);
+      }
+
       if (request.method === "POST" && url.pathname === "/home") {
         const body = await request.json();
         const home = await updateProducts(env, "Admin: update home page", d => {
