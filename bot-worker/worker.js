@@ -164,7 +164,7 @@ function orderText(shop, o, forSeller) {
     if (o.note) t += `📝 ${esc(o.note)}\n`;
     if (o.source === "web") t += `🌐 Ordered on the website — contact the customer by phone${o.email ? " or email" : ""}`;
     else t += `Telegram: ${o.username ? "@" + esc(o.username) : `<a href="tg://user?id=${o.customerId}">open chat</a>`}`;
-    if (o.invoiceNo) t += `\n🧾 E-Invoice #${String(o.invoiceNo).padStart(6, "0")}`;
+    if (o.invoiceNo) t += `\n🧾 E-Receipt #${String(o.invoiceNo).padStart(6, "0")}`;
     if (Array.isArray(o.log) && o.log.length) {
       t += `\n\n📋 <b>Team activity</b>\n` + o.log.map((e) => `${logDate(shop, e.t)} · ${esc(e.a)} — <b>${esc(e.by)}</b>`).join("\n");
     }
@@ -202,7 +202,7 @@ function staffOrderText(shop, o, _rows, when, pending) {
   if (closed) {
     const c = closeSummary(shop, o);
     L.push(`✅ <b>CASE CLOSED  ·  ORDER #${o.id}</b>`);
-    L.push(`📦 Delivered${o.paid ? "  ·  💳 Paid" : ""}${o.invoiceNo ? `  ·  🧾 E-Invoice #${String(o.invoiceNo).padStart(6, "0")}` : ""}`);
+    L.push(`📦 Delivered${o.paid ? "  ·  💳 Paid" : ""}${o.invoiceNo ? `  ·  🧾 E-Receipt #${String(o.invoiceNo).padStart(6, "0")}` : ""}`);
     L.push(`⏱ Done in <b>${c.took}</b>  ·  ${c.sameDay ? "✅ same day" : "⚠️ not same day"}${c.late ? `  ·  ⏰ ${c.late} late step${c.late > 1 ? "s" : ""}` : ""}`);
     if (c.who) L.push(`👥 Team: ${esc(c.who)}`);
     if (when) L.push(`🕒 Ordered ${when}`);
@@ -241,7 +241,7 @@ function staffOrderText(shop, o, _rows, when, pending) {
   if (isKm(o)) L.push(`🇰🇭 Speaks Khmer (bot replies in Khmer)`);
   L.push(o.source === "web" ? `🌐 Website order — call the customer${o.email ? " or email" : ""}`
     : `💬 Telegram: ${o.username ? "@" + esc(o.username) : `<a href="tg://user?id=${o.customerId}">open chat</a>`}`);
-  if (o.invoiceNo && !closed) L.push(`🧾 E-Invoice #${String(o.invoiceNo).padStart(6, "0")}`);
+  if (o.invoiceNo && !closed) L.push(`🧾 E-Receipt #${String(o.invoiceNo).padStart(6, "0")}`);
   if (o.wf) {
     L.push(RULE, `🏬 <b>SHOP:  ${esc(o.wf.shop || "no shop has stock — owner please decide")}</b>${o.wf.mention ? " " + esc(o.wf.mention) : ""}`);
     L.push(`<b>${closed ? "STEPS" : "PROGRESS"}</b>`);
@@ -382,17 +382,19 @@ const skuOf = (p, opts) => {
   return p.sku || "";
 };
 
-// Invoice item row: [name, partNumber, price, qty, salePrice|null, serial/origin]
+// E-Receipt item row: [name, partNumber, normalPrice, qty, salePrice|null, serial|null, brand, unit]
 function invoiceUrl(shop, o, base) {
   const items = o.lines.map((l) => {
     const p = shop.products.find((x) => x.id === l.id);
     const nm = l.name + (l.opts ? " · " + Object.values(l.opts).join(" / ") : "");
-    const row = [nm, skuOf(p, l.opts), l.was || l.price, l.qty];
-    if (l.was || l.sn) row.push(l.was ? l.price : null);
-    if (l.sn) row.push(l.sn);
-    return row;
+    const unit = p && p.subcategory === "Footwear" ? "PAIRS" : "PCS";
+    return [nm, skuOf(p, l.opts), l.was || l.price, l.qty, l.was ? l.price : null, l.sn || null, (p && p.brand) || "", unit];
   });
-  const d = { n: String(o.invoiceNo).padStart(6, "0"), t: o.paidAt || o.invoicedAt, name: o.name, phone: o.phone, addr: o.address, items, fee: o.delivery, disc: o.discount || 0, pay: o.pay, paid: !!o.paid };
+  const when = o.paidAt || o.invoicedAt || new Date().toISOString();
+  const yy = new Date(Date.parse(when) + 7 * 3600e3).toISOString().slice(2, 4);
+  const acc = o.wf && o.wf.steps && o.wf.steps.accept;
+  const d = { n: String(o.invoiceNo).padStart(6, "0"), no: `OL${yy}/${String(o.invoiceNo).padStart(6, "0")}`, t: when, name: o.name, phone: o.phone, addr: o.address, by: acc ? acc.by : "",
+    items, fee: o.delivery, disc: o.discount || 0, pay: o.pay, paid: !!o.paid, rate: Number(shop.khrRate) || 4150 };
   const bytes = new TextEncoder().encode(JSON.stringify(d));
   let bin = "";
   for (const b of bytes) bin += String.fromCharCode(b);
@@ -612,7 +614,7 @@ function reportWorkbook(shop, r, orders, s, offline) {
     [B("Paid"), BM(s.paid)], [B("Not paid yet"), BM(s.unpaid)], [],
     [B("Product"), B("Qty"), B("Amount")], ...s.top.map((p) => [p.name, p.qty, M(p.amount)])
   ];
-  const head = ["Order #", "Date & time", "Source", "Status", "Paid", "Payment", "Customer", "Phone", "Telegram", "Address", "Products", "Items", "Discount", "Delivery", "Total", "E-Invoice #", "Paid at", "Note", "Shop", "Salesperson"];
+  const head = ["Order #", "Date & time", "Source", "Status", "Paid", "Payment", "Customer", "Phone", "Telegram", "Address", "Products", "Items", "Discount", "Delivery", "Total", "E-Receipt #", "Paid at", "Note", "Shop", "Salesperson"];
   const ordersRows = [head.map(B), ...orders.map((o) => [
     o.id, D(o.createdAt), o.source === "web" ? "Website" : "Telegram", (STATUS[o.status] || o.status).replace(/^\S+\s/, ""),
     o.paid ? "Yes" : "No", PAY_LABEL[o.pay] || o.pay, o.name, o.phone, o.username ? "@" + o.username : o.customerId ? String(o.customerId) : "",
@@ -1310,7 +1312,7 @@ function makeApp(env) {
           if (o.paid) return say(chat, `Order #${o.id} is already marked paid.`);
           if (o.delivery == null) return say(chat, "Set the delivery fee first (tap Free for pick-up), then tap Payment received again.");
           await markPaid(shop2, o, ask.where, m.from, { ref: note || "receipt photo", ...(big ? { photo: big } : {}) });
-          return say(chat, `✅ Order #${o.id}: payment ${money(shop2, o.total)} received — ref <b>${esc(note || "receipt photo")}</b> (${esc(whoName(m.from))}).\n🧾 PAID E-Invoice ${o.customerId ? "sent to the customer automatically." : "is above — website order, please send it to the customer."}`, { reply_to_message_id: m.message_id });
+          return say(chat, `✅ Order #${o.id}: payment ${money(shop2, o.total)} received — ref <b>${esc(note || "receipt photo")}</b> (${esc(whoName(m.from))}).\n🧾 PAID E-Receipt ${o.customerId ? "sent to the customer automatically." : "is above — website order, please send it to the customer."}`, { reply_to_message_id: m.message_id });
         }
         if (ask.kind === "sn") {
           const sn = text.replace(/\s+/g, " ").replace(/^s\s*\/?\s*n\b\s*[:#.-]?\s*/i, "").slice(0, 200) || (text.trim() === "-" ? "-" : "");
@@ -1326,7 +1328,7 @@ function makeApp(env) {
           let note = "";
           if (o.invoiceNo) {
             await sendInvoiceToCustomer(shop2, o, "update");
-            note = o.customerId ? " Updated E-Invoice sent to the customer." : " Updated E-Invoice posted above.";
+            note = o.customerId ? " Updated E-Receipt sent to the customer." : " Updated E-Receipt posted above.";
           }
           return say(chat, `✅ Order #${o.id}, item ${ask.idx + 1}: ${clear ? "serial number removed" : "S/N saved"}.${note}`);
         }
@@ -1481,39 +1483,39 @@ function makeApp(env) {
     o.invoicedAt = new Date().toISOString();
   }
 
-  // Sends the E-Invoice straight to the customer's Telegram chat (and a copy to the team).
+  // Sends the E-Receipt straight to the customer's Telegram chat (and a copy to the team).
   // why: "confirm" (UNPAID until paid), "paid", "card", "update" (serial number changed).
   async function sendInvoiceToCustomer(shop, o, why) {
     await issueInvoiceNo(o);
     await putOrder(o);
     const no = String(o.invoiceNo).padStart(6, "0");
     const url = invoiceUrl(shop, o, WEBAPP_URL);
-    const extra = url.length <= 2e3 ? { reply_markup: { inline_keyboard: [[{ text: "🧾 View E-Invoice", url }]] } } : {};
-    const extraCust = url.length <= 2e3 ? { reply_markup: { inline_keyboard: [[{ text: tr(o, "🧾 View E-Invoice", "🧾 មើលវិក្កយបត្រ (E-Invoice)"), url }]] } } : {};
+    const extra = url.length <= 2e3 ? { reply_markup: { inline_keyboard: [[{ text: "🧾 View E-Receipt", url }]] } } : {};
+    const extraCust = url.length <= 2e3 ? { reply_markup: { inline_keyboard: [[{ text: tr(o, "🧾 View E-Receipt", "🧾 មើលបង្កាន់ដៃ (E-Receipt)"), url }]] } } : {};
     const state = o.paid ? "PAID" : "UNPAID";
     const head = {
       confirm: `✅ Your order <b>#${o.id}</b> is confirmed. We're preparing it now.`,
       paid: `💳 Payment received for order <b>#${o.id}</b>. Thank you!`,
       card: `💳 Thank you for your card payment for order <b>#${o.id}</b>.`,
-      update: `🧾 Your E-Invoice for order <b>#${o.id}</b> was updated.`
+      update: `🧾 Your E-Receipt for order <b>#${o.id}</b> was updated.`
     }[why] || "";
     const headKm = {
       confirm: `✅ ការកម្មង់ <b>#${o.id}</b> របស់អ្នកត្រូវបានបញ្ជាក់។ យើងកំពុងរៀបចំទំនិញឥឡូវនេះ។`,
       paid: `💳 យើងបានទទួលការបង់ប្រាក់សម្រាប់ការកម្មង់ <b>#${o.id}</b>។ អរគុណ!`,
       card: `💳 អរគុណសម្រាប់ការបង់ប្រាក់តាមកាតសម្រាប់ការកម្មង់ <b>#${o.id}</b>។`,
-      update: `🧾 វិក្កយបត្រ (E-Invoice) សម្រាប់ការកម្មង់ <b>#${o.id}</b> ត្រូវបានកែប្រែ។`
+      update: `🧾 បង្កាន់ដៃ (E-Receipt) សម្រាប់ការកម្មង់ <b>#${o.id}</b> ត្រូវបានកែប្រែ។`
     }[why] || "";
     const custText = isKm(o)
-      ? `${headKm}\n\n🧾 <b>វិក្កយបត្រ #${no}</b> — សរុប <b>${money(shop, o.total)}</b> · ${o.paid ? "បានបង់ប្រាក់ (PAID)" : "មិនទាន់បង់ (UNPAID)"}\nចុចខាងក្រោម ដើម្បីមើល ឬរក្សាទុកវិក្កយបត្រ។`
-      : `${head}\n\n🧾 <b>E-Invoice #${no}</b> — Total <b>${money(shop, o.total)}</b> · ${state}\nTap below to view or save your invoice.`;
+      ? `${headKm}\n\n🧾 <b>បង្កាន់ដៃ #${no}</b> — សរុប <b>${money(shop, o.total)}</b> · ${o.paid ? "បានបង់ប្រាក់ (PAID)" : "មិនទាន់បង់ (UNPAID)"}\nចុចខាងក្រោម ដើម្បីមើល ឬរក្សាទុកបង្កាន់ដៃ។`
+      : `${head}\n\n🧾 <b>E-Receipt #${no}</b> — Total <b>${money(shop, o.total)}</b> · ${state}\nTap below to view or save your receipt.`;
     let sentToCustomer = false;
     if (o.customerId) {
       sentToCustomer = await say(o.customerId, custText, extraCust).then(() => true, () => false);
     }
     const staffNote = sentToCustomer ? "was sent to the customer ✅"
       : o.customerId ? "could not be sent (customer blocked the bot?) — please forward it"
-      : "— website order: forward this invoice to the customer";
-    await notifyStaff((c) => say(c, `🧾 E-Invoice <b>#${no}</b> (${state}) for order <b>#${o.id}</b> (${money(shop, o.total)}) ${staffNote}.`, extra));
+      : "— website order: forward this receipt to the customer";
+    await notifyStaff((c) => say(c, `🧾 E-Receipt <b>#${no}</b> (${state}) for order <b>#${o.id}</b> (${money(shop, o.total)}) ${staffNote}.`, extra));
   }
 
   // Stock (needs the STOCK service binding to iddi-mall-admin, entrypoint StockService):
@@ -1598,7 +1600,7 @@ function makeApp(env) {
       }
       if (st === "paid") {
         if (o.delivery == null) return answer("Set the delivery fee first (tap Free for pick-up).");
-        await askReply(askChat, `💰 Order <b>#${o.id}</b> — ${money(shop, o.total)}\nReply to this message with the <b>payment reference</b> (transaction ID) or a photo of the payment receipt. The PAID E-Invoice then goes to the customer automatically.`, "Payment reference", { id: o.id, where: here, kind: "wfpay" });
+        await askReply(askChat, `💰 Order <b>#${o.id}</b> — ${money(shop, o.total)}\nReply to this message with the <b>payment reference</b> (transaction ID) or a photo of the payment receipt. The PAID E-Receipt then goes to the customer automatically.`, "Payment reference", { id: o.id, where: here, kind: "wfpay" });
         return answer("Reply with the payment reference");
       }
       if (st === "shipped" || st === "delivered") return setStatus(shop, o, st, here, q.from, answer);
@@ -1659,7 +1661,7 @@ function makeApp(env) {
       if (o.status === "cancelled") return answer(`Order #${o.id} was cancelled.`);
       if (o.delivery == null) return answer("Set the delivery fee first (tap Free for pick-up), then tap Payment received.");
       await markPaid(shop, o, here, q.from);
-      return answer(`Order #${o.id} paid — E-Invoice sent.`);
+      return answer(`Order #${o.id} paid — E-Receipt sent.`);
     }
     if (kind === "df" || kind === "bk") {
       await editKeys(kind === "df" ? feeButtons(shop, o) : sellerButtons(o));
@@ -1675,7 +1677,7 @@ function makeApp(env) {
       return answer("Type the fee as a reply");
     }
     if (!STATUS[st]) return answer("Only the shop team can do that.");
-    if (st === "confirmed" && o.delivery == null) return answer("Set the delivery fee first (tap Free for pick-up), then Confirm — the E-Invoice needs the final total.");
+    if (st === "confirmed" && o.delivery == null) return answer("Set the delivery fee first (tap Free for pick-up), then Confirm — the E-Receipt needs the final total.");
     if (st === o.status) return answer(`Order #${o.id} is already ${STATUS[st]}.`);
     return setStatus(shop, o, st, here, q.from, answer);
   }

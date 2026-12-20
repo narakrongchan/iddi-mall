@@ -5,65 +5,72 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>Invoice · ID Mall</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>E-Receipt · ID Mall</title>
 <style>
-:root{--ink:#111;--muted:#555;--line:#9a9a9a}
 *{box-sizing:border-box}
-body{margin:0;background:#efefef;color:var(--ink);font:14px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
-.wrap{padding:24px 12px 40px;display:flex;flex-direction:column;align-items:center;gap:16px}
-.receipt{position:relative;width:100%;max-width:340px;background:#fff;padding:28px 16px 36px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:12px;background:linear-gradient(-45deg,transparent 8px,#fff 0) 0 0/16px 12px repeat-x,linear-gradient(45deg,transparent 8px,#fff 0) 0 0/16px 12px repeat-x}
+body{margin:0;background:#efefef;color:#222;font:13px/1.45 "Open Sans","Kantumruy Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.km,.kmi{font-family:"Kantumruy Pro","Open Sans",system-ui,sans-serif}
+.wrap{padding:20px 10px 40px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.receipt{width:100%;max-width:560px;background:#fff;padding:22px 16px 26px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
 .c{text-align:center}
-.km{display:block;font-family:"Kantumruy Pro",system-ui,sans-serif;font-size:.8em;font-weight:500;color:#666;line-height:1.35;letter-spacing:0}
-.kmi{font-family:"Kantumruy Pro",system-ui,sans-serif;font-weight:500;color:#555}
-.title .km{color:#111;font-size:.95em;letter-spacing:0;margin-top:1px}
-.stamp .km{color:inherit;font-size:.6em;letter-spacing:0;margin-top:2px}
-th .km{font-weight:600}
-.total .km{font-size:.65em}
-.shop{font-size:22px;font-weight:800;letter-spacing:-.01em}
-.desc{font-size:11.5px;color:var(--muted);margin-top:2px}
-.title{display:inline-block;font-size:13px;font-weight:700;margin:14px 0 10px;letter-spacing:.18em;padding:4px 12px;border:1.5px solid #111;border-radius:999px}
-.meta{font-size:12.5px}
-.cust{margin-top:14px;font-size:12.5px}
-.cust div{display:flex;gap:6px}.cust b{flex:none;width:74px;font-weight:600}
-.dash{border:0;border-top:2px dashed var(--line);margin:8px 0}
-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:14px}
-th{text-align:left;font-weight:800;padding:0 0 6px}
-th.n,td.n{text-align:right;white-space:nowrap}
-th.q,td.q{text-align:center;width:36px}
-.item td{padding:2px 0}
-.iname{padding-top:8px!important;word-break:break-word;font-weight:700;font-size:13px}
-.pn{display:block;font-size:11px;font-weight:400;color:var(--muted)}
-.sn{display:block;font-size:11.5px;font-weight:600;color:#111;margin-top:1px;word-break:break-word}
-.sep td{padding:0}.sep hr{border:0;border-top:2px dashed var(--line);margin:6px 0 0}
-.sum{display:flex;justify-content:space-between;font-size:13px;padding:3px 0}
-.sum.disc > span:last-child{color:#c62828;font-weight:600}
-.was{display:block;font-size:11px;color:var(--muted);text-decoration:line-through}
-.total{font-size:17px;font-weight:800;padding:6px 0}
-.pay{margin-top:10px;font-size:12.5px}
-.stamp{display:inline-block;margin-top:14px;padding:4px 14px;border:3px solid #1b8a3a;color:#1b8a3a;font-weight:800;font-size:18px;letter-spacing:.12em;transform:rotate(-6deg);border-radius:6px}
-.stamp.unpaid{border-color:#c62828;color:#c62828}
-.thanks{margin-top:22px;font-size:11.5px}
+.logo{display:block;margin:0 auto 8px;height:44px}
+.co{font-weight:700;font-size:13.5px;line-height:1.35}
+.co .km{display:block;font-weight:600;font-size:14.5px}
+.addr{margin-top:4px;font-size:12.5px}.addr b{font-weight:700}
+.title{margin:8px 0 4px;font-weight:700;font-size:14px}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:12.5px}
+.meta > div:last-child{text-align:right}
+.meta .kmi{font-weight:500}
+table{width:100%;border-collapse:collapse;margin-top:4px;font-size:12.5px}
+thead th{background:#111;color:#fff;font:600 13px "Kantumruy Pro","Open Sans",sans-serif;padding:7px 6px;text-align:right;white-space:nowrap}
+thead th:first-child{text-align:left;padding-left:10px}
+thead th .en{display:block;font:600 9.5px "Open Sans",sans-serif;letter-spacing:.04em;opacity:.75;margin-top:-1px}
+tbody td{padding:9px 6px;text-align:right;vertical-align:top;border-bottom:1px solid #ddd;white-space:nowrap}
+tbody td:first-child{text-align:left;white-space:normal;padding-left:6px}
+.code{font-weight:600;font-size:13px;word-break:break-word}
+.sub{display:block;font-size:11.5px;color:#444;margin-top:1px}
+.sn{display:block;font-size:11px;color:#444}
+.unit{font-size:9px;color:#555;margin-left:2px}
+.qty{text-align:center;font-weight:700;padding:9px 0;border-bottom:1px solid #ddd}
+.sum{display:flex;justify-content:flex-end;gap:16px;padding:8px 6px;border-bottom:1px solid #ddd;font-weight:700}
+.sum span:first-child{text-align:right}.sum span:last-child{min-width:84px;text-align:right}
+.sum.light{font-weight:600}
+.sum.disc span:last-child{color:#c62828}
+.payrow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#f3f3f3;margin-top:10px;padding:8px 12px;font-size:12.5px}
+.tag{display:inline-block;font-weight:700;font-size:11px;letter-spacing:.06em;padding:1px 8px;border:1.5px solid #1b8a3a;color:#1b8a3a;border-radius:4px;margin-left:6px}
+.tag.unpaid{border-color:#c62828;color:#c62828}
+.dash{border:0;border-top:1.5px dashed #555;margin:12px 0 8px}
+.terms{font-size:12.5px}.terms b{display:block;margin-bottom:2px}
+.thanks{font-size:12.5px;line-height:1.5}.thanks .kmi{font-size:13.5px}
 .btns{display:flex;gap:10px}
-.btns button{font:600 14px "Inter",system-ui,sans-serif;padding:11px 18px;border-radius:999px;border:0;background:#111;color:#fff}
+.btns button{font:600 14px "Open Sans",system-ui,sans-serif;padding:11px 18px;border-radius:999px;border:0;background:#111;color:#fff}
 .err{max-width:340px;background:#fff;padding:20px;text-align:center}
-@media print{body{background:#fff}.btns{display:none}.receipt{box-shadow:none}.wrap{padding:0}}
+@media (max-width:420px){thead th{padding:7px 3px;font-size:12px}tbody td{padding:9px 3px}.sum span:last-child{min-width:70px}}
+@media print{body{background:#fff}.btns{display:none}.receipt{box-shadow:none;max-width:none}.wrap{padding:0}thead th,.payrow{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
 <script>
-/* Invoice data travels in the URL hash (base64url JSON), so it never reaches a server.
-   Shape: { n:"000001", t:"2026-11-20T21:54:00+07:00", name, phone, addr,
-            items:[[name, partNumber, price, qty, salePrice?|null, serialOrOrigin?]], disc?:number (extra discount $),
-            fee:number|null, pay:"transfer"|"cod", paid:true } */
-const SHOP = { name: "ID Mall", desc: "Nike, UA and On distributor in Cambodia", phone: "+855 17 670 789" };
+/* E-Receipt. Its data travels in the URL hash (base64url JSON), so it never reaches a server.
+   Shape: { n:"000001", no:"OL26/000001", t:"2026-11-20T21:54:00+07:00", name, phone, addr, by:"salesperson",
+            items:[[name, partNumber, normalPrice, qty, salePrice?|null, serial?|null, brand?, unit?]],
+            disc?:number (extra order discount $), fee:number|null, pay:"transfer"|"cod", paid:true, rate?:KHR per USD } */
+const CO = {
+  en: "ID DISTRIBUTION & INVESTMENT CO.,LTD",
+  km: "ក្រុមហ៊ុន អាយឌី ឌីស្ទ្រីប៊ុយសិន អិនវេសមិន ឯ.ក",
+  vat: "K002-902204159",
+  office: "HEAD QUARTER",
+  phone: "017 670 789",
+  address: "#68BEO1, Street 384, Sangkat Toul Svay Prey 2, Khan Beong Keng Kong 3",
+  shop: "ID Mall"
+};
 const app = document.getElementById("app");
 const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const bi = (en, km) => { const s = h("span"); s.append(document.createTextNode(en), h("span", "km", km)); return s; };
-const ki = (en, km) => { const s = h("span"); s.append(document.createTextNode(en + " "), h("span", "kmi", "(" + km + ")")); return s; };
+const kv = (km, en, v) => { const x = h("div"); x.append(h("span", "kmi", km), document.createTextNode(en ? " " + en : ""), document.createTextNode(" : " + v)); return x; };
 const fmt = n => Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const r2 = n => Math.round(n * 100) / 100;
 function decode(s){
   s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "=";
   const bin = atob(s), bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
@@ -72,69 +79,82 @@ function decode(s){
 let d = null;
 try { d = decode(location.hash.slice(1)); } catch {}
 if (!d || !Array.isArray(d.items)){
-  app.appendChild(h("div", "err", "This invoice link is incomplete. Please open it again from the message our bot sent you."));
+  app.appendChild(h("div", "err", "This receipt link is incomplete. Please open it again from the message our bot sent you."));
 } else {
   const when = d.t ? new Date(d.t) : new Date();
+  const P = (o) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Phnom_Penh", ...o }).format(when);
+  const dateText = P({ day: "2-digit", month: "2-digit", year: "numeric" }) + " " + P({ hour: "2-digit", minute: "2-digit", hour12: false });
+  const no = d.no || ("OL" + P({ year: "2-digit" }) + "/" + String(d.n || "").padStart(6, "0"));
   const r = h("div", "receipt");
-  const top = h("div", "c");
-  top.append(h("div", "shop", SHOP.name), h("div", "desc", SHOP.desc), (() => { const t = h("div", "title"); t.appendChild(bi("E-INVOICE", "វិក្កយបត្រ")); return t; })());
-  const meta = h("div", "meta");
-  meta.append(
-    (() => { const x = h("div"); x.append(ki("Invoice No.", "លេខវិក្កយបត្រ"), document.createTextNode(": #" + String(d.n || "").padStart(6, "0"))); return x; })(),
-    (() => { const x = h("div"); x.append(ki("Date", "កាលបរិច្ឆេទ"), document.createTextNode(": " + when.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric", timeZone: "Asia/Phnom_Penh" }))); return x; })(),
-    (() => { const x = h("div"); x.append(ki("Time", "ម៉ោង"), document.createTextNode(": " + when.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Phnom_Penh" }))); return x; })()
-  );
-  top.appendChild(meta); r.appendChild(top);
 
-  const cust = h("div", "cust");
-  const row = (k, km, v) => { if (!v) return; const x = h("div"), b = h("b"); b.appendChild(bi(k, km)); x.append(b, h("span", "", v)); cust.appendChild(x); };
-  row("Customer", "អតិថិជន", d.name); row("Phone", "ទូរស័ព្ទ", d.phone); row("Deliver to", "ដឹកជញ្ជូនទៅ", d.addr);
-  if (cust.children.length){ r.appendChild(h("hr", "dash")); r.appendChild(cust); }
+  const top = h("div", "c");
+  const logo = h("img", "logo"); logo.src = "images/id-logo.png"; logo.alt = "ID";
+  const co = h("div", "co"); co.append(document.createTextNode(CO.en), h("span", "km", CO.km), document.createTextNode("VATTIN: " + CO.vat));
+  top.append(logo, co); r.appendChild(top);
+  const ad = h("div", "addr"); ad.append(h("b", "", CO.office), document.createTextNode(" | " + CO.phone + " | " + CO.address)); r.appendChild(ad);
+  const ti = h("div", "title c"); ti.append(h("span", "kmi", "បង្កាន់ដៃ"), document.createTextNode("/E-RECEIPT")); r.appendChild(ti);
+
+  const meta = h("div", "meta"), L = h("div"), R = h("div");
+  L.append(kv("អតិថិជន", "", d.name || "អតិថិជនទូទៅ"));
+  if (d.phone) L.append(kv("ទូរស័ព្ទ", "", d.phone));
+  L.append(kv("អ្នកលក់", "", (d.by ? d.by + " " : "") + "(Online)"));
+  R.append(kv("វិក្កយបត្រ", "", no), kv("កាលបរិច្ឆេទ", "", dateText));
+  meta.append(L, R); r.appendChild(meta);
+  if (d.addr) { const a = h("div", "meta"); a.appendChild(kv("ដឹកជញ្ជូនទៅ", "", d.addr)); r.appendChild(a); }
 
   const t = h("table"), hr = h("tr");
-  const th = (cls, en, km) => { const x = h("th", cls); x.appendChild(bi(en, km)); return x; };
-  hr.append(th("", "Product", "ទំនិញ"), th("n", "Price", "តម្លៃ"), th("q", "QTY", "ចំនួន"), th("n", "Amount", "ទឹកប្រាក់"));
+  [["បរិយាយ", "Description"], ["ចំនួន", "Qty"], ["តម្លៃ", "Price"], ["បញ្ចុះថ្លៃ", "Disc."], ["សរុប", "Total"]].forEach(([km, en]) => { const x = h("th", "", km); x.appendChild(h("span", "en", en)); hr.appendChild(x); });
   const thead = h("thead"); thead.appendChild(hr); t.appendChild(thead);
-  const tb = h("tbody"); const sepRow = () => { const s = h("tr", "sep"), c = h("td"); c.colSpan = 4; c.appendChild(h("hr")); s.appendChild(c); return s; };
-  tb.appendChild(sepRow());
-  let sub = 0, itemDisc = 0;
-  d.items.forEach(([name, pn, rate, qty, sale, sn], i) => {
-    const amt = Number(rate) * Number(qty); sub += amt;
-    if (typeof sale === "number" && sale < rate) itemDisc += (rate - sale) * Number(qty);
-    const a = h("tr", "item"), nc = h("td", "iname"); nc.colSpan = 4; nc.textContent = (i + 1) + "." + name;
-    if (pn) nc.appendChild(h("span", "pn", "P/N " + pn));
-    if (sn){ const x = h("span", "sn"); x.append(document.createTextNode("S/N "), h("span", "kmi", "(លេខស៊េរី)"), document.createTextNode(": " + sn)); nc.appendChild(x); }
-    a.appendChild(nc); tb.appendChild(a);
-    const b = h("tr", "item"); b.append(h("td"), h("td", "n", fmt(rate)), h("td", "q", String(qty)), h("td", "n", fmt(amt)));
-    tb.appendChild(b); tb.appendChild(sepRow());
+  const tb = h("tbody");
+  let items = 0, qtyAll = 0;
+  d.items.forEach(([name, pn, rate, qty, sale, sn, brand, unit], i) => {
+    rate = Number(rate); qty = Number(qty);
+    const price = typeof sale === "number" && sale < rate ? sale : rate;
+    const line = r2(price * qty); items += line; qtyAll += qty;
+    const pct = price < rate ? Math.round((1 - price / rate) * 100) + "%" : "";
+    const tr = h("tr"), c0 = h("td");
+    c0.appendChild(h("span", "code", (i + 1) + ". " + (pn || name)));
+    c0.appendChild(h("span", "sub", pn ? (brand ? brand + " | " : "") + name : (brand || "")));
+    if (sn) c0.appendChild(h("span", "sn", "S/N: " + sn));
+    const cq = h("td"); cq.append(document.createTextNode(fmt(qty)), h("span", "unit", unit || "PCS"));
+    tr.append(c0, cq, h("td", "", fmt(rate)), h("td", "", pct), h("td", "", fmt(line)));
+    tb.appendChild(tr);
   });
   t.appendChild(tb); r.appendChild(t);
+  r.appendChild(h("div", "qty", "QTY :" + fmt(qtyAll)));
 
-  const fee = typeof d.fee === "number" ? d.fee : 0;
-  const disc = Math.round((itemDisc + (Number(d.disc) || 0)) * 100) / 100;
-  const sums = h("div");
-  const line = (k, v, cls) => { const x = h("div", "sum" + (cls ? " " + cls : "")); const l = h("span"); l.appendChild(k); x.append(l, h("span", "", v)); sums.appendChild(x); };
-  line(ki("Subtotal", "សរុបរង"), "$" + fmt(sub));
-  line(ki("Discount", "បញ្ចុះតម្លៃ"), disc ? "−$" + fmt(disc) : "$0.00", "disc");
-  line(ki("Delivery", "ថ្លៃដឹកជញ្ជូន"), typeof d.fee === "number" ? "$" + fmt(fee) : "—");
-  sums.appendChild(h("hr", "dash"));
-  line(ki("Total", "សរុបរួម"), "$" + fmt(sub - disc + fee), "total");
-  sums.appendChild(h("hr", "dash"));
-  r.appendChild(sums);
+  const disc = r2(Number(d.disc) || 0), fee = typeof d.fee === "number" ? d.fee : 0;
+  const total = r2(items - disc + fee), rate = Number(d.rate) || 4150;
+  const sum = (k, v, cls) => { const x = h("div", "sum" + (cls ? " " + cls : "")); x.append(h("span", "", k), h("span", "", v)); r.appendChild(x); };
+  if (disc) sum("Discount (USD):", "−" + fmt(disc), "light disc");
+  sum("Delivery (USD):", typeof d.fee === "number" ? fmt(fee) : "—", "light");
+  sum("Total (VAT Included) (USD):", fmt(total));
+  sum("Grand Total (USD):", fmt(total));
+  sum("Grand Total (KHR):", (Math.round(total * rate / 100) * 100).toLocaleString("en-US"));
 
-  const pay = h("div", "pay c");
-  const pm = h("div"); pm.append(ki("Payment", "ការទូទាត់"), document.createTextNode(": "), d.pay === "cod" ? ki("Cash on Delivery", "បង់ប្រាក់ពេលទទួលទំនិញ") : ki("Bank Transfer", "ផ្ទេរតាមធនាគារ")); pay.appendChild(pm);
-  const st = h("div", "stamp" + (d.paid ? "" : " unpaid")); st.appendChild(d.paid ? bi("PAID", "បានបង់ប្រាក់") : bi("UNPAID", "មិនទាន់បង់")); pay.appendChild(st);
-  r.appendChild(pay);
+  const pr = h("div", "payrow");
+  const pm = d.pay === "cod" ? "Cash on Delivery" : "Bank Transfer (ABA / KHQR)";
+  const p1 = h("span", "", pm + ": " + fmt(total));
+  const st = h("span", "tag" + (d.paid ? "" : " unpaid"), d.paid ? "PAID" : "NOT PAID YET"); p1.appendChild(st);
+  pr.append(p1, h("span", "", "Rate: " + rate.toLocaleString("en-US") + " KHR/USD"));
+  r.appendChild(pr);
 
-  const foot = h("div", "thanks c");
-  foot.append(h("div", "", "Thank you for your purchase!"), h("div", "kmi", "សូមអរគុណសម្រាប់ការទិញទំនិញ!"), h("div", "", SHOP.phone));
-  r.appendChild(foot);
+  r.appendChild(h("hr", "dash"));
+  const terms = h("div", "terms");
+  terms.append(h("b", "", "Terms & Conditions:"),
+    h("div", "", "Merchandise bought is non-refundable."),
+    h("div", "", "Merchandise bought can only be exchanged within 7 days with receipt and in unused condition with complete packaging."),
+    h("div", "", "Discounted and gift merchandise are non-refundable and non-exchangeable."));
+  r.appendChild(terms);
+  r.appendChild(h("hr", "dash"));
+  const th = h("div", "thanks c");
+  th.append(h("div", "kmi", "អរគុណសំរាប់ការជាវទំនិញពីហាងយើងខ្ញុំ។"), h("div", "", "Thank you for shopping with us!"), h("div", "kmi", "សូមអញ្ជើញមកម្តងទៀត"), h("div", "", "Please come again!"));
+  r.appendChild(th);
   app.appendChild(r);
 
-  const btns = h("div", "btns"), pr = h("button", "", "Save / Print");
-  pr.onclick = () => window.print(); btns.appendChild(pr); app.appendChild(btns);
-  document.title = "Invoice #" + String(d.n || "").padStart(6, "0") + " · " + SHOP.name;
+  const btns = h("div", "btns"), b = h("button", "", "Save / Print");
+  b.onclick = () => window.print(); btns.appendChild(b); app.appendChild(btns);
+  document.title = "E-Receipt " + no + " · " + CO.shop;
 }
 </script>
 </body>
