@@ -171,6 +171,7 @@ input[type=password]{margin-bottom:0}
           <label class="field"><span>Brand</span><select id="dBrand"></select></label>
           <label class="field"><span>Gender</span><select id="dGender"><option value="">(not set)</option><option>Women</option><option>Men</option><option>Kids</option><option>Unisex</option></select></label>
           <label class="field"><span>Season (reports only, not shown in the shop)</span><input type="text" id="dSeason" maxlength="20" placeholder="SU26"></label>
+          <div class="field"><span>Outfit builder picture (optional): a PNG with a see-through background and no model, so it can be drawn on the mannequin</span><div style="display:flex;gap:10px;align-items:center;margin-top:6px"><img id="dCutImg" alt="" style="width:64px;height:64px;object-fit:contain;background:#eee;display:none"><input type="file" id="dCutFile" accept="image/png,image/webp"><button type="button" class="btn" id="dCutDel" style="display:none">Remove</button></div><input type="hidden" id="dCut"></div>
           <label class="field"><span>Sizes (comma separated, e.g. S, M, L, XL)</span><input type="text" id="dSizes" maxlength="300"></label>
           <label class="field"><span>Product code (SKU)</span><input type="text" id="dSku" maxlength="40"></label>
           <label class="field"><span>Price (USD)</span><input type="number" id="dPrice" min="0" step="0.01"></label>
@@ -855,7 +856,7 @@ function fillBrandSelect(sel, val){
 function fillDetails(){
   $("dName").value = current.name; fillBrandSelect($("dBrand"), current.brand);
   $("dSku").value = current.sku || ""; $("dPrice").value = current.price ?? "";
-  $("dGender").value = current.gender || ""; $("dSeason").value = current.season || ""; $("dSizes").value = current.options ? (current.options.Size || []).join(", ") : (current.sizes || "");
+  $("dGender").value = current.gender || ""; $("dSeason").value = current.season || ""; showCut(current.cutout || ""); $("dSizes").value = current.options ? (current.options.Size || []).join(", ") : (current.sizes || "");
   $("dFit").value = current.sizeFit || ""; $("dCare").value = current.care || ""; $("dRevs").value = current.reviewsText || ""; $("dQa").value = current.qaText || "";
   $("dBest").checked = !!current.bestSeller; $("dNew").checked = !!current.isNew;
   $("dSale").value = current.discountPrice ?? ""; $("dCond").value = current.condition || "";
@@ -869,16 +870,31 @@ function syncStock(){
   if (q !== "") $("dStock").checked = Number(q) > 0;
 }
 $("dQty").oninput = syncStock;
+function showCut(path){ $("dCut").value = path; const i = $("dCutImg"); i.style.display = path ? "" : "none"; if (path) i.src = srcOf(path); $("dCutDel").style.display = path ? "" : "none"; $("dCutFile").value = ""; }
+function shrinkPng(file, max){
+  return new Promise((resolve, reject) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); resolve(c.toDataURL("image/png")); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Could not read " + file.name)); };
+    img.src = url;
+  });
+}
+$("dCutFile").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { msgFor($("dMsg"), "Uploading picture…"); const data = await shrinkPng(f, 900); const j = await api("/upload", { folder: "cutouts", image: data }); localPreview[j.path] = data; showCut(j.path); msgFor($("dMsg"), "Picture ready. Press Save to put it in the shop.", true); }
+  catch (err) { msgFor($("dMsg"), err.message || "Upload failed"); }
+};
+$("dCutDel").onclick = () => showCut("");
 $("dSave").onclick = async () => {
   msgFor($("dMsg"), "Saving…"); $("dSave").disabled = true;
   try {
     const j = await api("/product/save", { id: current.id, name: $("dName").value, brand: $("dBrand").value, sku: $("dSku").value,
       price: $("dPrice").value, discountPrice: $("dSale").value, condition: $("dCond").value, description: $("dDesc").value, inStock: $("dStock").checked, stock: $("dQty").value.trim(),
-      gender: $("dGender").value, season: $("dSeason").value.trim(), sizes: $("dSizes").value, bestSeller: $("dBest").checked, isNew: $("dNew").checked,
+      gender: $("dGender").value, season: $("dSeason").value.trim(), cutout: $("dCut").value, sizes: $("dSizes").value, bestSeller: $("dBest").checked, isNew: $("dNew").checked,
       sizeFit: $("dFit").value, care: $("dCare").value, reviewsText: $("dRevs").value, qaText: $("dQa").value });
     const p = j.product;
     Object.assign(current, { sizeFit: p.sizeFit || "", care: p.care || "", reviewsText: (p.reviews || []).map(r => [r.name || "", r.rating || "", r.text].join(" | ")).join("\n"), qaText: (p.qa || []).map(x => x.q + (x.a ? " | " + x.a : "")).join("\n") });
-    current.options = p.options || {}; current.bestSeller = !!p.bestSeller; current.isNew = !!p.isNew; if (p.gender) current.gender = p.gender; else delete current.gender; if (p.season) current.season = p.season; else delete current.season;
+    current.options = p.options || {}; current.bestSeller = !!p.bestSeller; current.isNew = !!p.isNew; if (p.gender) current.gender = p.gender; else delete current.gender; if (p.season) current.season = p.season; else delete current.season; if (p.cutout) current.cutout = p.cutout; else delete current.cutout;
     Object.assign(current, { name: p.name, brand: p.brand, sku: p.sku || "", price: p.price, discountPrice: p.discountPrice, condition: p.condition || "", description: p.description, inStock: p.inStock });
     if (typeof p.stock === "number") current.stock = p.stock; else delete current.stock;
     if (p.discountPrice === undefined) delete current.discountPrice;

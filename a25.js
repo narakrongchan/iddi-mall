@@ -38,13 +38,16 @@ const body = `M${L(8)} 80 Q${L(9)} 94 ${L(12)} 100 Q${L(sh-6)} 102 ${L(sh)} 114 
 const arm = s => { const x = c + s * sh; return `M${x-s*6} 112 Q${x+s*12} 116 ${x+s*13} 150 L${x+s*18} 232 Q${x+s*21} 262 ${x+s*22} 300 Q${x+s*24} 320 ${x+s*19} 338 Q${x+s*13} 346 ${x+s*10} 334 Q${x+s*8} 318 ${x+s*8} 300 L${x+s*4} 238 Q${x} 200 ${x-s*4} 162 Z`; };
 return `<svg viewBox="0 0 200 620" class="ofig" aria-hidden="true"><defs><linearGradient id="ofg${w ? "w" : "m"}" x1="0" x2="1"><stop offset="0" stop-color="#d6d6d6"/><stop offset=".5" stop-color="#f7f7f7"/><stop offset="1" stop-color="#cdcdcd"/></linearGradient></defs><g fill="url(#ofg${w ? "w" : "m"})" stroke="#b0b0b0" stroke-width="1.1" stroke-linejoin="round"><path d="${arm(-1)}"/><path d="${arm(1)}"/><path d="${body}"/><ellipse cx="100" cy="50" rx="22" ry="29"/></g></svg>`;
 }
-// Where each slot's product photo sits on the figure (percent of the stage).
+// Where each slot sits (percent of the stage). "on" = drawn on the figure (only for a
+// see-through cut-out photo, p.cutout); "card" = photo card beside the figure, joined to
+// the body part ("dot") by a thin line, so the mannequin always stays visible.
 const OUT_POS = {
-acc: { x: 82, y: 13, w: 26 },
-top: { x: 50, y: 30, w: 50 },
-bottom: { x: 50, y: 60, w: 44 },
-shoes: { x: 50, y: 92, w: 38 }
+acc: { on: { x: 70, y: 36, w: 22 }, card: { x: 82, y: 15 }, dot: { x: 57, y: 22 } },
+top: { on: { x: 50, y: 34, w: 36 }, card: { x: 18, y: 34 }, dot: { x: 50, y: 29 } },
+bottom: { on: { x: 50, y: 63, w: 38 }, card: { x: 82, y: 60 }, dot: { x: 50, y: 60 } },
+shoes: { on: { x: 50, y: 93, w: 34 }, card: { x: 18, y: 84 }, dot: { x: 50, y: 93 } }
 };
+const outCut = p => (p && typeof p.cutout === "string" && p.cutout) ? p.cutout : "";
 
 function outfitBlock(){
 if (!(shop.products || []).length || shop.outfitBuilder === false) return null;
@@ -68,12 +71,29 @@ function sizeKey(k){ return outState.g + ":" + k; }
 function paint(){
 [...sw.children].forEach(b => b.classList.toggle("on", b.dataset.g === outState.g));
 stage.innerHTML = outFigure(outState.g);
+const lines = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+lines.setAttribute("class", "oflines"); lines.setAttribute("viewBox", "0 0 100 100"); lines.setAttribute("preserveAspectRatio", "none");
+stage.appendChild(lines);
 OUT_SLOTS.forEach(s => {
-const p = chosenProduct(s.k), pos = OUT_POS[s.k];
+const p = chosenProduct(s.k), pos = OUT_POS[s.k], cut = outCut(p);
+if (cut){
+const on = el("button", "ofon " + s.k); on.type = "button";
+Object.assign(on.style, { left: pos.on.x + "%", top: pos.on.y + "%", width: pos.on.w + "%" });
+on.setAttribute("aria-label", "Change " + s.label);
+const im = el("img"); im.src = cut; im.alt = p.name; on.appendChild(im); on.onclick = () => pick(s);
+stage.appendChild(on);
+return;
+}
+const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+ln.setAttribute("x1", pos.dot.x); ln.setAttribute("y1", pos.dot.y); ln.setAttribute("x2", pos.card.x); ln.setAttribute("y2", pos.card.y);
+ln.setAttribute("vector-effect", "non-scaling-stroke"); if (!p) ln.setAttribute("stroke-dasharray", "3 3");
+lines.appendChild(ln);
+const dot = el("span", "ofdot" + (p ? " has" : "")); Object.assign(dot.style, { left: pos.dot.x + "%", top: pos.dot.y + "%" });
+stage.appendChild(dot);
 const b = el("button", "ofspot " + s.k + (p ? " has" : "")); b.type = "button";
-Object.assign(b.style, { left: pos.x + "%", top: pos.y + "%", width: pos.w + "%" });
+Object.assign(b.style, { left: pos.card.x + "%", top: pos.card.y + "%" });
 b.setAttribute("aria-label", (p ? "Change " : "Choose ") + s.label);
-if (p){ const im = el("img"); im.src = photos(p)[0]; im.alt = p.name; im.loading = "lazy"; b.appendChild(im); }
+if (p){ const im = el("img"); im.src = photos(p)[0]; im.alt = p.name; im.loading = "lazy"; b.append(im, el("span", "oftag", outT(s.label, s.km))); }
 else { b.append(el("span", "ofplus", "+"), el("span", "oflab", outT(s.label, s.km))); }
 b.onclick = () => pick(s);
 stage.appendChild(b);

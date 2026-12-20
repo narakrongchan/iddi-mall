@@ -245,6 +245,7 @@ function applyDetails(p, b, d) {
   if (b.bestSeller !== undefined) { if (b.bestSeller) p.bestSeller = true; else delete p.bestSeller; }
   if (b.isNew !== undefined) { if (b.isNew) p.isNew = true; else delete p.isNew; }
   if (b.season !== undefined) { const v = clean(b.season, 20).toUpperCase(); if (v) p.season = v; else delete p.season; }
+  if (b.cutout !== undefined) { const v = okImagePath(b.cutout, "cutouts"); if (v) p.cutout = v; else delete p.cutout; } // see-through photo for the outfit builder
   const longText = v => Array.from(String(v == null ? "" : v), c => c.charCodeAt(0) < 32 && c !== "\n" ? " " : c).join("").trim().slice(0, 2000);
   if (b.sizeFit !== undefined) { const v = longText(b.sizeFit); if (v) p.sizeFit = v; else delete p.sizeFit; }
   if (b.care !== undefined) { const v = longText(b.care); if (v) p.care = v; else delete p.care; }
@@ -569,7 +570,7 @@ export default {
           brands: (data.brands || []).map(b => typeof b === "string" ? { name: b } : b),
           khrRate: Number(data.khrRate) || 4150,
           me, teamReady: !!env.TEAM,
-          extra: Object.fromEntries(data.products.map(p => [p.id, { price: p.price, discountPrice: p.discountPrice, inStock: p.inStock !== false, ...(typeof p.stock === "number" ? { stock: p.stock } : {}), description: p.description || "", sku: p.sku || "", condition: p.condition || "", gender: p.gender || "", season: p.season || "", sizes: ((p.options || {}).Size || []).join(", "), bestSeller: !!p.bestSeller, isNew: !!p.isNew, sizeFit: p.sizeFit || "", care: p.care || "",
+          extra: Object.fromEntries(data.products.map(p => [p.id, { price: p.price, discountPrice: p.discountPrice, inStock: p.inStock !== false, ...(typeof p.stock === "number" ? { stock: p.stock } : {}), description: p.description || "", sku: p.sku || "", condition: p.condition || "", gender: p.gender || "", season: p.season || "", cutout: p.cutout || "", sizes: ((p.options || {}).Size || []).join(", "), bestSeller: !!p.bestSeller, isNew: !!p.isNew, sizeFit: p.sizeFit || "", care: p.care || "",
             reviewsText: (p.reviews || []).map(r => [r.name || "", r.rating || "", r.text].join(" | ")).join("\n"), qaText: (p.qa || []).map(x => x.q + (x.a ? " | " + x.a : "")).join("\n") }])),
         }, 200, origin);
       }
@@ -578,7 +579,7 @@ export default {
       // used once the category or banner list is saved.
       if (request.method === "POST" && url.pathname === "/upload") {
         const body = await request.json();
-        const folder = ["banners", "categories", "brands", "looks"].includes(body.folder) ? body.folder : "";
+        const folder = ["banners", "categories", "brands", "looks", "cutouts"].includes(body.folder) ? body.folder : "";
         const m = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(body.image || "");
         if (!folder || !m) return json({ error: "Bad request" }, 400, origin);
         if (m[2].length * 0.75 > MAX_BYTES) return json({ error: "Picture is too large (max 3 MB)" }, 400, origin);
