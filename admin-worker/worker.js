@@ -166,6 +166,25 @@ function cleanHome(b, d) {
     d.posters = out;
   }
   if (b.postersTitle !== undefined) { const t = clean(b.postersTitle, 40); if (t) d.postersTitle = t; else delete d.postersTitle; }
+  // "Try the Look": styled looks, each a photo (optional) + 1–6 products with pin positions in %.
+  if (Array.isArray(b.looks)) {
+    const ids = new Set((d.products || []).map(x => x.id));
+    const out = b.looks.slice(0, 12).map(l => {
+      l = l && typeof l === "object" ? l : {};
+      const o = { title: clean(l.title, 40) };
+      if (typeof l.photo === "string" && (okImagePath(l.photo, "looks") || okImagePath(l.photo, "banners") || /^https:\/\/[^\s"<>]+$/.test(l.photo))) o.photo = l.photo.slice(0, 400);
+      o.pieces = (Array.isArray(l.pieces) ? l.pieces : []).slice(0, 6).map(x => {
+        const pc = { product: String(x && x.product || "") };
+        const px = Number(x && x.x), py = Number(x && x.y);
+        if (x && x.x !== undefined && x.x !== "" && px >= 0 && px <= 100 && py >= 0 && py <= 100) { pc.x = Math.round(px * 10) / 10; pc.y = Math.round(py * 10) / 10; }
+        return pc;
+      }).filter(pc => ids.has(pc.product));
+      return o;
+    }).filter(o => o.pieces.length);
+    if (out.length) d.looks = out; else delete d.looks;
+  }
+  if (b.looksTitle !== undefined) { const t = clean(b.looksTitle, 40); if (t) d.looksTitle = t; else delete d.looksTitle; }
+  if (b.looksText !== undefined) { const t = clean(b.looksText, 160); if (t) d.looksText = t; else delete d.looksText; }
   if (Array.isArray(b.reviews)) {
     const r = b.reviews.map(x => {
       const o = { name: clean(x && x.name, 60), text: clean(x && x.text, 600) };
@@ -546,7 +565,7 @@ export default {
           products: data.products.map(p => ({ id: p.id, name: p.name, brand: p.brand, category: p.category, subcategory: p.subcategory || "", images: p.images || [], ...(p.style ? { style: p.style } : {}), ...(p.colorCode ? { colorCode: p.colorCode } : {}), ...(p.colorName ? { colorName: p.colorName } : {}), ...(p.soldOutAt ? { soldOutAt: p.soldOutAt } : {}) })),
           categories: (data.categories || []).map(c => typeof c === "string" ? { name: c, subcategories: [] } : c),
           banners: data.banners || [],
-          home: { ticker: data.ticker || [], promo: data.promo || null, posters: data.posters || [], postersTitle: data.postersTitle || "", reviews: data.reviews || [] },
+          home: { ticker: data.ticker || [], promo: data.promo || null, posters: data.posters || [], postersTitle: data.postersTitle || "", reviews: data.reviews || [], looks: data.looks || [], looksTitle: data.looksTitle || "", looksText: data.looksText || "" },
           brands: (data.brands || []).map(b => typeof b === "string" ? { name: b } : b),
           khrRate: Number(data.khrRate) || 4150,
           me, teamReady: !!env.TEAM,
@@ -559,7 +578,7 @@ export default {
       // used once the category or banner list is saved.
       if (request.method === "POST" && url.pathname === "/upload") {
         const body = await request.json();
-        const folder = ["banners", "categories", "brands"].includes(body.folder) ? body.folder : "";
+        const folder = ["banners", "categories", "brands", "looks"].includes(body.folder) ? body.folder : "";
         const m = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(body.image || "");
         if (!folder || !m) return json({ error: "Bad request" }, 400, origin);
         if (m[2].length * 0.75 > MAX_BYTES) return json({ error: "Picture is too large (max 3 MB)" }, 400, origin);
@@ -697,7 +716,7 @@ export default {
         const body = await request.json();
         const home = await updateProducts(env, "Admin: update home page", d => {
           cleanHome(body, d);
-          return { ticker: d.ticker || [], promo: d.promo || null, posters: d.posters || [], postersTitle: d.postersTitle || "", reviews: d.reviews || [] };
+          return { ticker: d.ticker || [], promo: d.promo || null, posters: d.posters || [], postersTitle: d.postersTitle || "", reviews: d.reviews || [], looks: d.looks || [], looksTitle: d.looksTitle || "", looksText: d.looksText || "" };
         });
         return json({ ok: true, home }, 200, origin);
       }

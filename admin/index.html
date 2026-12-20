@@ -52,6 +52,15 @@ input[type=text],input[type=date],input[type=number],textarea{width:100%;padding
 .mini{border:0;background:#e9eaee;border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;flex:none}
 .mini.red{background:#fdecea;color:#c62828}
 .count{font-size:12px;color:#667;flex:none;min-width:52px;text-align:right}
+.lkprev{position:relative;display:inline-block;max-width:100%;margin-bottom:8px;cursor:crosshair;line-height:0}
+.lkprev img{max-height:420px;max-width:100%;border-radius:10px;display:block}
+.lkprev .pin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;color:#111;font:700 12px/26px system-ui,sans-serif;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.35);pointer-events:none}
+.lkprev .pin.on{background:#111;color:#fff;outline:3px solid #fff}
+.lkpc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid #e3e5ea}
+.lkpc .n{width:24px;height:24px;border-radius:50%;background:#111;color:#fff;font:700 12px/24px system-ui,sans-serif;text-align:center;flex:none}
+.lkpc input{flex:1;min-width:200px}
+.lkpc .thumb{width:40px;height:40px;object-fit:contain;background:#f5f5f5;border-radius:6px}
+.lkpc .mini.on{background:#111;color:#fff}
 .bprev{width:100%;aspect-ratio:3/1;border-radius:10px;overflow:hidden;background:#e9eaee;display:flex;align-items:center;justify-content:center;color:#fff;margin-bottom:8px;cursor:pointer}
 .bprev img{width:100%;height:100%;object-fit:cover}
 .bprev .t{padding:16px;font-weight:700;font-size:18px;text-align:left;width:100%}
@@ -263,6 +272,17 @@ input[type=password]{margin-bottom:0}
         <label class="field"><span>Row title</span><input type="text" id="hPTitle" maxlength="40" placeholder="Trending"></label>
         <div id="posterList"></div>
         <button class="btn gray" id="addPoster" type="button">+ Add poster</button>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">Try the Look</h2>
+        <p class="muted">Styled looks on the home page. Customers tap a piece, pick sizes and add one piece or the whole look to the bag. Add a <b>model photo</b> (portrait, about <b>1200 × 1500 px</b>) and put a pin on each piece. With no photo, the pieces' own product photos are laid out together. Sold-out pieces are hidden automatically.</p>
+        <div class="grid2">
+          <label class="field"><span>Section title</span><input type="text" id="hLTitle" maxlength="40" placeholder="Try the Look"></label>
+          <label class="field"><span>Text under the title</span><input type="text" id="hLText" maxlength="160" placeholder="Looks styled head to toe. Tap a piece to shop it."></label>
+        </div>
+        <datalist id="lookProds"></datalist>
+        <div id="lookList"></div>
+        <button class="btn gray" id="addLook" type="button">+ Add look</button>
       </div>
       <div class="card">
         <h2 style="margin-top:0">Customer reviews</h2>
@@ -676,7 +696,7 @@ function renderHome(){
   targetOptions().forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; t.appendChild(o); });
   t.value = pr.product ? "prod:" + pr.product : pr.category ? "cat:" + pr.category : "";
   showPromoPhoto(); showPromoVideo();
-  renderPosters(); renderRevs();
+  renderPosters(); renderRevs(); renderLooks();
 }
 function showPromoPhoto(){
   const pv = $("hPhoto"); pv.innerHTML = ""; pv.style.background = ""; const ph = home.promo.photo;
@@ -745,13 +765,79 @@ function renderRevs(){
   });
 }
 $("addRev").onclick = () => { home.reviews = home.reviews || []; home.reviews.push({ name: "", rating: 5, text: "" }); renderRevs(); $("revList").lastElementChild.scrollIntoView({ behavior: "smooth", block: "center" }); };
+// ---------- Try the Look ----------
+let lookActive = null; // { look index, piece index } waiting for a click on the photo
+function lookProdLabel(p){ return p.name + (p.colorName ? " · " + p.colorName : "") + " (" + (p.sku || p.id).toUpperCase() + ")"; }
+function renderLooks(){
+  $("hLTitle").value = home.looksTitle || ""; $("hLText").value = home.looksText || "";
+  const dl = $("lookProds"); dl.innerHTML = "";
+  products.forEach(p => { const o = document.createElement("option"); o.value = p.id; o.label = lookProdLabel(p); o.textContent = lookProdLabel(p); dl.appendChild(o); });
+  const box = $("lookList"); box.innerHTML = "";
+  home.looks = home.looks || [];
+  if (!home.looks.length) box.innerHTML = '<p class="muted">No looks yet. The Try the Look section is hidden in the shop until you add one.</p>';
+  home.looks.forEach((l, li) => {
+    l.pieces = l.pieces || [];
+    const d = document.createElement("div"); d.className = "cat";
+    d.appendChild(field("Look name (e.g. Studio Day)", textBox(l.title, "e.g. Studio Day", v => l.title = v)));
+    if (l.photo) {
+      const pv = document.createElement("div"); pv.className = "lkprev"; pv.title = "Click on a piece to place its pin";
+      const im = document.createElement("img"); im.src = srcOf(l.photo); im.alt = ""; pv.appendChild(im);
+      l.pieces.forEach((pc, pi) => {
+        if (!(pc.x >= 0 && pc.y >= 0)) return;
+        const pin = document.createElement("span"); pin.className = "pin" + (lookActive && lookActive.l === li && lookActive.p === pi ? " on" : ""); pin.textContent = pi + 1;
+        pin.style.left = pc.x + "%"; pin.style.top = pc.y + "%"; pv.appendChild(pin);
+      });
+      pv.onclick = e => {
+        if (!lookActive || lookActive.l !== li) return msgFor($("homeMsg"), "First press “📍 Place pin” next to a piece, then click on that piece in the photo.");
+        const r = im.getBoundingClientRect();
+        const pc = l.pieces[lookActive.p]; if (!pc) return;
+        pc.x = Math.round((e.clientX - r.left) / r.width * 1000) / 10; pc.y = Math.round((e.clientY - r.top) / r.height * 1000) / 10;
+        const next = l.pieces.findIndex((q, k) => k > lookActive.p && !(q.x >= 0));
+        lookActive = next >= 0 ? { l: li, p: next } : null;
+        renderLooks();
+      };
+      d.appendChild(pv);
+    } else {
+      const t = document.createElement("p"); t.className = "muted"; t.textContent = "No model photo: the shop lays out the pieces' own product photos together.";
+      d.appendChild(t);
+    }
+    const pb = document.createElement("div"); pb.className = "row"; pb.style.marginBottom = "8px";
+    pb.append(mini(l.photo ? "Change model photo" : "Choose model photo", () => choosePicture(async f => {
+      try { msgFor($("homeMsg"), "Uploading picture…"); const data = await shrinkTo(f, 1500); const j = await api("/upload", { folder: "looks", image: data }); localPreview[j.path] = data; l.photo = j.path; msgFor($("homeMsg"), "Picture ready. Now place a pin on each piece, then press Save home page.", true); lookActive = l.pieces.length ? { l: li, p: 0 } : null; renderLooks(); }
+      catch (e) { msgFor($("homeMsg"), e.message); }
+    })));
+    if (l.photo) pb.append(mini("Remove photo", () => { delete l.photo; renderLooks(); }, true));
+    d.appendChild(pb);
+    l.pieces.forEach((pc, pi) => {
+      const row = document.createElement("div"); row.className = "lkpc";
+      const n = document.createElement("span"); n.className = "n"; n.textContent = pi + 1;
+      const p = products.find(x => x.id === pc.product);
+      const th = document.createElement("img"); th.className = "thumb"; th.alt = ""; if (p && (p.images || [])[0]) th.src = srcOf(p.images[0]); else th.style.visibility = "hidden";
+      const inp = document.createElement("input"); inp.type = "text"; inp.setAttribute("list", "lookProds"); inp.placeholder = "Type a product name or code"; inp.value = pc.product || "";
+      inp.onchange = () => { const v = inp.value.trim().toLowerCase(); const hit = products.find(x => x.id === v) || products.find(x => (x.sku || "").toLowerCase() === v) || products.find(x => lookProdLabel(x).toLowerCase() === v); if (hit) { pc.product = hit.id; renderLooks(); } else msgFor($("homeMsg"), "No product with that code. Pick one from the list."); };
+      const name = document.createElement("span"); name.className = "muted"; name.style.width = "100%"; name.textContent = p ? lookProdLabel(p) + (p.inStock === false ? " · sold out (hidden)" : "") : "Not chosen yet";
+      row.append(n, th, inp);
+      if (l.photo) { const on = lookActive && lookActive.l === li && lookActive.p === pi; const b = mini(on ? "Click the photo…" : (pc.x >= 0 ? "📍 Move pin" : "📍 Place pin"), () => { lookActive = on ? null : { l: li, p: pi }; renderLooks(); }); if (on) b.classList.add("on"); row.append(b); }
+      row.append(mini("↑", () => move(l.pieces, pi, -1, renderLooks)), mini("↓", () => move(l.pieces, pi, 1, renderLooks)), mini("Remove", () => { l.pieces.splice(pi, 1); lookActive = null; renderLooks(); }, true), name);
+      d.appendChild(row);
+    });
+    const btns = document.createElement("div"); btns.className = "row"; btns.style.marginTop = "8px";
+    if (l.pieces.length < 6) btns.append(mini("+ Add piece", () => { l.pieces.push({ product: "" }); renderLooks(); }));
+    btns.append(mini("↑ Move look up", () => move(home.looks, li, -1, renderLooks)), mini("↓ Move look down", () => move(home.looks, li, 1, renderLooks)),
+      mini("Delete look", () => { if (confirm("Delete this look?")) { home.looks.splice(li, 1); lookActive = null; renderLooks(); } }, true));
+    d.appendChild(btns); box.appendChild(d);
+  });
+}
+$("hLTitle").oninput = () => home.looksTitle = $("hLTitle").value;
+$("hLText").oninput = () => home.looksText = $("hLText").value;
+$("addLook").onclick = () => { home.looks = home.looks || []; home.looks.push({ title: "", pieces: [{ product: "" }, { product: "" }] }); renderLooks(); $("lookList").lastElementChild.scrollIntoView({ behavior: "smooth", block: "center" }); };
 $("saveHome").onclick = async () => {
   msgFor($("homeMsg"), "Saving…"); $("saveHome").disabled = true;
   try {
     const tv = $("hTarget").value;
     const promo = { badge: $("hBadge").value, title: $("hTitle").value, text: $("hText").value, button: $("hButton").value, until: $("hUntil").value,
       photo: home.promo.photo || "", video: home.promo.video || "", product: tv.startsWith("prod:") ? tv.slice(5) : "", category: tv.startsWith("cat:") ? tv.slice(4) : "" };
-    const j = await api("/home", { ticker: $("hTicker").value.split("\n"), promo, postersTitle: $("hPTitle").value, posters: home.posters || [], reviews: home.reviews || [] });
+    const j = await api("/home", { ticker: $("hTicker").value.split("\n"), promo, postersTitle: $("hPTitle").value, posters: home.posters || [], reviews: home.reviews || [], looks: (home.looks || []).map(l => ({ ...l, pieces: (l.pieces || []).filter(pc => pc.product) })), looksTitle: $("hLTitle").value, looksText: $("hLText").value });
     home = j.home; renderHome();
     msgFor($("homeMsg"), "Saved! The shop updates in about 1–2 minutes.", true);
   } catch (e) { msgFor($("homeMsg"), e.message); }
