@@ -54,7 +54,7 @@ tbody td:first-child{text-align:left;white-space:normal;padding-left:6px}
 .terms{font-size:12px}.terms b{display:block;margin-bottom:2px;font-size:12.5px}
 .tsub{font-weight:700;margin-top:6px}
 .tli{padding-left:12px;position:relative}.tli::before{content:"•";position:absolute;left:2px}
-.tkm{color:#444;font-size:12px}.tli+.tli,.tsub+.tli{margin-top:3px}
+.tkm{color:#333;font-size:12px}.ten{font-weight:700;color:#111}.tli+.tli,.tsub+.tli{margin-top:3px}
 .tmore{margin-top:6px;color:#555}.tmore a{color:#111}
 .thanks{font-size:12.5px;line-height:1.5}.thanks .kmi{font-size:13.5px}
 .btns{display:flex;gap:10px}
@@ -188,8 +188,8 @@ if (!d || !Array.isArray(d.items)){
     tbody.innerHTML = "";
     String(text).split("\n").map(x => x.trim()).filter(Boolean).forEach(x => {
       const sub = x.startsWith("# "), en = sub ? x.slice(2) : x, row = h("div", sub ? "tsub" : "tli");
-      row.appendChild(h("div", "", en));
       if (TERMS_KM[en]) row.appendChild(h("div", "kmi tkm", TERMS_KM[en]));
+      row.appendChild(h("div", "ten", en));
       tbody.appendChild(row);
     });
   };
