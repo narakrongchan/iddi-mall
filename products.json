@@ -295,6 +295,69 @@
    "photo": "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=900&h=1200&fit=crop&auto=format&q=80"
   }
  ],
+ "looksTitle": "Try the Look",
+ "looksText": "Looks styled head to toe. Tap a piece to shop it.",
+ "looks": [
+  {
+   "title": "Studio Day",
+   "pieces": [
+    {
+     "product": "fb7959-010"
+    },
+    {
+     "product": "ii7405-002"
+    },
+    {
+     "product": "sx7667-010"
+    },
+    {
+     "product": "ih7849-491"
+    }
+   ]
+  },
+  {
+   "title": "Morning Run",
+   "pieces": [
+    {
+     "product": "hj5377-503"
+    },
+    {
+     "product": "hj1101-113"
+    },
+    {
+     "product": "sx7667-010"
+    }
+   ]
+  },
+  {
+   "title": "Tee Time",
+   "pieces": [
+    {
+     "product": "ib0238-641"
+    },
+    {
+     "product": "fv5285-302"
+    },
+    {
+     "product": "sx7667-010"
+    }
+   ]
+  },
+  {
+   "title": "Matchday",
+   "pieces": [
+    {
+     "product": "ib6200-381"
+    },
+    {
+     "product": "fb7959-382"
+    },
+    {
+     "product": "fv6040-300"
+    }
+   ]
+  }
+ ],
  "promo": {
   "badge": "Sale",
   "title": "Season Sale",

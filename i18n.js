@@ -446,10 +446,29 @@ const KM = {
   "Kampong Speu": "កំពង់ស្ពឺ", "Kampong Thom": "កំពង់ធំ", "Kampot": "កំពត", "Kandal": "កណ្តាល", "Kep": "កែប", "Koh Kong": "កោះកុង",
   "Kratie": "ក្រចេះ", "Mondulkiri": "មណ្ឌលគិរី", "Oddar Meanchey": "ឧត្តរមានជ័យ", "Pailin": "ប៉ៃលិន", "Preah Sihanouk": "ព្រះសីហនុ",
   "Preah Vihear": "ព្រះវិហារ", "Prey Veng": "ព្រៃវែង", "Pursat": "ពោធិ៍សាត់", "Ratanakiri": "រតនគិរី", "Siem Reap": "សៀមរាប",
-  "Stung Treng": "ស្ទឹងត្រែង", "Svay Rieng": "ស្វាយរៀង", "Takeo": "តាកែវ", "Tbong Khmum": "ត្បូងឃ្មុំ"
+  "Stung Treng": "ស្ទឹងត្រែង", "Svay Rieng": "ស្វាយរៀង", "Takeo": "តាកែវ", "Tbong Khmum": "ត្បូងឃ្មុំ",
+  // Try the Look (a24.js)
+  "Try the Look": "សាកល្បងរចនាប័ទ្ម",
+  "Looks styled head to toe. Tap a piece to shop it.": "ឈុតរៀបចំពីក្បាលដល់ចុងជើង។ ចុចលើទំនិញណាមួយ ដើម្បីទិញ។",
+  "Look": "ឈុត",
+  "piece": "មុខ",
+  "pieces": "មុខ",
+  "In this look": "ក្នុងឈុតនេះ",
+  "Add": "បន្ថែម",
+  "Added": "បានបន្ថែម",
+  "Choose a size": "សូមជ្រើសរើសទំហំ",
+  "Choose a size first": "សូមជ្រើសរើសទំហំជាមុនសិន",
+  "Choose a size for each piece first": "សូមជ្រើសរើសទំហំសម្រាប់ទំនិញនីមួយៗជាមុនសិន",
+  "Add the full look": "បន្ថែមឈុតទាំងមូល",
+  "Full look added": "បានបន្ថែមឈុតទាំងមូល",
+  "View bag": "មើលកាបូប",
+  "Previous look": "ឈុតមុន",
+  "Next look": "ឈុតបន្ទាប់",
 };
 const tr = s => KM[s] || null;
 const RULES = [
+  [/^All (\d+) pieces added\.$/, m => `បានបន្ថែមទំនិញទាំង ${m[1]} មុខ។`],
+  [/^(\d+) pieces? added · View bag ›$/, m => `បានបន្ថែម ${m[1]} មុខ · មើលកាបូប ›`],
   [/^You have (\d+) points\. Use (\d+) for (.+) off\.$/, m => `អ្នកមាន ${m[1]} ពិន្ទុ។ ប្រើ ${m[2]} ពិន្ទុ ដើម្បីបញ្ចុះ ${m[3]}។`],
   [/^🎁 (\d+) points$/, m => `🎁 ${m[1]} ពិន្ទុ`],
   [/^(\d+) POINTS$/, m => `${m[1]} ពិន្ទុ`],
