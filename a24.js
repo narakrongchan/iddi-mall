@@ -288,6 +288,12 @@ if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4 && looks.length > 1){
 }, { passive: true });
 sec.addEventListener("focusin", e => { if (e.target.closest(".lkpanel")) { if (playing && !touched) stopAuto(); } });
 
+// Keep the whole look (photo + timeline) on screen under the sticky shop header.
+const fit = () => {
+const top = $("top"), h = top && getComputedStyle(top).position === "sticky" ? top.getBoundingClientRect().height : 0;
+sec.style.setProperty("--lkfit", Math.max(300, Math.round(window.innerHeight - h - 104)) + "px");
+};
+fit(); addEventListener("resize", fit);
 setPlayIcon();
 show(idx, 0);
 if ("IntersectionObserver" in window){

@@ -8,7 +8,7 @@
 
 /* Stage */
 .lkstagewrap{position:relative;min-width:0;background:#f5f5f5}
-.lkstage{position:relative;height:min(104vw,560px);overflow:hidden;background:#f5f5f5;touch-action:pan-y}
+.lkstage{position:relative;height:min(104vw,560px,var(--lkfit,9999px));overflow:hidden;background:#f5f5f5;touch-action:pan-y}
 .lkscene{position:absolute;inset:0;transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1),filter .6s ease}
 .lkscene.from-r{opacity:0;transform:translateX(6%);filter:blur(10px)}
 .lkscene.from-l{opacity:0;transform:translateX(-6%);filter:blur(10px)}
@@ -100,13 +100,13 @@
 @media (min-width:700px){
 .lktitle{font-size:46px}
 .lkseg.on .lksegt{display:inline!important}
-.lkstage{height:520px}
+.lkstage{height:min(520px,var(--lkfit,9999px))}
 .lklist{grid-auto-columns:minmax(170px,31%)}
 }
 @media (min-width:1000px){
 .lkbody{grid-template-columns:minmax(0,1fr) 380px}
-.lkpanel{border-left:1px solid #e5e5e5;padding:22px 0 18px;max-height:calc(620px + 61px)}
-.lkstage{height:620px}
+.lkpanel{border-left:1px solid #e5e5e5;padding:22px 0 18px;max-height:calc(min(620px,var(--lkfit,9999px)) + 61px)}
+.lkstage{height:min(620px,var(--lkfit,9999px))}
 .lklist{grid-auto-flow:row;grid-auto-columns:auto;overflow-x:hidden;overflow-y:auto;flex:1;min-height:0;scroll-snap-type:none;padding:6px 20px 4px;gap:0}
 .lkptop,.lkin{padding-left:20px;padding-right:20px;margin-left:0;margin-right:0}
 .lkall,.lknote{margin-left:20px;margin-right:20px}
